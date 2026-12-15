@@ -13,7 +13,7 @@ html {
   text-size-adjust: 100%;
 }
 
-/* A fixed screen is shown (components/StillPage.tsx): no rubber band on the page itself. */
+/* A fixed screen is shown (components/PageGround.tsx): no rubber band on the page itself. */
 html[data-still],
 html[data-still] body {
   overscroll-behavior: none;
@@ -91,4 +91,17 @@ video {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Installed, there is no toolbar at the bottom, and iOS paints behind the status bar with the
+ * page's colour: it follows the screen's top edge instead. */
+@media (display-mode: standalone) {
+  html[data-top="paper"],
+  html[data-top="paper"] body {
+    background: var(--paper);
+  }
+  html[data-top="ink"],
+  html[data-top="ink"] body {
+    background: var(--ink);
+  }
 }

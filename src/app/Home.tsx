@@ -207,7 +207,13 @@ export function Home({
 
   return (
     <SurfaceContext value={surface}>
-      <Screen fit="fixed" ground="ink" className={styles.home} sinks={DIAL_NAME}>
+      <Screen
+        fit="fixed"
+        ground="ink"
+        top={view === "add" ? "ink" : "paper"}
+        className={styles.home}
+        sinks={DIAL_NAME}
+      >
         <div ref={stackRef} className={styles.stack} data-at={view}>
           <div
             className={`${styles.view} ${styles.dialView}`}
