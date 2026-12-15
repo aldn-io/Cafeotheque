@@ -119,6 +119,12 @@
   font-size: 14px;
 }
 
+.fieldHint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
 .field > span,
 .scale label > span {
   flex-shrink: 0;

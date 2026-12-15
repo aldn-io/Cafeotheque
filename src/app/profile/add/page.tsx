@@ -3,6 +3,8 @@ import { t } from "@/i18n";
 import { Suspense } from "react";
 import { Screen } from "@/components/Screen";
 import { getEquipment } from "@/data/repo";
+import { requireProfile } from "@/lib/auth";
+import { photoAccess } from "@/lib/capture/access";
 import { formatNum } from "@/lib/format";
 import { AddEquipment } from "./AddEquipment";
 
@@ -18,6 +20,6 @@ export default function AddEquipmentPage() {
 }
 
 async function NextSlot() {
-  const equipment = await getEquipment();
-  return <AddEquipment slot={formatNum(equipment.length + 1)} />;
+  const [equipment, { email }] = await Promise.all([getEquipment(), requireProfile()]);
+  return <AddEquipment slot={formatNum(equipment.length + 1)} photos={photoAccess(email)} />;
 }

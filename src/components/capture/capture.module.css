@@ -179,3 +179,12 @@ input:focus-visible + .photoButton {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Under "ask for access", or in its place once sent. */
+.accessNote {
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--on-ink-note);
+}

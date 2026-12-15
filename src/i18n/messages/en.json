@@ -223,6 +223,7 @@
     "store": "Add to my coffee shelf",
     "storing": "Adding…",
     "wrongCoffee": "Wrong coffee? Photograph the bag",
+    "wrongCoffeeByHand": "Wrong coffee? Enter it by hand",
     "correct": "Not right? Correct it by hand",
     "noPhoto": "No photo? Enter it by hand",
     "scanInstead": "Scan the barcode instead",
@@ -246,6 +247,8 @@
     "type": "Type",
     "brand": "Brand",
     "model": "Model",
+    "modelPlaceholder": "SES500, C40…",
+    "modelHint": "The model reference is on the appliance’s label, often underneath or on the back.",
     "scaleLegend": "Dial scale",
     "scaleFrom": "From",
     "scaleTo": "to",
@@ -257,6 +260,17 @@
     "correct": "Not right? Correct it by hand",
     "noPhoto": "No photo? Enter it by hand",
     "defaultModel": "Appliance"
+  },
+  "access": {
+    "ask": "Ask for AI access",
+    "asking": "Sending…",
+    "lead": "Your first name and e-mail address will be sent to the person who runs the app.",
+    "sent": "Request sent. The answer will come by e-mail.",
+    "byInvitation": "PHOTO READING BY INVITATION"
+  },
+  "accessMail": {
+    "subject": "{app}: {email} asks for AI access",
+    "text": "{name} ({email}) asks for AI photo reading in {app}.\n\nTo accept, add this address to the list. To write back, reply to this e-mail."
   },
   "equipment": {
     "types": {
@@ -280,8 +294,10 @@
     "viaEmail": "E-MAIL",
     "shelf": "My equipment",
     "addPhoto": "Add equipment from a photo",
+    "addByHand": "Add equipment",
     "free": "{slot} — FREE",
     "freeHint": "Find with AI",
+    "freeHintByHand": "Add by hand",
     "myRecipes": "My recipes",
     "myRecipesValue": "{n} →",
     "units": "Units",
@@ -362,7 +378,9 @@
     "noAnswer": "No answer from the server. Check the connection, then try again.",
     "captureLimit": "You’ve reached today’s reading limit: try again tomorrow, or enter it by hand.",
     "captureNotAllowed": "Photo reading is for invited people only: enter it by hand.",
-    "registryDown": "The registry isn’t answering. Try again or photograph the bag.",
+    "accessLimit": "Too many requests today: try again tomorrow.",
+    "accessNotSent": "The request wasn’t sent. Try again in a moment.",
+    "registryDown": "The registry isn’t answering. Try again or enter the coffee by hand.",
     "notInRegistry": "This code isn’t in the registry.",
     "notACoffee": "This product isn’t a coffee.",
     "geminiKeyRefused": "Photo reading is unavailable: enter it by hand.",

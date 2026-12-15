@@ -5,6 +5,7 @@
  *   npm run k8s:supabase   the Supabase operator and this app's project (Helm)
  *   npm run k8s:db         apply supabase/migrations to that project's Postgres
  *   npm run k8s:env        the app's secret (web-env), from that project's keys
+ *   npm run k8s:invite -- <e-mail> photo reading for one more person, then a restart
  *   npm run k8s:ghcr       the image pull secret, from a read:packages token on stdin
  *   npm run k8s:deployer -- <file> a kubeconfig for an account that may only roll the app out
  *   npm run k8s:deploy -- [tag]    deploy/k8s with that image tag, or the running one
@@ -15,6 +16,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { addGuest } from "./guests.mjs";
 import { newestBuild } from "./image-tags.mjs";
 
 const IMAGE = "ghcr.io/aldn-io/coffee";
@@ -170,31 +172,66 @@ async function db() {
 }
 
 /**
- * The app's settings: this project's Supabase, inside the cluster, and what Gemini needs. GEMINI_KEY
- * and CAPTURE_ALLOWED_EMAILS come from the environment when given (empty: removed), else they stay
- * as the cluster has them.
+ * A secret's keys and values, decoded, for this script only: never printed. None: {}. Throws when
+ * the cluster does not answer: taken for "none", that would wipe the settings it already has.
  */
-function env() {
+function readSecret(name, namespace) {
+  const found = kubectlRead([
+    "get",
+    "secret",
+    name,
+    "-n",
+    namespace,
+    "-o",
+    "json",
+    "--ignore-not-found",
+  ]);
+  const { data } = found.trim() ? JSON.parse(found) : {};
+  return Object.fromEntries(
+    Object.entries(data ?? {}).map(([k, v]) => [k, Buffer.from(v, "base64").toString("utf8")]),
+  );
+}
+
+/**
+ * The app's settings: this project's Supabase, inside the cluster, the mail server given to
+ * k8s:smtp (for access requests), and OPTIONAL, which come from the environment when given
+ * (empty: removed), else stay as the cluster has them.
+ */
+const OPTIONAL = ["GEMINI_KEY", "CAPTURE_ALLOWED_EMAILS", "ACCESS_REQUESTS_TO"];
+function env(given = process.env) {
   const { namespace, name } = SUPABASE;
-  const data = {
+  kubectl(["apply", "-f", "deploy/k8s/namespace.yaml"]);
+  const current = readSecret("web-env", NAMESPACE);
+  const mail = readSecret(`${name}-smtp`, namespace);
+  const values = {
     SUPABASE_URL: `http://${name}-envoy.${namespace}.svc.cluster.local:8000`,
     SUPABASE_PUBLISHABLE_KEY: secretValue(namespace, `${name}-jwt`, "publishable-key"),
+    ...Object.fromEntries(OPTIONAL.map((key) => [key, (given[key] ?? current[key] ?? "").trim()])),
+    SMTP_HOST: mail.host,
+    SMTP_PORT: mail.port,
+    SMTP_USER: mail.user,
+    SMTP_PASS: mail.pass,
+    SMTP_SENDER: mail.sender,
   };
-  kubectl(["apply", "-f", "deploy/k8s/namespace.yaml"]);
-  const current = exists("secret", "web-env", NAMESPACE)
-    ? (JSON.parse(kubectlRead(["get", "secret", "web-env", "-n", NAMESPACE, "-o", "json"])).data ??
-      {})
-    : {};
-  for (const key of ["GEMINI_KEY", "CAPTURE_ALLOWED_EMAILS"]) {
-    const value = process.env[key] ?? Buffer.from(current[key] ?? "", "base64").toString("utf8");
-    if (value.trim()) data[key] = value.trim();
-  }
+  const data = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
   applySecret("web-env", NAMESPACE, data);
-  const list = data.CAPTURE_ALLOWED_EMAILS?.split(",").map((e) => e.trim()) ?? [];
+  const list = (data.CAPTURE_ALLOWED_EMAILS ?? "").split(",").map((e) => e.trim());
   const readers = list.includes("*") ? "anyone" : `${list.filter(Boolean).length} address(es)`;
   console.log(
-    `web-env: ${data.SUPABASE_URL}, ${data.GEMINI_KEY ? "with the Gemini key" : "no Gemini key (photos off)"}, photo reading for ${readers}`,
+    [
+      `web-env: ${data.SUPABASE_URL}`,
+      data.GEMINI_KEY ? "with the Gemini key" : "no Gemini key (photos off)",
+      `photo reading for ${readers}`,
+      data.ACCESS_REQUESTS_TO && data.SMTP_HOST ? "access requests on" : "access requests off",
+    ].join(", "),
   );
+}
+
+/** Photos are read for one more person, once the app has restarted. */
+function invite() {
+  const { CAPTURE_ALLOWED_EMAILS } = readSecret("web-env", NAMESPACE);
+  env({ CAPTURE_ALLOWED_EMAILS: addGuest(CAPTURE_ALLOWED_EMAILS, process.argv[3]) });
+  kubectl(["rollout", "restart", "deployment/web", "-n", NAMESPACE]);
 }
 
 /**
@@ -420,7 +457,7 @@ async function follow() {
   run(process.execPath, ["scripts/k8s.mjs", "deploy", newest.tag]);
 }
 
-const commands = { smtp, supabase, db, env, ghcr, deployer, deploy, follow };
+const commands = { smtp, supabase, db, env: () => env(), invite, ghcr, deployer, deploy, follow };
 const command = commands[process.argv[2]];
 if (!command) {
   console.error(`Usage: node scripts/k8s.mjs ${Object.keys(commands).join("|")}`);

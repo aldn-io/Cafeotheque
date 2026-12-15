@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { StatusDot } from "@/components/Bits";
 import { PillButton } from "@/components/Buttons";
+import { AskForAccess } from "@/components/capture/AskForAccess";
 import { CameraScanner } from "@/components/capture/CameraScanner";
 import { PhotoButton } from "@/components/capture/PhotoButton";
 import { BagInViewfinder } from "@/components/illustrations";
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import { Viewfinder } from "@/components/Viewfinder";
+import type { PhotoAccess } from "@/lib/capture/access";
 import { sameCoffee } from "@/lib/capture/coffee";
 import { ROASTS, type CoffeeDraft } from "@/lib/capture/schemas";
 import { settle } from "@/lib/capture/settle";
@@ -63,10 +65,12 @@ const EMPTY: CoffeeDraft = {
  */
 export function AddCoffee({
   nextNum,
+  photos,
   camera,
   onStored,
 }: {
   nextNum: string;
+  photos: PhotoAccess;
   /** Adding is under way: the camera may start (and ask for permission). Never on the dial. */
   camera: boolean;
   /** The coffee is in the collection (the page's data already shows it): back to the dial. */
@@ -164,7 +168,9 @@ export function AddCoffee({
         ? t.addCoffee.cameraOff
         : t.addCoffee.aim
       : mode === "photo"
-        ? t.addCoffee.photoHint
+        ? photos === "allowed"
+          ? t.addCoffee.photoHint
+          : t.access.byInvitation
         : t.addCoffee.describe);
 
   return (
@@ -301,7 +307,10 @@ export function AddCoffee({
         </Viewfinder>
       </div>
 
-      <div className={styles.printer}>
+      <div
+        className={styles.printer}
+        data-asking={(mode === "photo" && !label && photos === "ask") || undefined}
+      >
         {/* The label feeds out from under the slot bar; the paper window clips it. */}
         <div className={styles.paper}>
           {label ? (
@@ -384,10 +393,14 @@ export function AddCoffee({
             {error}
           </p>
         )}
-        {mode === "photo" && !label ? (
-          <PhotoButton onPhoto={onPhoto} onError={setError} disabled={Boolean(busy)}>
-            {t.addCoffee.takePhoto}
-          </PhotoButton>
+        {mode === "photo" && !label && photos !== "none" ? (
+          photos === "allowed" ? (
+            <PhotoButton onPhoto={onPhoto} onError={setError} disabled={Boolean(busy)}>
+              {t.addCoffee.takePhoto}
+            </PhotoButton>
+          ) : (
+            <AskForAccess variant="accent" />
+          )
         ) : (
           <PillButton
             variant="accent"
@@ -399,8 +412,12 @@ export function AddCoffee({
           </PillButton>
         )}
         {mode === "code" && (
-          <button type="button" className={styles.secondary} onClick={() => switchMode("photo")}>
-            {t.addCoffee.wrongCoffee}
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={() => switchMode(photos === "allowed" ? "photo" : "manual")}
+          >
+            {photos === "allowed" ? t.addCoffee.wrongCoffee : t.addCoffee.wrongCoffeeByHand}
           </button>
         )}
         {mode === "photo" && (

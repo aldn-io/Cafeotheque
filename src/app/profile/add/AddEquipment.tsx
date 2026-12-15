@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { LeaderRow, StatusDot } from "@/components/Bits";
 import { PillButton } from "@/components/Buttons";
+import { AskForAccess } from "@/components/capture/AskForAccess";
 import { PhotoButton } from "@/components/capture/PhotoButton";
 import { ApplianceInViewfinder } from "@/components/illustrations";
 import { CloseIcon } from "@/components/icons";
@@ -11,6 +12,7 @@ import { Screen } from "@/components/Screen";
 import { Shared } from "@/components/Transitions";
 import { Viewfinder } from "@/components/Viewfinder";
 import type { EquipmentType } from "@/data/types";
+import type { PhotoAccess } from "@/lib/capture/access";
 import type { ApplianceDraft } from "@/lib/capture/schemas";
 import { settle } from "@/lib/capture/settle";
 import { directed } from "@/lib/directed";
@@ -35,8 +37,9 @@ const EMPTY: ApplianceDraft = {
 type Phase = "idle" | "busy" | "found" | "manual";
 
 /** The equipment card: photo → Gemini names the appliance → a museum label → onto the shelf. */
-export function AddEquipment({ slot }: { slot: string }) {
-  const [phase, setPhase] = useState<Phase>("idle");
+export function AddEquipment({ slot, photos }: { slot: string; photos: PhotoAccess }) {
+  // Without photo reading, straight to the form.
+  const [phase, setPhase] = useState<Phase>(photos === "allowed" ? "idle" : "manual");
   const [draft, setDraft] = useState<ApplianceDraft>(EMPTY);
   const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -186,9 +189,14 @@ export function AddEquipment({ slot }: { slot: string }) {
                   value={draft.model}
                   onChange={(e) => setDraft({ ...draft, model: e.target.value })}
                   maxLength={80}
+                  placeholder={t.addEquipment.modelPlaceholder}
+                  aria-describedby="model-hint"
                   required
                 />
               </label>
+              <p id="model-hint" className={styles.fieldHint}>
+                {t.addEquipment.modelHint}
+              </p>
               {draft.type === "grinder" && (
                 <fieldset className={styles.scale}>
                   <legend>{t.addEquipment.scaleLegend}</legend>
@@ -237,6 +245,7 @@ export function AddEquipment({ slot }: { slot: string }) {
             {saving ? t.addEquipment.placing : t.addEquipment.place}
           </PillButton>
         )}
+        {photos === "ask" && <AskForAccess variant="outline" />}
         {phase === "found" && (
           <button type="button" className={styles.secondary} onClick={correct}>
             {t.addEquipment.correct}

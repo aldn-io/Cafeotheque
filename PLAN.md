@@ -256,6 +256,7 @@ Original scope:
 - **« Mes partitions »** (`/recipes`, from Le comptoir): every recipe you wrote, newest first, drafts tagged BROUILLON.
 - **Claude calls:**
   - A ceiling of 20 per person per 24 hours (30 an hour until 2026-12-15), for the people in `CAPTURE_ALLOWED_EMAILS` only, across bag, appliance and registry calls (`take_capture_call`, migration `…_capture_limit.sql`). It lives in the database, so calling the function directly cannot get round it. Past it: a French message and the manual form. Registry lookups fall back to plain field mapping instead.
+  - Everyone else keeps barcodes and the manual forms, and can ask for photo reading: an e-mail to `ACCESS_REQUESTS_TO` (2026-12-15; 3 a day per person, 20 in all; `app/access-actions.ts`), accepted with `npm run k8s:invite`.
   - Every action re-checks the session; images are capped at 5 MB and only JPEG / PNG / WebP data URLs are accepted.
   - The browser steps JPEG quality down (0.85 → 0.48) until a photo fits the 1 MB Server Action body limit.
   - An action that throws (offline, server down) and a photo the browser cannot decode now say so in French, instead of spinning forever (`lib/capture/settle.ts`; redirects still go through).

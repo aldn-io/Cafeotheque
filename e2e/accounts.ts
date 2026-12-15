@@ -11,10 +11,14 @@ export function admin() {
 
 /**
  * A brand-new account, unique to this call (browser projects run side by side), with an
- * optional first name. The seed deletes every e2e-* account, and what they added, next run.
+ * optional first name. Photos are not read for @elsewhere.test (playwright.config.ts). The seed deletes every e2e-* account, and what they added, next run.
  */
-export async function newAccount(prefix: string, firstName: string | null = null) {
-  const email = `e2e-${prefix}-${randomUUID().slice(0, 8)}@cafeotheque.test`;
+export async function newAccount(
+  prefix: string,
+  firstName: string | null = null,
+  domain = "cafeotheque.test",
+) {
+  const email = `e2e-${prefix}-${randomUUID().slice(0, 8)}@${domain}`;
   const db = admin();
   const { data, error } = await db.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
