@@ -44,10 +44,24 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  # Pull requests: the image builds on arm64 (the cluster's nodes are arm64) and serves the app
+  # (scripts/smoke-test.sh). Nothing is pushed.
+  image-test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: |
+          docker build -t cafeotheque:test \
+            --build-arg APP_IMAGE=cafeotheque:test --build-arg APP_COMMIT="$GITHUB_SHA" .
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh cafeotheque:test "$GITHUB_SHA"
+
   # Once main is green: the image the cluster runs (Dockerfile), built on GitHub's arm64 runner
-  # (the cluster's nodes are arm64) and pushed to GHCR as main-<run>-<sha>. Nothing here reaches
-  # the cluster: next to it, npm run k8s:follow sees the new tag and rolls it out
-  # (deploy/README.md). Skipped until the repository variable DEPLOY is "true".
+  # (the cluster's nodes are arm64), tested as above, then pushed to GHCR as main-<run>-<sha>.
+  # Nothing here reaches the cluster: next to it, npm run k8s:follow sees the new tag and rolls it
+  # out (deploy/README.md). Skipped until the repository variable DEPLOY is "true".
   image:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY == 'true'
@@ -57,20 +71,25 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build and push
+      - name: Build
+        run: |
+          image="ghcr.io/aldn-io/coffee:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          docker build -t "$image" \
+            --build-arg APP_IMAGE="$image" --build-arg APP_COMMIT="$GITHUB_SHA" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh "$IMAGE" "$GITHUB_SHA"
+      - name: Push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/aldn-io/coffee:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -t "$image" \
-            --build-arg APP_IMAGE="$image" --build-arg APP_COMMIT="$GITHUB_SHA" .
           # An upload to GHCR can drop mid-layer: three tries, 10 then 20 s apart. Layers
           # already uploaded are not sent again.
           for attempt in 1 2 3; do
-            docker push "$image" && break
+            docker push "$IMAGE" && break
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "::warning::Push failed (try $attempt of 3), trying again in $((attempt * 10)) s"
             sleep $((attempt * 10))
           done
-          echo "Pushed $image" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pushed $IMAGE" >> "$GITHUB_STEP_SUMMARY"
