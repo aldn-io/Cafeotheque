@@ -59,7 +59,6 @@ test("a recipe kept for me: nobody else sees it; published later, it changes in 
     .poll(async () => (await mine(lou.id)).data)
     .toEqual([{ title: kept, published_at: null }]);
 
-  // Camille does not see it.
   const camille = await browser.newContext(AS_CAMILLE);
   const other = await camille.newPage();
   await other.goto(`/coffee/${NYERI}`);
@@ -97,7 +96,6 @@ test("deleting my recipe: asked first, then gone", async ({ browser, baseURL }) 
   await list.getByRole("link", { name: title }).click();
   await page.getByRole("link", { name: t.recipe.edit }).click();
 
-  // Asked first: cancelling leaves it.
   await page.getByRole("button", { name: t.edit.delete }).click();
   await expect(page.getByText(t.edit.deleteAsk)).toBeVisible();
   await page.getByRole("button", { name: t.common.cancel }).click();
@@ -124,7 +122,6 @@ test("removing a coffee from my dial: my published recipes stay, those kept for 
   await expect(page.getByText(fill(t.coffee.removeAsk, { coffee: "Nyeri" }))).toBeVisible();
   await page.getByRole("button", { name: t.coffee.removeConfirm, exact: true }).click();
 
-  // Back on the dial, without it.
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("h1").first()).toHaveText("Cerrado");
   await expect(

@@ -14,8 +14,6 @@
   --cup-pad: 0px; /* room kept above the cup for the header on short screens */
 }
 
-/* Thirds: cup on top (281), ink slot at 291 (261 tall), steps scroll under it. */
-
 .cup {
   position: absolute;
   top: calc(var(--safe-top) + var(--cup-pad));
@@ -157,7 +155,6 @@
   color: var(--ink-soft);
 }
 
-/* Lets the last step reach the slot: the scroller's height minus one step. */
 /* After the last step: the rating (someone else's recipe), then « Terminer ». At least tall
    enough for the last step to reach the slot; taller when the rating needs it. */
 .end {

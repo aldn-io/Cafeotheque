@@ -28,7 +28,6 @@
   border: var(--stroke) solid var(--ink);
 }
 
-/* Leader rows */
 .leaderRow,
 .leaderCompact {
   display: flex;
@@ -57,7 +56,6 @@
   font-size: 13px;
 }
 
-/* Status */
 .status {
   display: inline-flex;
   align-items: center;

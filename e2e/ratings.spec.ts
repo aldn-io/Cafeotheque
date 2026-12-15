@@ -6,9 +6,9 @@ import { plural, t } from "./text";
 
 /**
  * Ratings (1 to 5, someone else's published recipes, given at the end of guided mode) and brews
- * (guided mode finished), and the
- * orders they give a coffee's recipes. Seed (scripts/seed.ts): on Guji, Antonin rated Camille's
- * guji-2 (5) and guji-3 (4) and brewed guji-3 and guji-4; Camille rated and brewed cerrado-1.
+ * (guided mode finished), and the orders they give a coffee's recipes. Seed (scripts/seed.ts): on
+ * Guji, Antonin rated Camille's guji-2 (5) and guji-3 (4) and brewed guji-3 and guji-4; Camille
+ * rated and brewed cerrado-1.
  */
 
 const href = (id: string) => `/recipe/${recipeId(id)}`;

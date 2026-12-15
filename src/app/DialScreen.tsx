@@ -65,7 +65,6 @@ export type DialScreenProps = {
   items: DialCoffee[];
   /** The ends of my grinder's scale, for the − / +. */
   scale: { min: number; max: number };
-  /** How I line coffees up: by name or by roaster (my profile). */
   order: DialOrder;
   initialId: string;
   initial: string;
@@ -145,7 +144,6 @@ function LiftHint({
 }
 
 function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }: DialScreenProps) {
-  // One stop per coffee, from A to Z, by name or by roaster (lib/dial.ts).
   const [order, setOrder] = useState(savedOrder);
   const ordered = dialOrder(items, order);
   const [at, setIndex] = useState(() =>

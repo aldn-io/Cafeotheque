@@ -50,7 +50,6 @@ export function AddEquipment(props: Props) {
 
 /** Photo → Gemini names the appliance → a museum label → onto the shelf. */
 function EquipmentCard({ slot, photos }: Props) {
-  // Without photo reading, straight to the form.
   const [phase, setPhase] = useState<Phase>(photos === "allowed" ? "idle" : "manual");
   const [draft, setDraft] = useState<ApplianceDraft>(EMPTY);
   const [photo, setPhoto] = useState<string | null>(null);

@@ -5,8 +5,7 @@ import { AS_CAMILLE, GUJI, GUJI_COFFEE } from "./routes";
 import { fill, fixtures, matching, t } from "./text";
 
 /**
- * P3 "done when": two accounts see each other's published recipes,
- * never each other's equipment or collection.
+ * Two accounts see each other's published recipes, never each other's equipment or collection.
  */
 
 test.describe("as Camille", () => {

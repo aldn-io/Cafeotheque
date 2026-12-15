@@ -1,12 +1,5 @@
 /**
- * The procedural 3D cup of the guided mode (handoff § 3D cup), ported from the mockup's
- * three r149 UMD script to the current `three` package.
- *
- * Changes from the mockup:
- * - Light intensities × π: r155+ uses physical light units, r149 legacy mode scaled by π.
- *   The point light keeps the legacy decay of 1.
- * - PCFSoftShadowMap was removed in r186: PCFShadowMap with a shadow radius.
- * - Motion depends on frame time (src/lib/cup.ts), and stops under prefers-reduced-motion.
+ * The procedural 3D cup of the guided mode (handoff § 3D cup). How it moves: lib/cup.ts.
  */
 import * as THREE from "three";
 import { stepEase, stepSpring, type Spring } from "@/lib/cup";
@@ -17,6 +10,7 @@ export interface CupTarget {
   chocolate: number; // 0–1
 }
 
+/** The mockup's light intensities are in three's legacy units; today's physical ones are π times that. */
 const LEGACY = Math.PI;
 const BOTTOM = 0.07; // liquid floor (inner profile start)
 const TOP = 0.8; // 100 % fill height
@@ -68,13 +62,11 @@ export class CupScene {
 
     const { clientWidth: w, clientHeight: h } = canvas;
     this.camera = new THREE.PerspectiveCamera(26, (w || 390) / (h || 281), 0.1, 100);
-    // Handoff camera: (2.8, 3.3, 7.6) → (0.05, 0.42, 0), ~20° above the rim line. At that angle
-    // the rim hides the coffee below half full and the chocolate entirely, so steps 1–3 looked
-    // the same. Raised to ~38° at the same distance so every step reads.
+    // ~38° above the rim, not the handoff's ~20°: from there the rim hides the coffee below half
+    // full, and the chocolate entirely.
     this.camera.position.set(2.5, 5.4, 6.2);
     this.camera.lookAt(0.05, 0.36, 0);
 
-    // Lights
     this.scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8a7a68, 0.8 * LEGACY));
     const key = new THREE.DirectionalLight(0xffffff, 1.6 * LEGACY);
     key.position.set(3, 6, 4);
@@ -90,7 +82,6 @@ export class CupScene {
     spec.position.set(-1.5, 2.5, 3);
     this.scene.add(spec);
 
-    // Materials
     const glaze = new THREE.MeshPhysicalMaterial({
       color: token("--glaze", "#e8492a"),
       roughness: 0.28,
@@ -138,7 +129,6 @@ export class CupScene {
     handle.castShadow = true;
     this.cup.add(handle);
 
-    // Chocolate square (extra)
     this.chocolate = new THREE.Mesh(
       new THREE.BoxGeometry(0.2, 0.1, 0.2),
       new THREE.MeshPhysicalMaterial({
@@ -153,7 +143,6 @@ export class CupScene {
     this.chocolate.visible = false;
     this.cup.add(this.chocolate);
 
-    // Liquid
     this.coffee = token("--coffee", "#3e1e0c");
     this.crema = token("--crema", "#c98848");
     this.liquid = new THREE.Mesh(
@@ -168,7 +157,6 @@ export class CupScene {
     this.liquid.visible = false;
     this.cup.add(this.liquid);
 
-    // Saucer and shadow-only ground
     const saucer = new THREE.Mesh(
       new THREE.LatheGeometry(
         [

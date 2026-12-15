@@ -5,7 +5,7 @@ import { KNOWN_BARCODE } from "./routes";
 import { fakes, fill, t } from "./text";
 
 /**
- * P4: adding a coffee (code / photo / manual) and equipment, end to end, as Lou: a brand-new
+ * Adding a coffee (code / photo / manual) and equipment, end to end, as Lou: a brand-new
  * account for each browser project and run, so projects running side by side never share a
  * collection. The barcode registry and Gemini answer with fixed data (CAPTURE_FAKE).
  * Serial: each step builds on Lou's collection from the one before.
@@ -146,7 +146,6 @@ test("− and + set my grind for a coffee; its page writes a recipe at that grin
   await page.getByRole("link", { name: t.coffee.write }).click();
   await page.getByLabel(t.edit.titleLabel).fill("Yirga du matin");
   await page.getByRole("button", { name: t.edit.publish }).click();
-  // Published: back to the coffee's recipes.
   await expect(page).toHaveURL(/\/coffee\/[0-9a-f-]{36}$/);
   const list = page.getByRole("region", { name: t.coffee.list });
   await list.getByRole("button", { name: t.coffee.orders.mine }).click();
@@ -170,7 +169,6 @@ test("the dial can go by roaster instead of name, and keeps that order", async (
   await page.getByRole("button", { name: t.dial.next }).click();
   await expect(title).toHaveText("Sidamo Bensa");
 
-  // Kept with the profile.
   await page.reload();
   await expect(sort.getByRole("button", { name: t.dial.orders.roaster })).toHaveAttribute(
     "aria-pressed",
@@ -239,7 +237,6 @@ test("The equipment card starts afresh each time it opens", async ({ page }) => 
   };
   const open = () => page.locator('a[href="/profile/add"]:visible').first().click();
 
-  // Put on the counter: the next one is a new appliance, not the last one again.
   await open();
   await empty();
   await uploadPhoto(page);
@@ -250,7 +247,6 @@ test("The equipment card starts afresh each time it opens", async ({ page }) => 
   await open();
   await empty();
 
-  // Given up halfway, too.
   await uploadPhoto(page);
   await expect(card).toContainText(
     fill(t.addEquipment.caption, { slot: "04", type: t.equipment.types.grinder }),

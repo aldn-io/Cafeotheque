@@ -180,7 +180,6 @@
   justify-content: space-between;
 }
 
-/* In beans or pre-ground: pressed = current. */
 .bought {
   display: flex;
   gap: 8px;
@@ -233,7 +232,6 @@
   color: var(--on-ink-note);
 }
 
-/* Mode switch (CODE / PHOTO / MANUEL): pressed = current. */
 .tab[aria-pressed="true"] {
   color: var(--paper-raised);
   border-bottom-color: var(--accent);
@@ -265,7 +263,6 @@
   text-underline-offset: 3px;
 }
 
-/* Typed barcode, over the camera. */
 .typeCode {
   position: absolute;
   inset: auto 12px 12px;

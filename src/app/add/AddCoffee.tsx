@@ -154,7 +154,6 @@ export function AddCoffee({
     else complete(r.value.draft, t.addCoffee.photoIncomplete);
   }
 
-  /** Photographs what the viewfinder shows. */
   function takePhoto() {
     let dataUrl: string;
     try {

@@ -10,7 +10,6 @@ export function Tag({ children = t.common.extra }: { children?: ReactNode }) {
   return <span className={styles.tag}>{children}</span>;
 }
 
-/** Context chip on the editor: ink fill or outline. */
 export function Chip({ variant, children }: { variant: "ink" | "outline"; children: ReactNode }) {
   return (
     <span className={styles.chip} data-variant={variant}>

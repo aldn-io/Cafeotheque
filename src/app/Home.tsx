@@ -50,7 +50,6 @@ export function Home({
   const stackRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(initialView);
   const viewRef = useRef<View>(initialView);
-  /** The camera starts once adding is under way (it asks for permission then, never on the dial). */
   const [camera, setCamera] = useState(initialView === "add");
   /** A fresh add-coffee form each time the view is left. */
   const [addKey, setAddKey] = useState(0);
@@ -187,7 +186,6 @@ export function Home({
     },
   };
 
-  // The back and forward buttons move the surface too.
   const onPopState = useEffectEvent(() => {
     if (ignorePop.current) {
       ignorePop.current = false;

@@ -67,7 +67,6 @@ function Stepper({
 }
 
 interface EditorProps {
-  /** The coffee the recipe is for. */
   coffeeId: string;
   backHref: string;
   coffeeName: string;

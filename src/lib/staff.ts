@@ -139,8 +139,7 @@ export function moveRow(items: StaffItem[], from: number, to: number): StaffItem
   return next;
 }
 
-/** A step as sent to `publish_recipe` (database column names). */
-/** A step as saved: generated steps by kind only (lib/steps.ts words them when shown). */
+/** A step as sent to `publish_recipe` (database column names): generated steps by kind only (lib/steps.ts words them when shown). */
 export interface StepInput {
   kind: StepKind;
   meta: string;

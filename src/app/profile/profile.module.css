@@ -25,7 +25,6 @@
   letter-spacing: var(--ls-label-tight);
 }
 
-/* Three columns on a 2 px shelf line. Drawings stand on the line, captions hang under it. */
 /* One row of pieces on a 2 px shelf line. Mockup widths 130 / 110 / 90 px at 390; pieces shrink
  * to fit, and past that the shelf scrolls sideways (the line runs its whole length). */
 .shelfScroll {

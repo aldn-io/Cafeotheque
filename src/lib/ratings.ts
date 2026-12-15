@@ -13,7 +13,6 @@ export interface RecipeStats {
 
 export const NO_STATS: RecipeStats = { rating: null, ratings: 0, brews: 0 };
 
-/** Marks a rating has: 1 to 5. */
 export const MARKS = [1, 2, 3, 4, 5] as const;
 
 export function isMark(n: unknown): n is (typeof MARKS)[number] {
