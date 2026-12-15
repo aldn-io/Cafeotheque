@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { StatusDot } from "@/components/Bits";
 import { PillButton } from "@/components/Buttons";
 import { AskForAccess } from "@/components/capture/AskForAccess";
-import { CameraScanner } from "@/components/capture/CameraScanner";
+import {
+  CameraScanner,
+  type CameraHandle,
+  type CameraState,
+} from "@/components/capture/CameraScanner";
 import { PhotoButton } from "@/components/capture/PhotoButton";
 import { BagInViewfinder } from "@/components/illustrations";
 import { CloseIcon, PlusIcon } from "@/components/icons";
@@ -18,7 +22,7 @@ import { settle } from "@/lib/capture/settle";
 import { fill, t } from "@/i18n";
 import { fitVar, SCREEN_WIDTH } from "@/lib/fit";
 import { grams } from "@/lib/format";
-import { DIAL, useSurfaceDrag } from "@/lib/lift";
+import { haptic, DIAL, useSurfaceDrag } from "@/lib/lift";
 import { addCoffee, readBagPhoto, scanCode } from "./actions";
 import styles from "./add-coffee.module.css";
 
@@ -87,7 +91,9 @@ export function AddCoffee({
   const [printKey, setPrintKey] = useState(0);
   const [typing, setTyping] = useState(false);
   const [lastCode, setLastCode] = useState<string | null>(null);
-  const [cameraOff, setCameraOff] = useState(false);
+  const cameraRef = useRef<CameraHandle>(null);
+  const [cameraState, setCameraState] = useState<CameraState>("starting");
+  const cameraOff = cameraState === "unavailable";
   const [saving, startSaving] = useTransition();
 
   // In MANUEL the label is the form, live; elsewhere it is what was found. A scanned coffee opened
@@ -102,6 +108,9 @@ export function AddCoffee({
           ? form
           : null
       : found;
+
+  /** One camera for CODE and PHOTO. People photos are not read for only scan. */
+  const filming = camera && (mode === "code" || (mode === "photo" && photos === "allowed"));
 
   function print(draft: CoffeeDraft) {
     setFound(draft);
@@ -143,10 +152,27 @@ export function AddCoffee({
     else complete(r.value.draft, t.addCoffee.photoIncomplete);
   }
 
+  /** Photographs what the viewfinder shows. */
+  function takePhoto() {
+    let dataUrl: string;
+    try {
+      dataUrl = cameraRef.current!.take();
+    } catch {
+      return setError(t.errors.photoUnreadable);
+    }
+    haptic(30);
+    onPhoto(dataUrl);
+  }
+
   function switchMode(m: Mode) {
     setMode(m);
     setError(null);
     setTyping(false);
+    // A new photo: what was found before would leave no way to take it.
+    if (m === "photo") {
+      setFound(null);
+      setLastCode(null);
+    }
     if (m === "manual" && found) {
       setForm({ ...found, source: "manual", coffeeId: null, barcode: null });
     }
@@ -202,16 +228,18 @@ export function AddCoffee({
 
       <div className={styles.viewfinder} {...zone}>
         <Viewfinder>
-          {mode === "code" && !camera && <BagInViewfinder />}
-          {mode === "code" && camera && (
+          {filming && (
             <CameraScanner
+              ref={cameraRef}
               onCode={onCode}
+              scanning={mode === "code"}
               paused={Boolean(busy)}
+              held={mode === "photo" && Boolean(busy || found)}
               fallback={<BagInViewfinder />}
-              onUnavailable={() => setCameraOff(true)}
+              onState={setCameraState}
             />
           )}
-          {mode === "photo" && <BagInViewfinder />}
+          {!filming && mode !== "manual" && <BagInViewfinder />}
           {mode === "manual" && (
             <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
               <Field label={t.addCoffee.fields.origin} wide>
@@ -395,9 +423,20 @@ export function AddCoffee({
         )}
         {mode === "photo" && !label && photos !== "none" ? (
           photos === "allowed" ? (
-            <PhotoButton onPhoto={onPhoto} onError={setError} disabled={Boolean(busy)}>
-              {t.addCoffee.takePhoto}
-            </PhotoButton>
+            cameraOff ? (
+              // No live picture: the phone's own camera, or a file.
+              <PhotoButton onPhoto={onPhoto} onError={setError} disabled={Boolean(busy)}>
+                {t.addCoffee.takePhoto}
+              </PhotoButton>
+            ) : (
+              <PillButton
+                variant="accent"
+                onClick={takePhoto}
+                disabled={cameraState !== "live" || Boolean(busy)}
+              >
+                {t.addCoffee.takePhoto}
+              </PillButton>
+            )
           ) : (
             <AskForAccess variant="accent" />
           )

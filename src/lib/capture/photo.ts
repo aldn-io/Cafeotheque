@@ -13,14 +13,27 @@ const QUALITIES = [0.85, 0.72, 0.6, 0.48];
 
 export async function photoToDataUrl(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const { width, height } = fitWithin(bitmap.width, bitmap.height);
+  try {
+    return toJpeg(bitmap, bitmap.width, bitmap.height);
+  } finally {
+    bitmap.close();
+  }
+}
+
+/** The camera's current picture, whole: more than the viewfinder shows, which crops it. */
+export function frameToDataUrl(video: HTMLVideoElement): string {
+  if (!video.videoWidth) throw new Error("no picture yet");
+  return toJpeg(video, video.videoWidth, video.videoHeight);
+}
+
+function toJpeg(source: CanvasImageSource, w: number, h: number): string {
+  const { width, height } = fitWithin(w, h);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no 2d context");
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
+  ctx.drawImage(source, 0, 0, width, height);
   let url = "";
   for (const q of QUALITIES) {
     url = canvas.toDataURL("image/jpeg", q);
