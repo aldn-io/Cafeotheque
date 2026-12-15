@@ -5,7 +5,7 @@
  */
 import type { RecipeStep, StepKind } from "@/data/types";
 import { fill, t } from "@/i18n";
-import { formatStepTime } from "./format";
+import { formatGrind, formatStepTime } from "./format";
 
 /** A step as stored (recipe_steps, the seed data). */
 export interface StoredStep {
@@ -48,7 +48,7 @@ export function wordStep(s: StoredStep, r: StepNumbers): RecipeStep {
       }
       return shown(
         fill(t.steps.grindMeta, { dose: r.doseG }),
-        fill(t.steps.grind, { dose: r.doseG, grind: r.grind }),
+        fill(t.steps.grind, { dose: r.doseG, grind: formatGrind(r.grind) }),
       );
     case "shot":
       return shown(formatStepTime(0), t.steps.shot);
