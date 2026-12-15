@@ -21,16 +21,17 @@
   padding: 0 var(--gutter);
 }
 
-/* --fit (inline) shrinks long names; --title-max shrinks with the screen's height. A fixed
- * height, name at the bottom: the lines under it hold still whatever its length. */
+/* --fit (inline) shrinks long names, down to --title-min: past that they take two lines (TwoLines).
+ * --title-max shrinks with the screen's height. A fixed height, name at the bottom: the lines under
+ * it hold still whatever its length. */
 .region {
   --title-max: 104px;
+  --title-min: 40px;
   margin-top: 4px;
   height: calc(var(--title-max) * 0.9);
   display: flex;
   align-items: flex-end;
-  font-size: clamp(40px, var(--fit, 104px), var(--title-max));
-  white-space: nowrap;
+  font-size: clamp(var(--title-min), var(--fit, 104px), var(--title-max));
   line-height: 0.9;
   letter-spacing: -2px;
 }
@@ -366,6 +367,7 @@
   }
   .region {
     --title-max: 58px;
+    --title-min: 28px;
     margin-top: 2px;
   }
   .roaster {

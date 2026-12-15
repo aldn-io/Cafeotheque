@@ -32,7 +32,7 @@ test("a pre-ground coffee: no grind to set on the dial, nor in its recipe", asyn
   // On the dial with the others, saying so where the setting would be.
   await expect(page).toHaveURL(/\/$/);
   const dial = page.getByRole("group", { name: t.dial.group });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.region);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.name);
   await expect(dial.getByText(t.common.preGround, { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: t.dial.coarser })).toHaveCount(0);
 

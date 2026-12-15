@@ -40,7 +40,7 @@ async function Write({ params }: { params: PageProps<"/coffee/[id]/write">["para
     <Editor
       coffeeId={coffee.id}
       backHref={`/coffee/${coffee.id}`}
-      coffeeName={coffee.region.toLocaleUpperCase(LANGUAGE_TAG)}
+      coffeeName={coffee.name.toLocaleUpperCase(LANGUAGE_TAG)}
       gear={gear}
       signature={profile.firstName.toLocaleUpperCase(LANGUAGE_TAG)}
       initial={{

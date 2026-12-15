@@ -29,6 +29,26 @@ for (const size of sizes) {
   test.describe(`${size.width} × ${size.height}`, () => {
     test.use({ viewport: size });
 
+    test("a long name and origin: the whole label shows, the title stays on screen", async ({
+      page,
+    }) => {
+      await page.goto("/add");
+      await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
+      const { name, origin, country } = t.addCoffee.fields;
+      await page.getByLabel(name).fill("Café moulu BIO - Malongo La Tierra");
+      await page.getByLabel(origin).fill("Resguardo Indigena de Paez, Tolima");
+      await page.getByLabel(country).fill("Colombie");
+      const fits = await page.getByRole("article").evaluate(async (label) => {
+        await Promise.all(label.getAnimations().map((a) => a.finished));
+        const paper = label.parentElement!.getBoundingClientRect();
+        const bought = label.querySelector("[role=group]")!.getBoundingClientRect();
+        const title = label.querySelector("h1")!.getBoundingClientRect();
+        return { bought: paper.bottom - bought.bottom, title: paper.right - title.right };
+      });
+      expect(fits.bought).toBeGreaterThan(0); // beans or pre-ground can still be chosen
+      expect(fits.title).toBeGreaterThan(0);
+    });
+
     test("no screen scrolls sideways, titles fit their line", async ({ page }) => {
       for (const route of routes) {
         await page.goto(route);

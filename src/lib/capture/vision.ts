@@ -20,7 +20,7 @@ const LANGUAGE = new Intl.DisplayNames(["en"], { type: "language" }).of(LOCALE) 
 
 const BAG_SYSTEM = `You read photos of coffee bags for a coffee app.
 Report only what is printed on the bag. When a field is not printed or not readable, return null: never guess.
-Write the country and process in ${LANGUAGE}. Keep names (region, farm, roaster) as printed.`;
+Write the country and process in ${LANGUAGE}. Keep names (coffee, region, farm, roaster) as printed.`;
 
 const APPLIANCE_SYSTEM = `You identify coffee appliances (espresso machines, grinders, scales, kettles) on photos for a coffee app.
 Give brand and model only when you recognise them from the photo; otherwise null.

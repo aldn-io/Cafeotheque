@@ -147,6 +147,7 @@ async function main() {
     await db.from("coffees").upsert(
       fx.coffees.map((c) => ({
         id: coffeeId(c.id),
+        name: c.name,
         region: c.region,
         country: c.country,
         roaster: c.roaster,

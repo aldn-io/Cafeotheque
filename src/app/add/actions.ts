@@ -75,6 +75,7 @@ export async function addCoffee(raw: unknown): Promise<{ error?: ErrorKey; coffe
 
   const { data: coffeeId, error } = await supabase.rpc("add_coffee", {
     p_coffee_id: d.coffeeId as string,
+    p_name: d.name,
     p_region: d.region,
     p_country: d.country,
     p_roaster: d.roaster,
@@ -82,7 +83,7 @@ export async function addCoffee(raw: unknown): Promise<{ error?: ErrorKey; coffe
     p_process: d.process as string,
     p_weight_g: d.weightG as number,
     p_source: d.source,
-    p_short_code: shortCode(d.region),
+    p_short_code: shortCode(d.name),
     p_grind: (d.preGround ? null : start) as number,
   });
   if (error || !coffeeId) {

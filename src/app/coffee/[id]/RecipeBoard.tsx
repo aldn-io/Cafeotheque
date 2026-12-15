@@ -17,7 +17,13 @@ import styles from "./coffee.module.css";
  * A coffee's recipes in one list, in the order asked for: most recent, most brewed, best rated,
  * or only mine (drafts included).
  */
-export function RecipeBoard({ region, recipes }: { region: string; recipes: ListedRecipe[] }) {
+export function RecipeBoard({
+  coffeeName,
+  recipes,
+}: {
+  coffeeName: string;
+  recipes: ListedRecipe[];
+}) {
   // Only private ones of mine: the other orders would show nothing.
   const [order, setOrder] = useState<RecipeOrder>(() =>
     recipes.some((r) => r.published) ? "recent" : "mine",
@@ -61,7 +67,7 @@ export function RecipeBoard({ region, recipes }: { region: string; recipes: List
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
-                <span className={`${styles.name} t-display`}>{recipeName(r, region)}</span>
+                <span className={`${styles.name} t-display`}>{recipeName(r, coffeeName)}</span>
                 <span className={styles.meta}>
                   {[
                     ticketMeta(r),

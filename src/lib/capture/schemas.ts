@@ -11,14 +11,24 @@ export const CONFIDENCE = ["high", "medium", "low"] as const;
 /** A coffee bag, as printed on it. Unreadable fields are null: never guessed. */
 export const BagReading = z.object({
   is_coffee_bag: z.boolean().describe("False when the photo does not show a bag of coffee."),
+  name: z
+    .string()
+    .nullable()
+    .describe(
+      "The coffee's own name as printed, often the biggest text (Yuppie, Finca El Paraíso, Blend Maison). Not the roaster or brand, the weight, or a plain description (ground coffee, 100% arabica) unless nothing else names it.",
+    ),
   region: z
     .string()
     .nullable()
-    .describe("Origin region, farm or lot name as printed (Guji, Huila, Finca El Paraíso)."),
+    .describe(
+      "Origin region as printed (Guji, Huila, Tolima); the farm or terroir only when no region is printed.",
+    ),
   country: z
     .string()
     .nullable()
-    .describe("Origin country, in the language the instructions ask for."),
+    .describe(
+      "Origin country, in the language the instructions ask for. Null when the bag names none, or only says EU / non-EU.",
+    ),
   roaster: z.string().nullable().describe("Roaster or brand name as printed."),
   roast: z.enum(ROASTS).nullable().describe("Roast level, only when printed or shown on a scale."),
   process: z
@@ -31,7 +41,7 @@ export const BagReading = z.object({
     .describe("True only when the bag says the coffee is ground (ground, moulu), not whole beans."),
   confidence: z
     .enum(CONFIDENCE)
-    .describe("How sure the reading of region, country and roaster is."),
+    .describe("How sure the reading of name, region, country and roaster is."),
 });
 export type BagReading = z.infer<typeof BagReading>;
 
@@ -66,8 +76,9 @@ export type ApplianceReading = z.infer<typeof ApplianceReading>;
 /** A coffee ready to be shown on the label and added. */
 export const CoffeeDraft = z.object({
   coffeeId: z.uuid().nullable(), // set when the coffee already exists in the shared base
-  region: z.string().trim().min(1).max(60),
-  country: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(60),
+  region: z.string().trim().max(60), // "" when not known, as the country
+  country: z.string().trim().max(60),
   roaster: z.string().trim().max(80),
   roast: z.enum(ROASTS).nullable(),
   process: z.string().trim().max(40).nullable(),

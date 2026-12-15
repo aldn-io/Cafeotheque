@@ -133,11 +133,16 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 12px;
 }
 
+.labelText {
+  min-width: 0;
+}
+
+/* Two lines at the smallest size are no taller than one at the biggest: the label keeps its height. */
 .name {
-  font-size: clamp(32px, var(--fit, 60px), 60px);
-  white-space: nowrap;
+  font-size: clamp(28px, var(--fit, 60px), 60px);
   line-height: 0.9;
   letter-spacing: -1px;
 }
@@ -149,6 +154,8 @@
 }
 
 .numWeight {
+  flex: none;
+  white-space: nowrap;
   font-family: var(--ff-mono);
   font-size: 11px;
   line-height: 1.5;

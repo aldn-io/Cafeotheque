@@ -55,7 +55,7 @@ describe("lookupBarcode", () => {
         ok: true,
         value: {
           complete: false,
-          draft: { coffeeId: null, region: "Ground coffee 250 g", country: "Colombia" },
+          draft: { coffeeId: null, name: "Ground coffee 250 g", country: "Colombia" },
         },
       });
       expect(rpc).not.toHaveBeenCalled();

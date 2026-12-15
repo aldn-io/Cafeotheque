@@ -11,7 +11,7 @@ export function ticketMeta(r: Recipe): string {
   return fill(t.recipe.ticket, { dose: r.doseG, yield: r.yieldG, detail });
 }
 
-/** Display name of a recipe: its title, or the coffee's region for the default one. */
-export function recipeName(r: Recipe, region: string): string {
-  return r.title ?? region;
+/** Display name of a recipe: its title, or the coffee's name for the default one. */
+export function recipeName(r: Recipe, coffeeName: string): string {
+  return r.title ?? coffeeName;
 }

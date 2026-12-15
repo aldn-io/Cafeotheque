@@ -21,7 +21,8 @@ describe("capture helpers", () => {
   it("turns a bag reading into a draft, and flags missing essentials", () => {
     const reading = {
       is_coffee_bag: true,
-      region: " Huila ",
+      name: " Yuppie ",
+      region: " Tolima ",
       country: "Colombia",
       roaster: null,
       roast: "medium" as const,
@@ -31,9 +32,27 @@ describe("capture helpers", () => {
       confidence: "high" as const,
     };
     const { draft, complete } = bagToDraft(reading, { barcode: "3760000000000", source: "photo" });
-    expect(draft).toMatchObject({ region: "Huila", roaster: "", process: null, weightG: 250 });
+    expect(draft).toMatchObject({
+      name: "Yuppie",
+      region: "Tolima",
+      roaster: "",
+      process: null,
+      weightG: 250,
+    });
     expect(complete).toBe(true);
-    expect(bagToDraft({ ...reading, country: null }, { source: "photo" }).complete).toBe(false);
+
+    // A blend may not say where it comes from; a coffee without a name goes by its region.
+    const blend = bagToDraft({ ...reading, region: null, country: null }, { source: "photo" });
+    expect(blend).toMatchObject({ complete: true, draft: { region: "", country: "" } });
+    const unnamed = bagToDraft({ ...reading, name: null }, { source: "photo" });
+    expect(unnamed).toMatchObject({ complete: true, draft: { name: "Tolima" } });
+    const neither = bagToDraft({ ...reading, name: null, region: null }, { source: "photo" });
+    expect(neither.complete).toBe(false);
+  });
+
+  it("cuts a name to what can be stored", () => {
+    const reading = { ...fakes.bag, name: "Long name ".repeat(10) } as BagReading;
+    expect(bagToDraft(reading, { source: "photo" }).draft.name.length).toBeLessThanOrEqual(60);
   });
 
   it("takes pre-ground from the photo of the bag only", () => {
@@ -83,6 +102,7 @@ describe("capture helpers", () => {
 describe("sameCoffee", () => {
   const scanned: CoffeeDraft = {
     coffeeId: "6f0c5d2a-8a3b-4c1e-9f7d-2b5e8c4a1d90",
+    name: "Huila",
     region: "Huila",
     country: "Colombie",
     roaster: "",
@@ -98,12 +118,13 @@ describe("sameCoffee", () => {
 
   it("is the same coffee while no field the form shows has changed", () => {
     expect(sameCoffee(opened, scanned)).toBe(true);
-    expect(sameCoffee({ ...opened, region: " Huila " }, scanned)).toBe(true);
+    expect(sameCoffee({ ...opened, name: " Huila " }, scanned)).toBe(true);
     expect(sameCoffee({ ...opened, preGround: true }, scanned)).toBe(true);
   });
 
   it("is another coffee as soon as one has", () => {
-    expect(sameCoffee({ ...opened, region: "Huila maison" }, scanned)).toBe(false);
+    expect(sameCoffee({ ...opened, name: "Huila maison" }, scanned)).toBe(false);
+    expect(sameCoffee({ ...opened, region: "Tolima" }, scanned)).toBe(false);
     expect(sameCoffee({ ...opened, roast: "dark" }, scanned)).toBe(false);
     expect(sameCoffee({ ...opened, weightG: 500 }, scanned)).toBe(false);
     expect(sameCoffee({ ...opened, process: "Lavé" }, scanned)).toBe(false);

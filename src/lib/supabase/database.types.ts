@@ -76,6 +76,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           id: string;
+          name: string;
           photo_path: string | null;
           process: string | null;
           region: string;
@@ -88,13 +89,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           barcode?: string | null;
-          country: string;
+          country?: string;
           created_at?: string;
           created_by?: string | null;
           id?: string;
+          name: string;
           photo_path?: string | null;
           process?: string | null;
-          region: string;
+          region?: string;
           roast?: Database["public"]["Enums"]["roast"] | null;
           roaster?: string;
           source?: Database["public"]["Enums"]["capture_source"];
@@ -107,6 +109,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           id?: string;
+          name?: string;
           photo_path?: string | null;
           process?: string | null;
           region?: string;
@@ -461,6 +464,7 @@ export type Database = {
           p_coffee_id: string;
           p_country: string;
           p_grind: number;
+          p_name?: string;
           p_process: string;
           p_region: string;
           p_roast: Database["public"]["Enums"]["roast"];
@@ -503,6 +507,7 @@ export type Database = {
         Args: {
           p_barcode: string;
           p_country: string;
+          p_name?: string;
           p_process: string;
           p_region: string;
           p_roast: Database["public"]["Enums"]["roast"];

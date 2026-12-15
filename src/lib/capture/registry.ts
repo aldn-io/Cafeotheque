@@ -26,7 +26,7 @@ export async function lookupBarcode(
   const supabase = await createClient();
   const { data: known } = await supabase
     .from("coffees")
-    .select("id, region, country, roaster, roast, process, weight_g")
+    .select("id, name, region, country, roaster, roast, process, weight_g")
     .eq("barcode", code)
     .maybeSingle();
   if (known) {
@@ -36,6 +36,7 @@ export async function lookupBarcode(
         complete: true,
         draft: {
           coffeeId: known.id,
+          name: known.name,
           region: known.region,
           country: known.country,
           roaster: known.roaster,
@@ -90,7 +91,8 @@ export async function lookupBarcode(
   const { draft } = bagToDraft(
     {
       is_coffee_bag: true,
-      region: name || null,
+      name: name || null,
+      region: null,
       country:
         String(product.origins ?? "")
           .split(",")[0]
@@ -123,6 +125,7 @@ async function keep(
   if (found.complete && d.barcode && CoffeeDraft.safeParse(d).success) {
     const { data: id, error } = await supabase.rpc("registry_coffee", {
       p_barcode: d.barcode,
+      p_name: d.name,
       p_region: d.region,
       p_country: d.country,
       p_roaster: d.roaster,

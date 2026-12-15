@@ -29,7 +29,7 @@ async function Recipe({ params }: { params: PageProps<"/recipe/[id]">["params"] 
       recipeId={r.id}
       coffeeId={r.coffeeId}
       heading={fill(t.play.heading, {
-        name: recipeName(r, coffee.region).toLocaleUpperCase(LANGUAGE_TAG),
+        name: recipeName(r, coffee.name).toLocaleUpperCase(LANGUAGE_TAG),
         num: formatNum(r.num),
       })}
       steps={r.steps}

@@ -16,16 +16,16 @@ test.describe("The dial", () => {
     await expect(title).toHaveText("Huila");
 
     await page
-      .getByRole("button", { name: fill(t.dial.marker, { code: "HU", region: "Huila" }) })
+      .getByRole("button", { name: fill(t.dial.marker, { code: "HU", name: "Huila" }) })
       .focus();
     await page.keyboard.press("ArrowLeft");
     await expect(title).toHaveText("Guji");
     await expect(
-      page.getByRole("button", { name: fill(t.dial.marker, { code: "GU", region: "Guji" }) }),
+      page.getByRole("button", { name: fill(t.dial.marker, { code: "GU", name: "Guji" }) }),
     ).toBeFocused();
 
     await page
-      .getByRole("button", { name: fill(t.dial.marker, { code: "NY", region: "Nyeri" }) })
+      .getByRole("button", { name: fill(t.dial.marker, { code: "NY", name: "Nyeri" }) })
       .click();
     await expect(title).toHaveText("Nyeri");
   });
@@ -204,10 +204,10 @@ test.describe("motion", () => {
     expect(name).toMatch(/(^|_)print$/); // CSS Modules prefix keyframe names
   });
 
-  test("a manual label prints once, when origin and country are first filled", async ({ page }) => {
+  test("a manual label prints once, when the name is first filled", async ({ page }) => {
     await page.goto("/add");
     await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
-    await page.getByLabel(t.addCoffee.fields.origin).fill("Cerrado Mineiro");
+    await page.getByLabel(t.addCoffee.fields.name).fill("Cerrado Mineiro");
     await page.getByLabel(t.addCoffee.fields.country).fill("Brazil");
     const label = page.getByRole("article");
     expect(await label.evaluate((el) => getComputedStyle(el).animationName)).toMatch(/(^|_)print$/);

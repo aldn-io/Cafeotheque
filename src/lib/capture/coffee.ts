@@ -6,8 +6,8 @@ import type { ApplianceDraft, ApplianceReading, BagReading, CoffeeDraft } from "
 import { t } from "@/i18n";
 
 /** Two letters for the dial marker: "Guji" → "GU", "Él Paraíso" → "EL". */
-export function shortCode(region: string): string {
-  const letters = region
+export function shortCode(name: string): string {
+  const letters = name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z]/g, "")
@@ -15,15 +15,23 @@ export function shortCode(region: string): string {
   return (letters + "XX").slice(0, 2);
 }
 
-/** A bag reading becomes a draft; missing region or country means it needs the manual form. */
+/** The longest name, region or country stored (supabase/migrations: coffees). */
+export const NAME_MAX = 60;
+const clip = (v: string | null) => (v ?? "").trim().slice(0, NAME_MAX).trim();
+
+/**
+ * A bag reading becomes a draft. A coffee with no name of its own goes by its region ("Guji");
+ * with neither, it needs the manual form.
+ */
 export function bagToDraft(
   r: BagReading,
   extra: { barcode?: string | null; source: CoffeeDraft["source"] },
 ): { draft: CoffeeDraft; complete: boolean } {
   const draft: CoffeeDraft = {
     coffeeId: null,
-    region: r.region?.trim() ?? "",
-    country: r.country?.trim() ?? "",
+    name: clip(r.name) || clip(r.region),
+    region: clip(r.region),
+    country: clip(r.country),
     roaster: r.roaster?.trim() ?? "",
     roast: r.roast,
     process: r.process?.trim() || null,
@@ -33,7 +41,7 @@ export function bagToDraft(
     // The registry does not say it every time: there, the user does.
     preGround: extra.source === "photo" && r.pre_ground,
   };
-  return { draft, complete: Boolean(draft.region && draft.country) };
+  return { draft, complete: Boolean(draft.name) };
 }
 
 /** The same coffee on the label: every field the form can change is equal (spaces aside).
@@ -41,6 +49,7 @@ export function bagToDraft(
 export function sameCoffee(a: CoffeeDraft, b: CoffeeDraft): boolean {
   const text = (v: string | null) => (v ?? "").trim();
   return (
+    text(a.name) === text(b.name) &&
     text(a.region) === text(b.region) &&
     text(a.country) === text(b.country) &&
     text(a.roaster) === text(b.roaster) &&

@@ -29,6 +29,7 @@
   "coffees": [
     {
       "id": "cerrado",
+      "name": "Cerrado",
       "region": "Cerrado",
       "country": "Brésil",
       "roaster": "",
@@ -36,6 +37,7 @@
     },
     {
       "id": "huila",
+      "name": "Huila",
       "region": "Huila",
       "country": "Colombie",
       "roaster": "",
@@ -43,6 +45,7 @@
     },
     {
       "id": "guji",
+      "name": "Guji",
       "region": "Guji",
       "country": "Éthiopie",
       "roaster": "",
@@ -50,6 +53,7 @@
     },
     {
       "id": "nyeri",
+      "name": "Nyeri",
       "region": "Nyeri",
       "country": "Kenya",
       "roaster": "",

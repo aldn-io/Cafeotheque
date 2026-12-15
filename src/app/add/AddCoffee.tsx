@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { StatusDot } from "@/components/Bits";
+import { StatusDot, TwoLines } from "@/components/Bits";
 import { PillButton } from "@/components/Buttons";
 import { AskForAccess } from "@/components/capture/AskForAccess";
 import {
@@ -16,12 +16,13 @@ import { CloseIcon, PlusIcon } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import { Viewfinder } from "@/components/Viewfinder";
 import type { PhotoAccess } from "@/lib/capture/access";
-import { sameCoffee } from "@/lib/capture/coffee";
+import { NAME_MAX, sameCoffee } from "@/lib/capture/coffee";
 import { ROASTS, type CoffeeDraft } from "@/lib/capture/schemas";
 import { settle } from "@/lib/capture/settle";
 import { fill, t } from "@/i18n";
 import { fitVar, SCREEN_WIDTH } from "@/lib/fit";
 import { grams } from "@/lib/format";
+import { origin } from "@/lib/origin";
 import { haptic, DIAL, useSurfaceDrag } from "@/lib/lift";
 import { addCoffee, readBagPhoto, scanCode } from "./actions";
 import styles from "./add-coffee.module.css";
@@ -51,6 +52,7 @@ const BARS: [number, number][] = [
 
 const EMPTY: CoffeeDraft = {
   coffeeId: null,
+  name: "",
   region: "",
   country: "",
   roaster: "",
@@ -99,7 +101,7 @@ export function AddCoffee({
   // In MANUEL the label is the form, live; elsewhere it is what was found. A scanned coffee opened
   // in the form stays the registry's (its barcode, linked) until a field changes: from then on it
   // is a coffee of my own, without the barcode.
-  const formComplete = Boolean(form.region.trim() && form.country.trim());
+  const formComplete = Boolean(form.name.trim());
   const label =
     mode === "manual"
       ? found && sameCoffee(form, found)
@@ -242,13 +244,21 @@ export function AddCoffee({
           {!filming && mode !== "manual" && <BagInViewfinder />}
           {mode === "manual" && (
             <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
-              <Field label={t.addCoffee.fields.origin} wide>
+              <Field label={t.addCoffee.fields.name} wide>
+                <input
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder={t.addCoffee.fields.namePlaceholder}
+                  maxLength={NAME_MAX}
+                  required
+                />
+              </Field>
+              <Field label={t.addCoffee.fields.origin}>
                 <input
                   value={form.region}
                   onChange={(e) => setForm({ ...form, region: e.target.value })}
                   placeholder={t.addCoffee.fields.originPlaceholder}
-                  maxLength={60}
-                  required
+                  maxLength={NAME_MAX}
                 />
               </Field>
               <Field label={t.addCoffee.fields.country}>
@@ -256,8 +266,14 @@ export function AddCoffee({
                   value={form.country}
                   onChange={(e) => setForm({ ...form, country: e.target.value })}
                   placeholder={t.addCoffee.fields.countryPlaceholder}
-                  maxLength={60}
-                  required
+                  maxLength={NAME_MAX}
+                />
+              </Field>
+              <Field label={t.addCoffee.fields.roaster}>
+                <input
+                  value={form.roaster}
+                  onChange={(e) => setForm({ ...form, roaster: e.target.value })}
+                  maxLength={80}
                 />
               </Field>
               <Field label={t.addCoffee.fields.weight}>
@@ -271,13 +287,6 @@ export function AddCoffee({
                   }
                   inputMode="numeric"
                   placeholder={t.addCoffee.fields.weightPlaceholder}
-                />
-              </Field>
-              <Field label={t.addCoffee.fields.roaster} wide>
-                <input
-                  value={form.roaster}
-                  onChange={(e) => setForm({ ...form, roaster: e.target.value })}
-                  maxLength={80}
                 />
               </Field>
               <Field label={t.addCoffee.fields.roast} wide>
@@ -347,19 +356,21 @@ export function AddCoffee({
             <article
               key={printKey}
               className={styles.label}
-              aria-label={fill(t.addCoffee.labelOf, { region: label.region })}
+              aria-label={fill(t.addCoffee.labelOf, { name: label.name })}
             >
               <StatusDot>{t.addCoffee.source[label.source]}</StatusDot>
               <div className={styles.labelMain}>
-                <div>
+                <div className={styles.labelText}>
                   <h1
                     className={`${styles.name} t-display`}
-                    style={fitVar(label.region, { width: `${SCREEN_WIDTH} - 150px` })}
+                    style={fitVar(label.name, { width: `${SCREEN_WIDTH} - 150px` })}
                   >
-                    {label.region}
+                    <TwoLines>{label.name}</TwoLines>
                   </h1>
                   <p className={styles.origin}>
-                    {[label.country, label.roaster || t.addCoffee.unknownRoaster].join(" · ")}
+                    <TwoLines>
+                      {[...origin(label), label.roaster || t.addCoffee.unknownRoaster].join(" · ")}
+                    </TwoLines>
                   </p>
                 </div>
                 <p className={styles.numWeight}>

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { OriginLine, TwoLines } from "@/components/Bits";
 import { BackLink, PillButton } from "@/components/Buttons";
 import { ArrowLeftIcon, PencilIcon } from "@/components/icons";
 import { WarmCup } from "@/components/cup/WarmCup";
 import { Screen } from "@/components/Screen";
 import { Shared } from "@/components/Transitions";
 import { getCoffeeRecipes } from "@/data/repo";
-import { fill, LANGUAGE_TAG, t } from "@/i18n";
+import { fill, t } from "@/i18n";
 import { requireProfile } from "@/lib/auth";
 import { fitVar } from "@/lib/fit";
 import { formatGrind, formatNum } from "@/lib/format";
@@ -58,16 +59,9 @@ async function CoffeeRecipes({ params }: { params: PageProps<"/coffee/[id]">["pa
       <header className={styles.info}>
         <Shared name={shared.coffee(coffee.id)} hold>
           <div>
-            <p className="t-label muted">
-              {entry
-                ? fill(t.common.originNumber, {
-                    country: coffee.country.toLocaleUpperCase(LANGUAGE_TAG),
-                    num: formatNum(entry.num),
-                  })
-                : coffee.country.toLocaleUpperCase(LANGUAGE_TAG)}
-            </p>
-            <h1 className={`${styles.region} t-display`} style={fitVar(coffee.region)}>
-              {coffee.region}
+            <OriginLine coffee={coffee} num={entry ? formatNum(entry.num) : undefined} />
+            <h1 className={`${styles.region} t-display`} style={fitVar(coffee.name)}>
+              <TwoLines>{coffee.name}</TwoLines>
             </h1>
             <p className={styles.roaster}>
               {fill(t.dial.roasterRoast, {
@@ -84,12 +78,12 @@ async function CoffeeRecipes({ params }: { params: PageProps<"/coffee/[id]">["pa
       {recipes.length === 0 ? (
         <p className={styles.empty}>{t.coffee.empty}</p>
       ) : (
-        <RecipeBoard region={coffee.region} recipes={recipes} />
+        <RecipeBoard coffeeName={coffee.name} recipes={recipes} />
       )}
 
       {entry && (
         <div className={styles.remove}>
-          <RemoveCoffee coffeeId={coffee.id} region={coffee.region} />
+          <RemoveCoffee coffeeId={coffee.id} coffeeName={coffee.name} />
         </div>
       )}
 

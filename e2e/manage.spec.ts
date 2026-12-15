@@ -127,7 +127,7 @@ test("removing a coffee from my dial: my published recipes stay, those kept for 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("h1").first()).toHaveText("Cerrado");
   await expect(
-    page.getByRole("button", { name: fill(t.dial.marker, { code: "LO", region: "Nyeri" }) }),
+    page.getByRole("button", { name: fill(t.dial.marker, { code: "LO", name: "Nyeri" }) }),
   ).toHaveCount(0);
 
   const db = admin();

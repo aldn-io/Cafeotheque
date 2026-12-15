@@ -69,3 +69,31 @@
   border-radius: 4px;
   background: var(--accent);
 }
+
+.originLine {
+  display: flex;
+  min-height: 1lh; /* nothing known: the title under it stays where it is */
+  white-space: pre;
+}
+
+.places {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.originNum {
+  flex: none;
+}
+
+/* The padding keeps what italics and descenders draw outside the lines from being clipped. */
+.twoLines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: 0.1em 0.12em 0.25em;
+  margin: -0.1em -0.12em -0.25em;
+}

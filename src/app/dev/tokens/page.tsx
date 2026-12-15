@@ -70,7 +70,7 @@ export default function TokensPage() {
           </div>
         </div>
         <p className={styles.label}>
-          {fill(t.common.originNumber, { country: "KENYA", num: "01" })} ·{" "}
+          KENYA · {fill(t.common.number, { num: "01" })} ·{" "}
           {fill(t.common.ratio, { ratio: formatRatio(18, 36) })}
         </p>
       </section>
