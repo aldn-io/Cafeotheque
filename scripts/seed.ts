@@ -175,7 +175,9 @@ async function main() {
     "clean test recipes",
   );
   const all = check(await db.auth.admin.listUsers({ perPage: 1000 }), "list users");
-  for (const u of all.users.filter((u) => /^e2e-.*@cafeotheque\.test$/.test(u.email ?? ""))) {
+  for (const u of all.users.filter((u) =>
+    /^e2e-.*@(cafeotheque|elsewhere)\.test$/.test(u.email ?? ""),
+  )) {
     // Their coffees would outlive them in the shared base (created_by is set null): go first.
     check(await db.from("coffees").delete().eq("created_by", u.id), `coffees of ${u.email}`);
     check(await db.auth.admin.deleteUser(u.id), `delete ${u.email}`);

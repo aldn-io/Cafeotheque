@@ -30,7 +30,8 @@ Photo reading (bag, appliance) needs `GEMINI_KEY` in `.env.local`; without it th
 screens fall back to the manual forms. `CAPTURE_FAKE=1` makes the barcode registry and Gemini answer
 with fixed data, locally only (what the e2e tests use). Only the addresses in
 `CAPTURE_ALLOWED_EMAILS` (or `*`) get photo reading, 20 Gemini calls a day each;
-`npm run db:seed` clears the count.
+`npm run db:seed` clears the count. Everyone else scans barcodes and types, and can press "ask for
+AI access", which e-mails `ACCESS_REQUESTS_TO` (settings in `.env.example`).
 On a phone: run `npm run dev`, then `npx cloudflared tunnel --url http://localhost:3000` and open
 the `*.trycloudflare.com` address it prints (HTTPS, so the camera works). `next.config.ts` allows
 those hosts in development; for another tunnel or proxy, add its host there. Sign in with the

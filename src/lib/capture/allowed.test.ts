@@ -17,4 +17,11 @@ describe("isAllowed", () => {
     expect(isAllowed("", "lou@example.com,")).toBe(false);
     expect(isAllowed(undefined, ",")).toBe(false);
   });
+
+  it("lets a whole domain through, and only that one", () => {
+    expect(isAllowed("Lou@Example.com", "@example.com")).toBe(true);
+    expect(isAllowed("lou@sub.example.com", "@example.com")).toBe(false);
+    expect(isAllowed("lou@notexample.com", "@example.com")).toBe(false);
+    expect(isAllowed("@example.com", "@example.com")).toBe(false);
+  });
 });

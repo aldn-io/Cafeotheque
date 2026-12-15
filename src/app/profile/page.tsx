@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/sign-in/actions";
 import { getEquipment, getProfile } from "@/data/repo";
 import { requireProfile } from "@/lib/auth";
+import { photoAccess } from "@/lib/capture/access";
 import type { Equipment } from "@/data/types";
 import { TYPE_LABEL } from "@/lib/equipment";
 import { formatNum } from "@/lib/format";
@@ -47,7 +48,8 @@ export default function ProfilePage() {
 }
 
 async function Profile() {
-  await requireProfile();
+  const { email } = await requireProfile();
+  const photos = photoAccess(email) === "allowed";
   const [profile, equipment] = await Promise.all([getProfile(), getEquipment()]);
   const nextSlot = equipment.length + 1;
 
@@ -98,7 +100,7 @@ async function Profile() {
                 <Link
                   href="/profile/add"
                   transitionTypes={COVER_IN}
-                  aria-label={t.profile.addPhoto}
+                  aria-label={photos ? t.profile.addPhoto : t.profile.addByHand}
                   className={styles.empty}
                 >
                   <span className={styles.plus}>
@@ -111,7 +113,9 @@ async function Profile() {
               <span className="t-label-xs muted">
                 {fill(t.profile.free, { slot: formatNum(nextSlot) })}
               </span>
-              <span className={styles.hint}>{t.profile.freeHint}</span>
+              <span className={styles.hint}>
+                {photos ? t.profile.freeHint : t.profile.freeHintByHand}
+              </span>
             </p>
           </li>
         </ul>

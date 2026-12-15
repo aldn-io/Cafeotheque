@@ -126,16 +126,22 @@ through a port-forward; it only applies the new ones).
 
 | Secret                       | What                                                                                                                                                | Made by              |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `cafeotheque/web-env`        | `SUPABASE_URL` (the project's gateway inside the cluster), `SUPABASE_PUBLISHABLE_KEY` (from the project), `GEMINI_KEY` and `CAPTURE_ALLOWED_EMAILS` if set | `npm run k8s:env`    |
+| `cafeotheque/web-env`        | `SUPABASE_URL` (the project's gateway inside the cluster), `SUPABASE_PUBLISHABLE_KEY` (from the project), `GEMINI_KEY`, `CAPTURE_ALLOWED_EMAILS` and `ACCESS_REQUESTS_TO` if set, a copy of the SMTP server's settings | `npm run k8s:env`    |
 | `cafeotheque/ghcr`           | the token that pulls the image                                                                                                                      | `npm run k8s:ghcr`   |
 | `cafeotheque/deployer-token` | the follower's account, in its kubeconfig                                                                                                            | `npm run k8s:runner` |
 | `supabase/cafeotheque-smtp`  | the SMTP server's address, login, password and From address | `npm run k8s:smtp`   |
 | `supabase/cafeotheque-*`     | the project's Postgres password, JWT secret and API keys                                                                                            | the operator         |
 
 Photo reading needs two settings: `GEMINI_KEY`, and `CAPTURE_ALLOWED_EMAILS`, the people it reads
-for (addresses separated by commas, or `*` for anyone; empty, nobody). Give either or both to
+for (addresses separated by commas, `@example.com` for a domain, or `*` for anyone; empty, nobody).
+A third, `ACCESS_REQUESTS_TO`, is the address that hears from the people who ask for it: without it,
+or without an SMTP server, they see no button. Give any of them to
 `npm run k8s:env` (`CAPTURE_ALLOWED_EMAILS=you@example.com npm run k8s:env`): one left out stays as it
-was. Then `kubectl rollout restart deployment/web -n cafeotheque`.
+was. Then `kubectl rollout restart deployment/web -n cafeotheque`. Run it again
+after a change to the SMTP server: the app has its own copy.
+
+To accept a request: `npm run k8s:invite -- someone@example.com` adds the address to the list and
+restarts the app. Replying to the request writes to the person who sent it.
 
 ## Which build runs
 

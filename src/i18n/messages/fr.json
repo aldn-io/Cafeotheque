@@ -223,6 +223,7 @@
     "store": "Ranger dans ma caféothèque",
     "storing": "Rangement…",
     "wrongCoffee": "Pas le bon café ? Prendre le paquet en photo",
+    "wrongCoffeeByHand": "Pas le bon café ? Saisir à la main",
     "correct": "Ce n’est pas ça ? Corriger à la main",
     "noPhoto": "Pas de photo ? Saisir à la main",
     "scanInstead": "Scanner le code-barres plutôt",
@@ -246,6 +247,8 @@
     "type": "Type",
     "brand": "Marque",
     "model": "Modèle",
+    "modelPlaceholder": "SES500, C40…",
+    "modelHint": "La référence du modèle est sur l’étiquette de l’appareil, souvent dessous ou au dos.",
     "scaleLegend": "Graduation du cadran",
     "scaleFrom": "De",
     "scaleTo": "à",
@@ -257,6 +260,17 @@
     "correct": "Ce n’est pas ça ? Corriger à la main",
     "noPhoto": "Pas de photo ? Saisir à la main",
     "defaultModel": "Appareil"
+  },
+  "access": {
+    "ask": "Demander l’accès à l’IA",
+    "asking": "Envoi…",
+    "lead": "Ton prénom et ton adresse e-mail seront envoyés à la personne qui gère l’app.",
+    "sent": "Demande envoyée. La réponse arrivera par e-mail.",
+    "byInvitation": "LECTURE PHOTO SUR INVITATION"
+  },
+  "accessMail": {
+    "subject": "{app} : {email} demande l’accès à l’IA",
+    "text": "{name} ({email}) demande la lecture des photos par l’IA dans {app}.\n\nPour accepter, ajoute cette adresse à la liste. Pour lui écrire, réponds à cet e-mail."
   },
   "equipment": {
     "types": {
@@ -280,8 +294,10 @@
     "viaEmail": "E-MAIL",
     "shelf": "Mon matériel",
     "addPhoto": "Ajouter un équipement en photo",
+    "addByHand": "Ajouter un équipement",
     "free": "{slot} — LIBRE",
     "freeHint": "Trouver avec l’IA",
+    "freeHintByHand": "Ajouter à la main",
     "myRecipes": "Mes partitions",
     "myRecipesValue": "{n} →",
     "units": "Unités",
@@ -362,7 +378,9 @@
     "noAnswer": "Pas de réponse du serveur. Vérifie la connexion, puis réessaie.",
     "captureLimit": "Tu as atteint la limite de lectures du jour : réessaie demain, ou saisis à la main.",
     "captureNotAllowed": "La lecture des photos est réservée aux personnes invitées : saisis à la main.",
-    "registryDown": "Le registre ne répond pas. Réessaie ou prends le paquet en photo.",
+    "accessLimit": "Trop de demandes aujourd’hui : réessaie demain.",
+    "accessNotSent": "La demande n’est pas partie. Réessaie dans un instant.",
+    "registryDown": "Le registre ne répond pas. Réessaie ou saisis le café à la main.",
     "notInRegistry": "Ce code n’est pas dans le registre.",
     "notACoffee": "Ce produit n’est pas un café.",
     "geminiKeyRefused": "La lecture des photos est indisponible : saisis à la main.",

@@ -14,6 +14,7 @@ import { Screen } from "@/components/Screen";
 import { t } from "@/i18n";
 import { ADD_COFFEE, DIAL, haptic, SurfaceContext, type Direction, type Surface } from "@/lib/lift";
 import { DIAL_NAME } from "@/lib/transitions";
+import type { PhotoAccess } from "@/lib/capture/access";
 import { AddCoffee } from "./add/AddCoffee";
 import { DialScreen, type DialScreenProps } from "./DialScreen";
 import styles from "./Home.module.css";
@@ -38,10 +39,12 @@ const ty = (y: number) => `translateY(${y}px)`;
 export function Home({
   dial,
   nextNum,
+  photos,
   initialView,
 }: {
   dial: DialScreenProps;
   nextNum: string;
+  photos: PhotoAccess;
   initialView: View;
 }) {
   const stackRef = useRef<HTMLDivElement>(null);
@@ -226,6 +229,7 @@ export function Home({
             <AddCoffee
               key={addKey}
               nextNum={nextNum}
+              photos={photos}
               camera={camera}
               onStored={() => {
                 stale.current = true;

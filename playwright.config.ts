@@ -88,7 +88,13 @@ export default defineConfig({
     // and you may have `npm run dev` running already.
     env: {
       CAPTURE_FAKE: "1",
-      CAPTURE_ALLOWED_EMAILS: "*",
+      // Photos are read for the seed's and most tests' accounts; those of @elsewhere.test ask.
+      CAPTURE_ALLOWED_EMAILS: "@cafeotheque.test",
+      ACCESS_REQUESTS_TO: "owner@cafeotheque.test",
+      SMTP_HOST: "127.0.0.1",
+      SMTP_PORT: "54325",
+      SMTP_USER: "",
+      SMTP_SENDER: "app@cafeotheque.test",
       ...(isCI ? {} : { NEXT_DIST_DIR: E2E_DIST }),
     },
     timeout: 120_000,
