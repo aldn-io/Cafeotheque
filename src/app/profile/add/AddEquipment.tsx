@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import { LeaderRow, StatusDot } from "@/components/Bits";
 import { PillButton } from "@/components/Buttons";
 import { AskForAccess } from "@/components/capture/AskForAccess";
@@ -36,8 +36,20 @@ const EMPTY: ApplianceDraft = {
 
 type Phase = "idle" | "busy" | "found" | "manual";
 
-/** The equipment card: photo → Gemini names the appliance → a museum label → onto the shelf. */
-export function AddEquipment({ slot, photos }: { slot: string; photos: PhotoAccess }) {
+type Props = { slot: string; photos: PhotoAccess };
+
+/**
+ * The equipment card, empty each time it opens. Next keeps the page mounted but hidden once left
+ * (Activity), the last appliance still on it: leaving clears it.
+ */
+export function AddEquipment(props: Props) {
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => () => setVisit((v) => v + 1), []);
+  return <EquipmentCard key={visit} {...props} />;
+}
+
+/** Photo → Gemini names the appliance → a museum label → onto the shelf. */
+function EquipmentCard({ slot, photos }: Props) {
   // Without photo reading, straight to the form.
   const [phase, setPhase] = useState<Phase>(photos === "allowed" ? "idle" : "manual");
   const [draft, setDraft] = useState<ApplianceDraft>(EMPTY);

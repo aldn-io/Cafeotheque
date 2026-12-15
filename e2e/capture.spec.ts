@@ -224,3 +224,39 @@ test("The equipment card without a photo: typed by hand", async ({ page }) => {
     fill(t.addEquipment.caption, { slot: "02", type: t.equipment.types.machine }),
   );
 });
+
+test("The equipment card starts afresh each time it opens", async ({ page }) => {
+  await page.goto("/profile");
+  const card = page.getByRole("article");
+  const shelf = page.getByRole("list", { name: t.profile.shelf });
+  const empty = async () => {
+    await expect(page).toHaveURL(/\/profile\/add$/);
+    await expect(
+      page.locator("label:visible", { hasText: t.addEquipment.takePhoto }),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
+    await expect(page.locator("img[src^='data:']:visible")).toHaveCount(0);
+  };
+  const open = () => page.locator('a[href="/profile/add"]:visible').first().click();
+
+  // Put on the counter: the next one is a new appliance, not the last one again.
+  await open();
+  await empty();
+  await uploadPhoto(page);
+  await expect(card).toBeVisible();
+  await page.getByRole("button", { name: t.addEquipment.place }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(shelf).toContainText(fill(t.profile.free, { slot: "04" }));
+  await open();
+  await empty();
+
+  // Given up halfway, too.
+  await uploadPhoto(page);
+  await expect(card).toContainText(
+    fill(t.addEquipment.caption, { slot: "04", type: t.equipment.types.grinder }),
+  );
+  await page.getByRole("link", { name: t.common.close }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await open();
+  await empty();
+});
