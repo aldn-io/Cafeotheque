@@ -27,12 +27,12 @@ export function PageSlide({
   children,
   name,
   cover,
-  sinks,
+  sinking,
 }: {
   children: ReactNode;
   name?: string;
   cover?: boolean;
-  sinks?: string;
+  sinking?: string;
 }) {
   const { enter, exit } = cover ? pageCover : pageSlide;
   const hydrated = useHydrated();
@@ -43,8 +43,8 @@ export function PageSlide({
       exit={exit}
       default="none"
       // From script, not CSS: see lib/choreography.ts.
-      onEnter={(instance, types) => moveScreen("new", instance.new, types, { cover, sinks })}
-      onExit={(instance, types) => moveScreen("old", instance.old, types, { cover, sinks })}
+      onEnter={(instance, types) => moveScreen("new", instance.new, types, { cover, sinking })}
+      onExit={(instance, types) => moveScreen("old", instance.old, types, { cover, sinking })}
     >
       {children}
     </ViewTransition>

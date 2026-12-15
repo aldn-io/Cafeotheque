@@ -214,7 +214,7 @@ export function Home({
         ground="ink"
         top={view === "add" ? "ink" : "paper"}
         className={styles.home}
-        sinks={DIAL_NAME}
+        sinking={DIAL_NAME}
       >
         <div ref={stackRef} className={styles.stack} data-at={view}>
           <div

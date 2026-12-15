@@ -86,15 +86,22 @@ export function BackLink({
   href,
   children,
   icon,
+  transitionTypes = BACK,
 }: {
   href: string;
   children: ReactNode;
   icon: ReactNode;
+  transitionTypes?: string[];
 }) {
   return (
     // Prefetched in full: the screen it returns to slides in with its content, not a blank page
     // that fills in after the slide (its data may have changed since it was left).
-    <Link href={href} transitionTypes={BACK} prefetch className={cx(styles.back, "t-label")}>
+    <Link
+      href={href}
+      transitionTypes={transitionTypes}
+      prefetch
+      className={cx(styles.back, "t-label")}
+    >
       {icon}
       {children}
     </Link>

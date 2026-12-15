@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { coffeeId } from "../scripts/seed-ids";
 import { typeBarcode } from "./capture-helpers";
 import { GUJI, GUJI_COFFEE, GUJI_WRITE } from "./routes";
@@ -317,35 +317,79 @@ test.describe("screen transitions", () => {
     expect(errors).toEqual([]);
   });
 
+  /** The view-transition parts moved from script during the next second. */
+  const moving = (page: Page) =>
+    page.evaluate(
+      () =>
+        new Promise<string[]>((resolve) => {
+          const seen = new Set<string>();
+          const t0 = performance.now();
+          const tick = () => {
+            for (const a of document.getAnimations()) {
+              const pe = (a.effect as KeyframeEffect | null)?.pseudoElement;
+              if (pe && a.playState === "running" && !(a instanceof CSSAnimation)) seen.add(pe);
+            }
+            if (performance.now() - t0 < 1000) requestAnimationFrame(tick);
+            else resolve([...seen]);
+          };
+          tick();
+        }),
+    );
+
   // Every trip, not just the first: see lib/choreography.ts for what WebKit does with CSS ones.
-  test("the dial sinks and rises again on every trip", async ({ page }) => {
+  test("the dial sinks and rises again on every trip to a coffee's recipes", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const moving = () =>
-      page.evaluate(
-        () =>
-          new Promise<string[]>((resolve) => {
-            const seen = new Set<string>();
-            const t0 = performance.now();
-            const tick = () => {
-              for (const a of document.getAnimations()) {
-                const pe = (a.effect as KeyframeEffect | null)?.pseudoElement;
-                if (pe && a.playState === "running" && !(a instanceof CSSAnimation)) seen.add(pe);
-              }
-              if (performance.now() - t0 < 1000) requestAnimationFrame(tick);
-              else resolve([...seen]);
-            };
-            tick();
-          }),
-      );
     for (let trip = 1; trip <= 2; trip++) {
-      let seen = moving();
+      let seen = moving(page);
       await page.getByRole("link", { name: t.dial.recipes }).click();
       await expect(page).toHaveURL(new RegExp(`${GUJI_COFFEE}$`));
       expect(await seen, `trip ${trip}, out`).toContain("::view-transition-old(dial)");
-      seen = moving();
+      seen = moving(page);
       await page.getByRole("link", { name: t.coffee.back }).click();
       await expect(page).toHaveURL(/\/$/);
       expect(await seen, `trip ${trip}, back`).toContain("::view-transition-new(dial)");
     }
+  });
+
+  test("to the profile and back, the dial moves with its screen", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    for (let trip = 1; trip <= 2; trip++) {
+      for (const [name, url] of [
+        [t.dial.openProfile, /\/profile$/],
+        [t.profile.back, /\/$/],
+      ] as const) {
+        const seen = moving(page);
+        await page.getByRole("link", { name }).click();
+        await expect(page).toHaveURL(url);
+        const parts = (await seen).filter((p) => /^::view-transition-(old|new)\(/.test(p));
+        expect(parts.some((p) => p.includes("-new("))).toBe(true);
+        expect(parts.filter((p) => p.includes("(dial)"))).toEqual([]);
+      }
+    }
+  });
+
+  test("the dial's fade to another order plays once, not on each return", async ({ page }) => {
+    // Not saved: the other tests read this account's dial at the same time.
+    await page.route("**/*", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.fallback(),
+    );
+    await page.goto("/", { waitUntil: "networkidle" });
+    const order = page.getByRole("group", { name: t.dial.sort });
+    const fades = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSAnimation && a.animationName.endsWith("reorder-in"))
+            .length,
+      );
+    await order.getByRole("button", { name: t.dial.orders.roaster }).click();
+    await expect.poll(fades).toBeGreaterThan(0);
+    await expect(page.locator("[data-reordered]")).toHaveCount(0);
+
+    await page.getByRole("link", { name: t.dial.openProfile }).click();
+    await page.getByRole("link", { name: t.profile.back }).click();
+    await expect(order).toBeVisible();
+    expect(await fades()).toBe(0);
   });
 });

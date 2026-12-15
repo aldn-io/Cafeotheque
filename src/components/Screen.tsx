@@ -21,7 +21,7 @@ interface ScreenProps {
   ground?: "paper" | "ink";
   /** The colour of its top edge, when it is not its tone: behind the installed app's status bar. */
   top?: "paper" | "ink";
-  sinks?: string;
+  sinking?: string;
 }
 
 /**
@@ -37,7 +37,7 @@ export function Screen({
   bare,
   ground = tone,
   top = tone,
-  sinks,
+  sinking,
 }: ScreenProps) {
   const props = {
     className: [styles.screen, className].filter(Boolean).join(" "),
@@ -46,7 +46,7 @@ export function Screen({
   };
   if (bare) return <div {...props}>{children}</div>;
   return (
-    <PageSlide name={name} cover={tone === "ink"} sinks={sinks}>
+    <PageSlide name={name} cover={tone === "ink"} sinking={sinking}>
       <main {...props}>
         <PageGround top={top} bottom={fit === "fixed" ? ground : undefined} />
         {children}
