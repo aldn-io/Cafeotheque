@@ -28,6 +28,11 @@ jobs:
       - run: npm run format:check
       - run: npm run test
 
+      # Supabase's ports (supabase/config.jsonc) are in the range Linux gives outgoing connections:
+      # pulling its images sometimes took one, and db:start failed with "address already in use".
+      - name: Keep Supabase's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       # Local Supabase in Docker: migrations, auth with Mailpit, the seed for e2e.
       - run: npm run db:start
       - run: npm run db:env
