@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { LOCALE, t } from "@/i18n";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import { DesktopGate } from "@/components/DesktopGate";
 import desktop from "@/components/DesktopGate.module.css";
 import { TransitionGuard } from "@/components/Transitions";
@@ -53,6 +54,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <DesktopGate />
         </Suspense>
+        {/* Visits, in Umami. Only on the real site, and without what follows ? or # in addresses. */}
+        <Script
+          src="https://stats.aldn.io/script.js"
+          data-website-id="324d6b49-2e07-460e-a101-736ac42da6ea"
+          data-domains="coffee.aldn.io"
+          data-exclude-search="true"
+          data-exclude-hash="true"
+        />
       </body>
     </html>
   );
