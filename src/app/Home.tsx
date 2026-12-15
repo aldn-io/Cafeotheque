@@ -133,9 +133,10 @@ export function Home({
     syncUrl(to);
     const end = restY(to);
     place(end);
+    const landed = () => to === "dial" && setAddKey((k) => k + 1);
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      play([{ transform: ty(fromY) }, { transform: ty(end) }], ms("--dur-reduced", 150));
+      play([{ transform: ty(fromY) }, { transform: ty(end) }], ms("--dur-reduced", 150), landed);
     } else {
       const up = to === "add";
       const past = up ? -number("--overshoot", 10) : number("--bounce", 14);
@@ -149,7 +150,7 @@ export function Home({
           { offset: 1, transform: ty(end) },
         ],
         duration,
-        () => to === "dial" && setAddKey((k) => k + 1),
+        landed,
       );
       setTimeout(() => haptic(8), duration * LANDING);
     }
