@@ -1,5 +1,5 @@
 {
-  "_note": "Fixed answers for the external services when CAPTURE_FAKE=1 (e2e). Content, as a real registry or Claude would return it; the registry one matches the mockup's label so screenshot tests can compare.",
+  "_note": "Fixed answers for the external services when CAPTURE_FAKE=1 (e2e). Content, as a real registry or Gemini would return it; the registry one matches the mockup's label so screenshot tests can compare.",
   "knownBarcode": "4006381333931",
   "registryProduct": {
     "product_name": "Café en grains Sidamo",
@@ -13,6 +13,7 @@
     "roast": "light",
     "process": "lavé",
     "weight_g": 250,
+    "pre_ground": false,
     "confidence": "high"
   },
   "registry": {
@@ -23,6 +24,7 @@
     "roast": "medium",
     "process": null,
     "weight_g": 250,
+    "pre_ground": false,
     "confidence": "high"
   },
   "appliance": {

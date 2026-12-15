@@ -74,7 +74,7 @@ async function main() {
     camille: await ensureUser("camille"),
   };
 
-  // Fresh Claude-call quota for every demo user (take_capture_call: 30 per hour).
+  // Fresh Gemini-call quota for every demo user (take_capture_call: 20 per day).
   check(
     await db.from("capture_calls").delete().in("user_id", Object.values(users)),
     "reset capture quota",

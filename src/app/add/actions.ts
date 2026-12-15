@@ -30,13 +30,13 @@ export async function scanCode(code: string): Promise<Found> {
   return lookupBarcode(digits);
 }
 
-/** PHOTO mode: Claude reads the bag. A reading is not the registry: the coffee has no barcode. */
+/** PHOTO mode: Gemini reads the bag. A reading is not the registry: the coffee has no barcode. */
 export async function readBagPhoto(dataUrl: string): Promise<Found> {
   await requireSession();
   const image = parseImageDataUrl(dataUrl);
   if (!image) return { ok: false, error: "photoNotSent" };
-  if (!(await takeCaptureCall("bag")))
-    return { ok: false, error: "captureLimit", fallback: "manual" };
+  const refused = await takeCaptureCall("bag");
+  if (refused) return { ok: false, error: refused, fallback: "manual" };
 
   const reading = await readBag(image);
   if (!reading.ok) return reading;
@@ -67,10 +67,11 @@ export async function addCoffee(raw: unknown): Promise<{ error?: ErrorKey; coffe
   ]);
   if (!profile?.first_name) redirect("/welcome");
 
-  // Where the grinder starts for it: mid-scale. The dial's − / + set the real one.
+  // Where the grinder starts for it: mid-scale. The dial's − / + set the real one. Pre-ground,
+  // there is nothing to set: null.
   const grinder = grinders?.find((g) => g.id === profile.active_grinder_id) ?? grinders?.[0];
   const scale = grinder?.grind_scale as { min: number; max: number } | null | undefined;
-  const grind = scale ? Math.round((scale.min + scale.max) / 2) : 14;
+  const start = scale ? Math.round((scale.min + scale.max) / 2) : 14;
 
   const { data: coffeeId, error } = await supabase.rpc("add_coffee", {
     p_coffee_id: d.coffeeId as string,
@@ -82,7 +83,7 @@ export async function addCoffee(raw: unknown): Promise<{ error?: ErrorKey; coffe
     p_weight_g: d.weightG as number,
     p_source: d.source,
     p_short_code: shortCode(d.region),
-    p_grind: grind,
+    p_grind: (d.preGround ? null : start) as number,
   });
   if (error || !coffeeId) {
     console.error("[capture] add_coffee failed:", error?.message);

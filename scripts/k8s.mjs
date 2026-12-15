@@ -169,19 +169,31 @@ async function db() {
   }
 }
 
-/** The app's settings: this project's Supabase, inside the cluster. */
+/**
+ * The app's settings: this project's Supabase, inside the cluster, and what Gemini needs. GEMINI_KEY
+ * and CAPTURE_ALLOWED_EMAILS come from the environment when given (empty: removed), else they stay
+ * as the cluster has them.
+ */
 function env() {
   const { namespace, name } = SUPABASE;
   const data = {
     SUPABASE_URL: `http://${name}-envoy.${namespace}.svc.cluster.local:8000`,
     SUPABASE_PUBLISHABLE_KEY: secretValue(namespace, `${name}-jwt`, "publishable-key"),
   };
-  const claude = process.env.ANTHROPIC_API_KEY;
-  if (claude) data.ANTHROPIC_API_KEY = claude;
   kubectl(["apply", "-f", "deploy/k8s/namespace.yaml"]);
+  const current = exists("secret", "web-env", NAMESPACE)
+    ? (JSON.parse(kubectlRead(["get", "secret", "web-env", "-n", NAMESPACE, "-o", "json"])).data ??
+      {})
+    : {};
+  for (const key of ["GEMINI_KEY", "CAPTURE_ALLOWED_EMAILS"]) {
+    const value = process.env[key] ?? Buffer.from(current[key] ?? "", "base64").toString("utf8");
+    if (value.trim()) data[key] = value.trim();
+  }
   applySecret("web-env", NAMESPACE, data);
+  const list = data.CAPTURE_ALLOWED_EMAILS?.split(",").map((e) => e.trim()) ?? [];
+  const readers = list.includes("*") ? "anyone" : `${list.filter(Boolean).length} address(es)`;
   console.log(
-    `web-env: ${data.SUPABASE_URL}${claude ? ", with the Claude key" : ", no Claude key (photos off)"}`,
+    `web-env: ${data.SUPABASE_URL}, ${data.GEMINI_KEY ? "with the Gemini key" : "no Gemini key (photos off)"}, photo reading for ${readers}`,
   );
 }
 

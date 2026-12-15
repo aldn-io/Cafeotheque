@@ -9,7 +9,8 @@ import { formatStepTime } from "./format";
 import type { StoredStep } from "./steps";
 
 export interface StaffParams {
-  grind: number;
+  /** Null: pre-ground coffee, nothing to set. */
+  grind: number | null;
   dose: number;
   out: number;
   time: number;
@@ -61,7 +62,7 @@ export function staffFromSteps(steps: StoredStep[]): StaffItem[] {
 export function rowLabel(item: StaffItem, p: StaffParams): string {
   switch (item.kind) {
     case "grind":
-      return fill(t.edit.rows.grind, { grind: p.grind });
+      return p.grind === null ? t.edit.rows.preGround : fill(t.edit.rows.grind, { grind: p.grind });
     case "shot":
       return t.edit.rows.shot;
     case "stop":

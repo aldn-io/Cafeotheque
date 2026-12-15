@@ -182,6 +182,13 @@
   line-height: 1.1;
 }
 
+/* In the value's place and as tall, so the pointer stays where it was. */
+.preGround {
+  font-size: calc(var(--grind-size) * 0.75);
+  line-height: calc(var(--grind-size) * 1.1);
+  white-space: nowrap;
+}
+
 .grindButton {
   position: absolute;
   top: 50%;

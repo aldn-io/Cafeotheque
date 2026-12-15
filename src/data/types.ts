@@ -28,7 +28,8 @@ export interface CollectionEntry {
   coffeeId: string;
   num: number; // N° in the user's collection
   shortCode: string; // 2 letters on the dial marker
-  grind: number; // the user's setting for it, on their own grinder: what the dial answers
+  /** The user's setting for it, on their own grinder: what the dial answers. Null: pre-ground. */
+  grind: number | null;
 }
 
 /** What the 3D cup shows at a step (0–1 except fill, 0–100). */
@@ -73,7 +74,7 @@ export interface Recipe {
   author: string;
   machine: string; // "Sage Bambino Plus"
   grinder: string; // "DF54 V4"
-  grind: number;
+  grind: number | null; // null: written for pre-ground coffee
   doseG: number;
   yieldG: number;
   timeS: number;

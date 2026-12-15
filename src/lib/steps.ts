@@ -21,7 +21,7 @@ export interface StoredStep {
 
 /** The recipe numbers the generated steps are worded from. */
 export interface StepNumbers {
-  grind: number;
+  grind: number | null;
   doseG: number;
   yieldG: number;
   timeS: number;
@@ -40,6 +40,12 @@ export function wordStep(s: StoredStep, r: StepNumbers): RecipeStep {
   });
   switch (s.kind) {
     case "grind":
+      if (r.grind === null) {
+        return shown(
+          fill(t.steps.preGroundMeta, { dose: r.doseG }),
+          fill(t.steps.preGround, { dose: r.doseG }),
+        );
+      }
       return shown(
         fill(t.steps.grindMeta, { dose: r.doseG }),
         fill(t.steps.grind, { dose: r.doseG, grind: r.grind }),

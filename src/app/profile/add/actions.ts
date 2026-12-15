@@ -18,14 +18,13 @@ async function requireSession() {
   return { supabase, userId };
 }
 
-/** The equipment card: Claude identifies the appliance on the photo. */
+/** The equipment card: Gemini identifies the appliance on the photo. */
 export async function identifyPhoto(dataUrl: string): Promise<CaptureResult<ApplianceDraft>> {
   await requireSession();
   const image = parseImageDataUrl(dataUrl);
   if (!image) return { ok: false, error: "photoNotSent" };
-  if (!(await takeCaptureCall("appliance"))) {
-    return { ok: false, error: "captureLimit", fallback: "manual" };
-  }
+  const refused = await takeCaptureCall("appliance");
+  if (refused) return { ok: false, error: refused, fallback: "manual" };
 
   const reading = await identifyAppliance(image);
   if (!reading.ok) return reading;

@@ -144,10 +144,10 @@ Writing a recipe is composing on a staff.
 
 ### Le cartel (add equipment)
 
-Claude identifies a photographed appliance; the result is a museum label.
+Gemini identifies a photographed appliance; the result is a museum label.
 
-- **Viewfinder:** same frame as L'étiquette, the appliance outlined, status « CLAUDE A RECONNU L'APPAREIL ».
-- **Label:** a paper card with four small screw dots in its corners. « 03 — MOULIN », the model (serif 40), then Type, Usage and Graduation on dotted-leader rows. The values come from the Claude API.
+- **Viewfinder:** same frame as L'étiquette, the appliance outlined, status « TROUVÉ AVEC L'IA ».
+- **Label:** a paper card with four small screw dots in its corners. « 03 — MOULIN », the model (serif 40), then Type, Usage and Graduation on dotted-leader rows. The values come from the Gemini API.
 - **Actions:** « Poser sur mon comptoir » (accent), « Ce n'est pas ça ? Corriger à la main ».
 
 ## 3D cup
@@ -190,5 +190,5 @@ Motion stays physical and short; every animation has a reduced-motion fallback.
 
 - The canvas files are a reference, not production code: rebuild the screens in the app's TypeScript stack and keep the canvas for visual comparison.
 - Fonts come from Google Fonts: Instrument Serif (italic), JetBrains Mono, Inter.
-- Data behind the screens: a shared coffee base (barcode lookup in an online registry, else a photo of the bag), each user's equipment, and shared recipes with their author and extras. Equipment identification and photo reading go through the Claude API.
+- Data behind the screens: a shared coffee base (barcode lookup in an online registry, else a photo of the bag), each user's equipment, and shared recipes with their author and extras. Equipment identification and photo reading go through the Gemini API.
 - The dial needs each grinder's real scale; the app must not assume a single user or a single grinder.

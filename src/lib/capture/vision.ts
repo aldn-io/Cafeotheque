@@ -1,20 +1,18 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
-import { LOCALE, type ErrorKey } from "@/i18n";
+import { LOCALE } from "@/i18n";
 import fakes from "./fakes.json";
+import { askGemini, type GeminiPart, type GeminiQuestion } from "./gemini";
 import { ApplianceReading, BagReading, type CaptureResult } from "./schemas";
 
 /**
- * Claude reads what the camera saw (PLAN.md §1b): Haiku 5.5 for both calls by default,
- * models overridable per call by env. Structured outputs keep the answer in our schema;
- * every failure ends in an error key (shown in the app's language) and the manual form.
+ * Gemini reads what the camera saw (PLAN.md §1b): a light model for the bag's printed text, a
+ * stronger one to tell appliances apart, both overridable by env. The key is server-only.
  */
 
 const MODELS = {
-  bag: process.env.CLAUDE_MODEL_BAG ?? "claude-haiku-5-5",
-  appliance: process.env.CLAUDE_MODEL_EQUIPMENT ?? "claude-haiku-5-5",
+  bag: process.env.GEMINI_MODEL_BAG || "gemini-3.5-flash-lite",
+  appliance: process.env.GEMINI_MODEL_EQUIPMENT || "gemini-3.8-flash",
 };
 
 /** The app's language, in English, for the instructions ("French"). */
@@ -46,53 +44,22 @@ const FAKE_BAG = fakes.bag as BagReading;
 const FAKE_REGISTRY = fakes.registry as BagReading;
 const FAKE_APPLIANCE = fakes.appliance as ApplianceReading;
 
-function friendly(error: unknown): ErrorKey {
-  if (error instanceof Anthropic.AuthenticationError) return "claudeKeyRefused";
-  if (error instanceof Anthropic.RateLimitError) return "claudeBusy";
-  if (error instanceof Anthropic.APIConnectionError) return "claudeDown";
-  if (error instanceof Anthropic.BadRequestError) return "claudePhotoUnreadable";
-  if (error instanceof Anthropic.APIError) return "claudeFailed";
-  if (error instanceof Error && /API_KEY|apiKey|authToken/i.test(error.message)) {
-    return "claudeNoKey";
-  }
-  return "claudeFailed";
-}
-
 async function ask<S extends z.ZodType>(
   schema: S,
-  opts: {
-    model: string;
-    effort: "low" | "medium";
-    system: string;
-    content: Anthropic.ContentBlockParam[];
-  },
+  question: Omit<GeminiQuestion, "key">,
 ): Promise<CaptureResult<z.infer<S>>> {
-  try {
-    const client = new Anthropic();
-    const response = await client.messages.parse({
-      model: opts.model,
-      max_tokens: 8000,
-      system: opts.system,
-      output_config: { effort: opts.effort, format: zodOutputFormat(schema) },
-      messages: [{ role: "user", content: opts.content }],
-    });
-    // Haiku 5.5 has no server-side refusal fallback: a decline ends here.
-    if (response.stop_reason === "refusal") {
-      return { ok: false, error: "claudeRefused", fallback: "manual" };
-    }
-    if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-      return { ok: false, error: "claudeFailed", fallback: "manual" };
-    }
-    return { ok: true, value: response.parsed_output };
-  } catch (error) {
-    console.error("[capture] Claude call failed:", error instanceof Error ? error.message : error);
-    return { ok: false, error: friendly(error), fallback: "manual" };
+  const key = process.env.GEMINI_KEY;
+  if (!key) {
+    console.error("[capture] GEMINI_KEY is not set: photo reading is off");
+    return { ok: false, error: "geminiNoKey", fallback: "manual" };
   }
+  return askGemini(schema, { key, ...question });
 }
 
-const imageBlock = (img: Image): Anthropic.ContentBlockParam => ({
+const imagePart = (img: Image): GeminiPart => ({
   type: "image",
-  source: { type: "base64", media_type: img.mediaType, data: img.data },
+  mime_type: img.mediaType,
+  data: img.data,
 });
 
 /** PHOTO mode: what the bag says. */
@@ -100,9 +67,9 @@ export async function readBag(img: Image): Promise<CaptureResult<BagReading>> {
   if (fakeExternals()) return { ok: true, value: FAKE_BAG, confidence: "high" };
   return ask(BagReading, {
     model: MODELS.bag,
-    effort: "low", // extraction of printed text
+    thinking: "low", // extraction of printed text
     system: BAG_SYSTEM,
-    content: [imageBlock(img), { type: "text", text: "Read this coffee bag." }],
+    input: [imagePart(img), { type: "text", text: "Read this coffee bag." }],
   });
 }
 
@@ -111,9 +78,9 @@ export async function identifyAppliance(img: Image): Promise<CaptureResult<Appli
   if (fakeExternals()) return { ok: true, value: FAKE_APPLIANCE, confidence: "medium" };
   return ask(ApplianceReading, {
     model: MODELS.appliance,
-    effort: "medium", // recognition, close models
+    thinking: "medium", // recognition, close models
     system: APPLIANCE_SYSTEM,
-    content: [imageBlock(img), { type: "text", text: "Which appliance is this?" }],
+    input: [imagePart(img), { type: "text", text: "Which appliance is this?" }],
   });
 }
 
@@ -124,8 +91,8 @@ export async function normaliseRegistryRecord(
   if (fakeExternals()) return { ok: true, value: FAKE_REGISTRY, confidence: "high" };
   return ask(BagReading, {
     model: MODELS.bag,
-    effort: "low",
+    thinking: "low",
     system: REGISTRY_SYSTEM,
-    content: [{ type: "text", text: JSON.stringify(record) }],
+    input: [{ type: "text", text: JSON.stringify(record) }],
   });
 }

@@ -53,6 +53,7 @@ const EMPTY: CoffeeDraft = {
   weightG: null,
   barcode: null,
   source: "manual",
+  preGround: false,
 };
 
 /**
@@ -77,6 +78,8 @@ export function AddCoffee({
   const [error, setError] = useState<string | null>(null);
   const [found, setFound] = useState<CoffeeDraft | null>(null);
   const [form, setForm] = useState<CoffeeDraft>(EMPTY);
+  /** How the bag was bought: read on the photo, else the user says. */
+  const [preGround, setPreGround] = useState(false);
   const [printKey, setPrintKey] = useState(0);
   const [typing, setTyping] = useState(false);
   const [lastCode, setLastCode] = useState<string | null>(null);
@@ -98,6 +101,7 @@ export function AddCoffee({
 
   function print(draft: CoffeeDraft) {
     setFound(draft);
+    setPreGround(draft.preGround);
     setPrintKey((k) => k + 1);
     setError(null);
   }
@@ -106,6 +110,7 @@ export function AddCoffee({
   function complete(draft: CoffeeDraft, message: string) {
     const source = draft.source === "registry" ? "manual" : draft.source;
     setForm({ ...draft, source, coffeeId: null, barcode: null });
+    setPreGround(draft.preGround);
     setMode("manual");
     setError(message);
   }
@@ -146,7 +151,7 @@ export function AddCoffee({
   function store() {
     if (!label) return;
     startSaving(async () => {
-      const r = await settle(addCoffee(label), { error: "noAnswer" as const });
+      const r = await settle(addCoffee({ ...label, preGround }), { error: "noAnswer" as const });
       if (r.error) return setError(t.errors[r.error]);
       onStored();
     });
@@ -331,7 +336,22 @@ export function AddCoffee({
                   <span key={i} style={{ width: w, marginLeft: gap }} />
                 ))}
               </div>
-              <p className={styles.code}>{label.barcode ?? t.addCoffee.noBarcode}</p>
+              <div className={styles.foot}>
+                <p className={styles.code}>{label.barcode ?? t.addCoffee.noBarcode}</p>
+                <div className={styles.bought} role="group" aria-label={t.addCoffee.bought}>
+                  {[false, true].map((ground) => (
+                    <button
+                      key={String(ground)}
+                      type="button"
+                      aria-pressed={preGround === ground}
+                      className={`${styles.boughtOption} t-label-xs`}
+                      onClick={() => setPreGround(ground)}
+                    >
+                      {ground ? t.common.preGroundLabel : t.addCoffee.beans}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <svg
                 aria-hidden="true"
                 className={styles.tear}

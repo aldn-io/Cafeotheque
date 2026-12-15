@@ -22,7 +22,7 @@ function inRange(n: unknown, min: number, max: number): n is number {
 function parseParams(raw: unknown): StaffParams | null {
   const p = raw as Partial<StaffParams> | null;
   return p &&
-    inRange(p.grind, 0, 200) &&
+    (p.grind === null || inRange(p.grind, 0, 200)) &&
     inRange(p.dose, 1, 100) &&
     inRange(p.out, 1, 2000) &&
     inRange(p.time, 1, 3600)
@@ -90,7 +90,11 @@ export async function publishRecipe(_prev: PublishState, form: FormData): Promis
     e ? [e.brand, e.model].filter(Boolean).join(" ") : "";
   const machine = equipment?.find((e) => e.type === "machine");
   const grinders = equipment?.filter((e) => e.type === "grinder") ?? [];
-  const grinder = grinders.find((g) => g.id === profile.active_grinder_id) ?? grinders[0];
+  // Pre-ground coffee: no grinder took part.
+  const grinder =
+    params.grind === null
+      ? undefined
+      : (grinders.find((g) => g.id === profile.active_grinder_id) ?? grinders[0]);
 
   const { data: id, error } = await supabase.rpc("publish_recipe", {
     p_coffee_id: coffee.id,
@@ -98,7 +102,7 @@ export async function publishRecipe(_prev: PublishState, form: FormData): Promis
     p_machine: label(machine),
     p_grinder: label(grinder),
     p_grinder_scale: grinder?.grind_scale ?? null,
-    p_grind: params.grind,
+    p_grind: params.grind as number,
     p_dose_g: params.dose,
     p_yield_g: params.out,
     p_time_s: params.time,

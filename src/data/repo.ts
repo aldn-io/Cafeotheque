@@ -88,9 +88,14 @@ function toStoredStep(r: Tables<"recipe_steps">): StoredStep {
   };
 }
 
+/** A grind setting as stored; null: pre-ground. */
+function toGrind(v: number | null): number | null {
+  return v === null ? null : Number(v);
+}
+
 function toRecipe(r: RecipeRow, steps: Tables<"recipe_steps">[] = []): Recipe {
   const numbers = {
-    grind: Number(r.grind),
+    grind: toGrind(r.grind),
     doseG: Number(r.dose_g),
     yieldG: Number(r.yield_g),
     timeS: r.time_s,
@@ -103,7 +108,7 @@ function toRecipe(r: RecipeRow, steps: Tables<"recipe_steps">[] = []): Recipe {
     author: r.author_name,
     machine: r.machine,
     grinder: r.grinder,
-    grind: Number(r.grind),
+    grind: toGrind(r.grind),
     doseG: Number(r.dose_g),
     yieldG: Number(r.yield_g),
     timeS: r.time_s,
@@ -158,7 +163,7 @@ export async function getCollection(): Promise<CollectionItem[]> {
         coffeeId: d.coffee!.id,
         num: d.num,
         shortCode: d.short_code,
-        grind: Number(d.grind),
+        grind: toGrind(d.grind),
       },
     }));
 }
@@ -406,7 +411,7 @@ export async function getCoffeeRecipes(coffeeId: string): Promise<CoffeeRecipes 
           coffeeId,
           num: entry.data.num,
           shortCode: entry.data.short_code,
-          grind: Number(entry.data.grind),
+          grind: toGrind(entry.data.grind),
         }
       : null,
     recipes: rows.map((r) => ({

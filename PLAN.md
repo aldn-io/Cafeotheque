@@ -9,7 +9,7 @@ Folder is empty today: no repo, no code. This plan covers stack, data, routes, p
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| App | **Next.js (App Router) + React + TypeScript strict** | Server routes keep the Claude API key secret; server components for data; one deploy. |
+| App | **Next.js (App Router) + React + TypeScript strict** | Server routes keep the Gemini API key secret; server components for data; one deploy. |
 | Styling | **CSS Modules + `tokens.css`** (CSS custom properties) | Handoff asks for tokens as CSS variables; mockup is pixel-precise, utility classes add little. |
 | Fonts | `next/font/google`: Instrument Serif (italic 400), JetBrains Mono (400/500), Inter (400/500/600) | Self-hosted at build, no layout shift. |
 | Backend | **Supabase**: Postgres + Auth (SSO) + Storage + Row Level Security | Shared coffee base + shared recipes + per-user equipment map cleanly onto RLS. |
@@ -17,27 +17,25 @@ Folder is empty today: no repo, no code. This plan covers stack, data, routes, p
 | Drag & drop | `@dnd-kit/sortable` | Keyboard-accessible reordering on La portée. |
 | Barcode | `barcode-detector` polyfill (native `BarcodeDetector` where present, zxing-wasm fallback) | iOS Safari has no native BarcodeDetector. |
 | Registry | Open Food Facts product API by barcode | Free, open. Coverage of specialty roasters likely thin → photo fallback matters. |
-| AI | `@anthropic-ai/sdk`, server-only, image input + structured outputs (`messages.parse` with a Zod schema). Both calls on **`claude-haiku-5-5`** (see §1b) | Two calls: read a bag label, identify an appliance. |
+| AI | Gemini API, server-only, image input + structured outputs (JSON Schema from Zod). Models: see §1b | Two calls: read a bag label, identify an appliance. |
 | Transitions | View Transitions API (see §4b) | Shared-element morphs between screens, no animation library. |
 | Tests | Vitest (pure logic), Playwright (flows + screenshots at 390 × 844), axe-core | Visual diff against canvas exports. |
 | Hosting | Vercel + Supabase cloud; PWA manifest | Camera needs HTTPS; installable on phone home screen. |
 
-## 1b. Claude model per task
+## 1b. Gemini model per task
 
-| Task | Model | Why | Rough cost / call* |
-| --- | --- | --- | --- |
-| Read a bag label (PHOTO tab) | `claude-haiku-5-5` ($0.10 / $0.50 per MTok) | OCR + field extraction; frequent (every bag without a barcode match). | ≈ $0.001 |
-| Identify an appliance (Le cartel) | `claude-haiku-5-5` | Harder: must tell close models apart (e.g. Bambino vs Bambino Plus) and know the grinder's graduation. Kept on Haiku by choice; the manual correction covers misses. | ≈ $0.001 |
+Gemini replaced Claude on 2026-12-15; the phases below were written before.
 
-\* one downscaled photo (long edge ≤ 1568 px, ~2.5K input tokens) + ~1K output tokens.
+| Task | Model | Why |
+| --- | --- | --- |
+| Read a bag label (PHOTO tab), normalise a registry record | `gemini-3.5-flash-lite` ($0.30 / $2.50 per MTok) | OCR + field extraction; frequent. Thinking `low`. |
+| Identify an appliance (Le cartel) | `gemini-3.8-flash` ($0.75 / $3.75 per MTok, double from 2027-01-01) | Harder: must tell close models apart (e.g. Bambino vs Bambino Plus) and know the grinder's graduation; rare. Thinking `medium`. |
 
-- Model IDs live in env vars (`CLAUDE_MODEL_BAG`, `CLAUDE_MODEL_EQUIPMENT`) so either can move without a code change.
-- Both schemas carry a `confidence` field and nullable fields; low confidence or a `refusal` stop reason → open the manual form prefilled with what was found. The user always confirms the label before it is saved.
-- Haiku 5.5 has no server-side refusal fallback: handle `stop_reason === "refusal"` in code.
-- Effort `low` for the bag call (extraction), `medium` (default) for the appliance call.
-- Appliance graduation from Haiku is a suggestion only: the cartel's Graduation row is always editable, and the dial uses what the user confirms.
-- Before launch: a small eval (≈ 20 real bag photos, 10 appliance photos) scoring Haiku field by field. If appliance accuracy is too low, point `CLAUDE_MODEL_EQUIPMENT` to `claude-sonnet-5-5` or `claude-opus-5-5`.
-- Verify image input + structured outputs on the chosen Haiku via the Models API `capabilities` at P4 start.
+- Model IDs live in env vars (`GEMINI_MODEL_BAG`, `GEMINI_MODEL_EQUIPMENT`) so either can move without a code change.
+- The Interactions API over `fetch`, no SDK (`src/lib/capture/gemini.ts`), with `store: false`. Without billing on the Google project, Google may use the photos to improve its products.
+- Nullable fields: an incomplete reading opens the manual form prefilled with what was found. The user always confirms the label before it is saved.
+- Appliance graduation is a suggestion only: the cartel's Graduation row is always editable, and the dial uses what the user confirms.
+- Before launch: a small eval (≈ 20 real bag photos, 10 appliance photos) scored field by field.
 
 ---
 
@@ -47,14 +45,14 @@ Folder is empty today: no repo, no code. This plan covers stack, data, routes, p
 profiles        id (= auth.users.id), first_name, units ('g'), lang ('fr'),
                 dial_order ('name'|'roaster', since 2026-12-01), created_at
 equipment       id, user_id, type ('machine'|'grinder'|'scale'|'kettle'|'other'),
-                brand, model, shelf_slot, source ('claude'|'manual'),
+                brand, model, shelf_slot, source ('photo'|'manual'; 'claude' before 2026-12-15),
                 grind_scale jsonb  -- grinders only: { min, max, step, major_every, label }
 coffees         id, barcode (unique, nullable), region, country, roaster, roast ('claire'|'moyenne'|'foncée'),
                 process, weight_g, photo_path, source ('registry'|'photo'|'manual'), created_by   -- shared
 user_coffees    user_id, coffee_id, num (N° in the user's collection), short_code (2 letters),
-                grind (my setting for it, since 2026-12-01), added_at
+                grind (my setting for it, since 2026-12-01; null: bought pre-ground, since 2026-12-15), added_at
 recipes         id, coffee_id, author_id, title, machine_label, grinder_label,   -- labels snapshotted, shared
-                grinder_scale jsonb, grind, dose_g, yield_g, time_s, preinfusion_s,
+                grinder_scale jsonb, grind (null: for pre-ground coffee), dose_g, yield_g, time_s, preinfusion_s,
                 published_at (null: kept for the author), created_at
 recipe_steps    id, recipe_id, position, kind ('step'|'extra'|'note'),
                 at_s (nullable), time_label, label, note, extra_object ('chocolate'|null),
@@ -229,7 +227,7 @@ Done:
 - **Found along the way:** a photo picked before hydration was lost (the input is now disabled until then); hidden headings tripped two test waits.
 
 Open:
-- No real Claude call has run: set `ANTHROPIC_API_KEY` (server-only) and try a real bag and grinder, ideally with the 20 + 10 photo check from §1b. On a phone the camera needs HTTPS (`next dev --experimental-https`, or deploy).
+- No real Gemini call has run: set `GEMINI_KEY` (server-only) and try a real bag and grinder, ideally with the 20 + 10 photo check from §1b. On a phone the camera needs HTTPS (`next dev --experimental-https`, or deploy).
 - ~~Markers on close grinds overlap on the dial~~: fixed 2026-12-01, one stop per coffee.
 - Photos are not stored (`coffees.photo_path` unused). ~~No per-user rate limit on Claude calls~~: done in P5.
 
@@ -257,7 +255,7 @@ Original scope:
 - **Error screens:** `not-found.tsx` (« Introuvable », also for a recipe that is gone or someone's draft), `error.tsx` (« Renversé », Réessayer), `global-error.tsx`. Same paper style (`components/MessageScreen`).
 - **« Mes partitions »** (`/recipes`, from Le comptoir): every recipe you wrote, newest first, drafts tagged BROUILLON.
 - **Claude calls:**
-  - A ceiling of 30 per person per hour across bag, appliance and registry calls (`take_capture_call`, migration `…_capture_limit.sql`). It lives in the database, so calling the function directly cannot get round it. Past it: a French message and the manual form. Registry lookups fall back to plain field mapping instead.
+  - A ceiling of 20 per person per 24 hours (30 an hour until 2026-12-15), for the people in `CAPTURE_ALLOWED_EMAILS` only, across bag, appliance and registry calls (`take_capture_call`, migration `…_capture_limit.sql`). It lives in the database, so calling the function directly cannot get round it. Past it: a French message and the manual form. Registry lookups fall back to plain field mapping instead.
   - Every action re-checks the session; images are capped at 5 MB and only JPEG / PNG / WebP data URLs are accepted.
   - The browser steps JPEG quality down (0.85 → 0.48) until a photo fits the 1 MB Server Action body limit.
   - An action that throws (offline, server down) and a photo the browser cannot decode now say so in French, instead of spinning forever (`lib/capture/settle.ts`; redirects still go through).
@@ -330,9 +328,9 @@ New, found while planning:
 
 ## 7. Risks
 
-- Open Food Facts likely misses many specialty bags → photo path is the main path; budget Claude calls.
+- Open Food Facts likely misses many specialty bags → photo path is the main path; budget Gemini calls.
 - Two-tone mirror text: must stay pixel-aligned with the scroller (fonts loaded before measuring; iOS momentum scroll).
 - three lighting units changed since r149 → cup will look different until recalibrated; compare to canvas.
 - Fixed 390 × 844 mockup vs real viewports: dial anchoring and 104 px display type need a responsive rule.
 - View transitions snapshot only the viewport and freeze the three canvas as an image mid-transition; fine for short morphs, check the cup screen entry.
-- Haiku may misread small or stylised bag print, or confuse close appliance models and invent a graduation → confidence threshold + manual confirm + editable graduation; eval before launch.
+- Gemini may misread small or stylised bag print, or confuse close appliance models and invent a graduation → confidence threshold + manual confirm + editable graduation; eval before launch.

@@ -3,7 +3,7 @@ import { LANGUAGE_TAG, t } from "@/i18n";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Screen } from "@/components/Screen";
-import { getEquipment, getProfile, getRecipe } from "@/data/repo";
+import { getCoffeeRecipes, getEquipment, getProfile, getRecipe } from "@/data/repo";
 import { requireProfile } from "@/lib/auth";
 import { staffFromSteps } from "@/lib/staff";
 import { Editor } from "./Editor";
@@ -33,7 +33,10 @@ async function Write({ params }: { params: PageProps<"/recipe/[id]/edit">["param
   const { recipe: r, coffee, mine, published, stored } = data;
   const machine = equipment.find((e) => e.type === "machine");
   const grinder = equipment.find((e) => e.type === "grinder");
-  const gear = [machine?.model, grinder?.model]
+  // Mine stays as written; a new one is for the coffee as I have it, in beans or pre-ground.
+  const entry = mine ? null : (await getCoffeeRecipes(r.coffeeId))?.entry;
+  const grind = !entry ? r.grind : entry.grind === null ? null : (r.grind ?? entry.grind);
+  const gear = [machine?.model, grind !== null && grinder?.model]
     .filter(Boolean)
     .join(" · ")
     .toLocaleUpperCase(LANGUAGE_TAG);
@@ -45,7 +48,7 @@ async function Write({ params }: { params: PageProps<"/recipe/[id]/edit">["param
       coffeeName={coffee.region.toLocaleUpperCase(LANGUAGE_TAG)}
       gear={gear}
       signature={profile.firstName.toLocaleUpperCase(LANGUAGE_TAG)}
-      initial={{ grind: r.grind, dose: r.doseG, out: r.yieldG, time: r.timeS }}
+      initial={{ grind, dose: r.doseG, out: r.yieldG, time: r.timeS }}
       mine={
         mine
           ? { id: r.id, published, title: r.title ?? "", staff: staffFromSteps(stored) }

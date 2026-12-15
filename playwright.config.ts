@@ -83,10 +83,14 @@ export default defineConfig({
     command: isCI ? `npm run start -- -p ${PORT}` : `npm run dev -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
-    // Barcode registry and Claude answer with fixed data (src/lib/capture/vision.ts).
+    // Barcode registry and Gemini answer with fixed data (src/lib/capture/vision.ts).
     // Locally, in a build folder of its own: Next refuses a second dev server on the same one,
     // and you may have `npm run dev` running already.
-    env: isCI ? { CAPTURE_FAKE: "1" } : { CAPTURE_FAKE: "1", NEXT_DIST_DIR: E2E_DIST },
+    env: {
+      CAPTURE_FAKE: "1",
+      CAPTURE_ALLOWED_EMAILS: "*",
+      ...(isCI ? {} : { NEXT_DIST_DIR: E2E_DIST }),
+    },
     timeout: 120_000,
   },
 });

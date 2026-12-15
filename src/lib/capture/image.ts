@@ -1,6 +1,6 @@
 import "server-only";
 
-/** Claude accepts up to 5 MB per image; the client already downscales to 1568 px. */
+/** A ceiling on what is accepted; the client already downscales to 1568 px. */
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /** `data:image/jpeg;base64,…` from the client → an image block's source, or null if unusable. */

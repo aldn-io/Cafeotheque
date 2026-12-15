@@ -20,8 +20,11 @@ import { Staff } from "./Staff";
 import { fill, LANGUAGE_TAG, t } from "@/i18n";
 import { BACK } from "@/lib/transitions";
 
-const FIELDS: { key: keyof Params; label: string; show: (v: number) => string }[] = [
-  { key: "grind", label: t.common.grind, show: String },
+const FIELDS: {
+  key: Exclude<keyof Params, "grind">;
+  label: string;
+  show: (v: number) => string;
+}[] = [
   { key: "dose", label: t.common.dose, show: grams },
   { key: "out", label: t.common.yield, show: grams },
   { key: "time", label: t.common.time, show: (v) => fill(t.units.seconds, { value: v }) },
@@ -91,7 +94,7 @@ export function Editor({
   );
   const [share, setShare] = useState<Share>("everyone");
   const change = (key: keyof Params) => (delta: number) =>
-    setP((prev) => ({ ...prev, [key]: Math.max(0, prev[key] + delta) }));
+    setP((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] ?? 0) + delta) }));
 
   return (
     <Screen>
@@ -125,6 +128,14 @@ export function Editor({
         </div>
 
         <div className={styles.grid}>
+          {p.grind === null ? (
+            <div className={styles.stepper}>
+              <span className="t-label-xs muted">{t.common.grind}</span>
+              <span className={`${styles.preGround} t-display`}>{t.common.preGround}</span>
+            </div>
+          ) : (
+            <Stepper label={t.common.grind} value={String(p.grind)} onChange={change("grind")} />
+          )}
           {FIELDS.map((f) => (
             <Stepper
               key={f.key}

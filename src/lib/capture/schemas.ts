@@ -1,6 +1,6 @@
 /**
  * What the capture flows read, whatever the source (barcode registry, bag photo, appliance photo,
- * manual entry). Zod schemas double as the Claude structured-output format and as validation.
+ * manual entry). Zod schemas double as the Gemini structured-output format and as validation.
  */
 import { z } from "zod";
 import type { ErrorKey } from "@/i18n";
@@ -26,6 +26,9 @@ export const BagReading = z.object({
     .nullable()
     .describe("Process when printed (washed, natural, honey), in the language asked for."),
   weight_g: z.number().int().nullable().describe("Net weight in grams (250, 1000)."),
+  pre_ground: z
+    .boolean()
+    .describe("True only when the bag says the coffee is ground (ground, moulu), not whole beans."),
   confidence: z
     .enum(CONFIDENCE)
     .describe("How sure the reading of region, country and roaster is."),
@@ -74,6 +77,8 @@ export const CoffeeDraft = z.object({
     .regex(/^\d{8,14}$/)
     .nullable(),
   source: z.enum(["registry", "photo", "manual"]),
+  /** Bought ground: no grind setting. About my bag, not the coffee (lib/capture/coffee.ts). */
+  preGround: z.boolean(),
 });
 export type CoffeeDraft = z.infer<typeof CoffeeDraft>;
 
@@ -88,7 +93,7 @@ export const ApplianceDraft = z.object({
     .object({ min: z.number(), max: z.number(), majorEvery: z.number().positive() })
     .refine((s) => s.max > s.min, "max must exceed min")
     .nullable(),
-  source: z.enum(["claude", "manual"]),
+  source: z.enum(["photo", "manual"]),
 });
 export type ApplianceDraft = z.infer<typeof ApplianceDraft>;
 
