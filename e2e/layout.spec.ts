@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { admin, newAccount, sessionFor } from "./accounts";
 import { GUJI, GUJI_COFFEE, GUJI_WRITE } from "./routes";
+import { formatGrind } from "../src/lib/format";
 import { t } from "./text";
 
 /**
@@ -243,4 +245,50 @@ test("installed, the page takes the colour of the screen's top edge", async ({ p
   await page.goto("/profile/add");
   await install();
   await expect.poll(async () => (await colours()).includes(paper)).toBe(false);
+});
+
+test("− and + stay under the finger whatever the grind, at every size", async ({
+  browser,
+  baseURL,
+}) => {
+  const account = await newAccount("grind", "Lou");
+  const db = admin();
+  const { data: coffee, error } = await db
+    .from("coffees")
+    .insert({ name: "Yuppie", created_by: account.id })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  const mine = { user_id: account.id, coffee_id: coffee!.id, num: 1, short_code: "YU" };
+  expect((await db.from("user_coffees").insert({ ...mine, grind: 10.5 })).error).toBeNull();
+
+  const context = await browser.newContext({
+    storageState: await sessionFor(browser, baseURL!, account.email),
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  const grind = page.getByRole("status", { name: t.common.grind });
+  await expect(grind).toHaveText(formatGrind(10.5));
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    const finer = await page.getByRole("button", { name: t.dial.finer }).boundingBox();
+    const coarser = await page.getByRole("button", { name: t.dial.coarser }).boundingBox();
+    // Pressed at the same two points all along: "10,5" → "10" → "9,5" → "9", and back.
+    for (const [button, values] of [
+      [finer!, [10, 9.5, 9]],
+      [coarser!, [9.5, 10, 10.5]],
+    ] as const) {
+      for (const value of values) {
+        await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+        await expect(grind).toHaveText(formatGrind(value));
+        expect(await page.getByRole("button", { name: t.dial.finer }).boundingBox()).toEqual(finer);
+        expect(await page.getByRole("button", { name: t.dial.coarser }).boundingBox()).toEqual(
+          coarser,
+        );
+      }
+    }
+  }
+  await context.close();
 });

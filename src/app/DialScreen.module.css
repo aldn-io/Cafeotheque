@@ -169,18 +169,26 @@
 }
 
 /* − value +: the buttons sit on either side of the value, out of the column's height, so the
- * pointer stays where it was. */
+ * pointer stays where it was. The row is always as wide as "10,5" needs (a figure is 0.6 em wide),
+ * at most what the arrows leave: the buttons never move under the finger as the value changes. */
 .grindRow {
   position: relative;
-  padding: 0 calc(var(--touch) + 2px);
+  width: min(
+    4 * 0.6 * var(--grind-size) + 2 * (var(--touch) + 2px),
+    100% - 2 * (var(--gutter) + var(--touch))
+  );
 }
 
 .readoutValue {
-  display: block;
-  min-width: 2.4ch;
-  text-align: center;
+  display: flex;
+  justify-content: center;
   font-size: var(--grind-size);
-  line-height: 1.1;
+  line-height: calc(var(--grind-size) * 1.1);
+}
+
+/* "100,5": smaller, to stay between the buttons. */
+.readoutValue[data-long] {
+  font-size: calc(var(--grind-size) * 0.75);
 }
 
 /* In the value's place and as tall, so the pointer stays where it was. */
