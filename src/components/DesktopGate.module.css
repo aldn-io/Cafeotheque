@@ -22,7 +22,6 @@
   color: var(--ink);
 }
 
-/* What the app is. */
 .title {
   margin-top: 36px;
   max-width: 12ch;

@@ -53,8 +53,7 @@ export function cupStates(steps: RecipeStep[]): CupState[] {
 }
 
 /* ── Motion ────────────────────────────────────────────────────────────────
- * The mockup tuned its motion per frame at 60 fps. These versions take the elapsed time,
- * so the cup moves the same on 30, 60 or 120 Hz screens.
+ * By elapsed time, not per frame: the cup moves the same on 30, 60 or 120 Hz screens.
  */
 
 const FRAME = 1 / 60;
@@ -67,9 +66,8 @@ export interface Spring {
 
 /*
  * Liquid level: a damped spring, a pour with a small slosh (half way in ~0.18 s, settled in
- * ~0.7 s, ~3 % past the target). The mockup's per-frame spring overshot by ~29 % of the move,
- * which lifted the coffee above the rim when one step took the cup from 14 % to 90 % (a
- * three-step recipe).
+ * ~0.7 s, ~3 % past the target). Much more would lift the coffee above the rim when one step takes
+ * the cup from 14 % to 90 % (a three-step recipe).
  */
 const OMEGA = 8; // natural frequency, rad/s
 const ZETA = 0.74; // damping ratio (1 = no overshoot)

@@ -1,7 +1,4 @@
-/**
- * Domain types. They mirror the Postgres model in PLAN.md §2 so that P3 can swap
- * the fixtures for Supabase queries without touching the screens.
- */
+/** Domain types: what data/repo.ts makes of the database rows. */
 
 export type Roast = "light" | "medium" | "dark";
 
@@ -18,7 +15,7 @@ export interface Coffee {
   name: string; // "Yuppie"
   region: string; // "Tolima"; "" when not known, as the country
   country: string; // as written on the bag, in the app's language
-  roaster: string; // a placeholder until real data
+  roaster: string; // a placeholder when not known
   roast: Roast;
   barcode?: string;
   weightG?: number;
@@ -62,7 +59,7 @@ export interface RecipeStep {
   extra?: { object?: ExtraObject };
   /** Seconds from the shot start, when the step happens at a precise time (the cup follows the shot). */
   atS?: number;
-  /** Explicit cup state; P2 derives it from the step's place when absent. */
+  /** Overrides the cup state derived from the step's place (lib/cup.ts). */
   cup?: CupState;
 }
 
@@ -71,7 +68,7 @@ export interface Recipe {
   id: string;
   num: number; // per-coffee number
   coffeeId: string;
-  title?: string; // others' recipes have a title
+  title?: string;
   author: string;
   machine: string; // "Sage Bambino Plus"
   grinder: string; // "DF54 V4"
@@ -97,7 +94,7 @@ export interface Equipment {
 
 export interface Profile {
   firstName: string;
-  authProvider: string; // "SSO"
+  authProvider: string;
   coffeesCount: number;
   recipesCount: number;
   units: "g";

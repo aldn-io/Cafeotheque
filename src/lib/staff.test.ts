@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fill, t } from "@/i18n";
+import { formatGrind } from "./format";
 import {
   addNote,
   addRow,
@@ -24,6 +25,13 @@ describe("staff", () => {
       fill(t.edit.rows.stop, { out: 36 }),
     ]);
     expect(s.map((i) => rowTime(i, p))).toEqual(["−1:00", "0:00", "0:28"]);
+  });
+
+  it("writes half a step of grind as the app's language does", () => {
+    const [grind] = initialStaff();
+    expect(rowLabel(grind, { ...p, grind: 14.5 })).toBe(
+      fill(t.edit.rows.grind, { grind: formatGrind(14.5) }),
+    );
   });
 
   it("has no setting to give for pre-ground coffee", () => {

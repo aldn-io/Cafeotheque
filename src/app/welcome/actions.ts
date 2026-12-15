@@ -26,7 +26,5 @@ export async function saveFirstName(_prev: WelcomeState, form: FormData): Promis
   if (error) return { error: "firstNameNotSaved" };
 
   invalidate(TAGS.profile);
-  // Its response carries the dial, rendered with the name: the browser's router never held "/"
-  // as a redirect here (sign-in sends someone new to this page directly).
   redirect("/");
 }

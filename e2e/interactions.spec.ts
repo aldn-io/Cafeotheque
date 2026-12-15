@@ -268,7 +268,6 @@ test.describe("The dial and the add-coffee view are one page", () => {
     await page.evaluate(() => ((window as unknown as { samePage: boolean }).samePage = true));
 
     await page.getByRole("link", { name: t.dial.swipeUp }).click();
-    // The whole mechanical move plays (a duration read in the wrong unit once made it instant).
     const duration = await page
       .locator("[data-at]")
       .evaluate((el) => Number(el.getAnimations()[0]?.effect?.getTiming().duration ?? 0));
@@ -318,8 +317,7 @@ test.describe("screen transitions", () => {
     expect(errors).toEqual([]);
   });
 
-  // WebKit kept CSS animations on the side a name had the first time: from the second trip, the
-  // dial came back without rising. Screens and the dial move from script (lib/choreography.ts).
+  // Every trip, not just the first: see lib/choreography.ts for what WebKit does with CSS ones.
   test("the dial sinks and rises again on every trip", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const moving = () =>

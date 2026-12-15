@@ -117,7 +117,6 @@ export async function publishRecipe(_prev: PublishState, form: FormData): Promis
   }
 
   invalidate(TAGS.recipes);
-  // Back to the coffee's recipes, where it is listed.
   redirect(`/coffee/${coffeeId}`);
 }
 
@@ -145,7 +144,6 @@ export async function deleteRecipe(_prev: DeleteState, form: FormData): Promise<
     return { error: "recipeNotDeleted" };
   }
 
-  // A dial that had chosen it falls back (user_coffees.default_recipe_id is set null).
   invalidate(TAGS.recipes, TAGS.collection);
   redirect(`/coffee/${coffeeId}`);
 }

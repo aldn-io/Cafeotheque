@@ -44,7 +44,7 @@ export default function config(phase: string): NextConfig {
       return [{ source: "/:path*", headers: securityHeaders }];
     },
     async redirects() {
-      // A recipe opens in guided mode since 2026-12-03: its old /play address still works.
+      // Guided mode's old address.
       return [{ source: "/recipe/:id/play", destination: "/recipe/:id", permanent: true }];
     },
     ...(dev && {

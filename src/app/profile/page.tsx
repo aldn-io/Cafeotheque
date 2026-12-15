@@ -35,7 +35,7 @@ function Drawing({ item }: { item: Equipment }) {
         label={fill(t.equipment.drawingOf, { drawing: t.equipment.grinderDrawing, name })}
       />
     );
-  return null; // P4: drawings for the other types
+  return null; // no drawing for the other types yet
 }
 
 /** The counter: the user's equipment on a shelf, captioned like museum pieces. */

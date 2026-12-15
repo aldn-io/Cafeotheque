@@ -4,7 +4,6 @@
  * Each read is a `use cache: private` function: it reads the session cookie, keeps its result
  * per browser session, and lets Next prefetch authenticated screens (needed for the
  * view-transition morphs). Callers sit behind <Suspense>. Server Actions refresh with invalidate().
- *
  */
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
@@ -194,7 +193,6 @@ async function statsOf(supabase: Client, ids: string[]): Promise<Map<string, Rec
     data.map((s) => [
       s.recipe_id,
       {
-        // numeric: null before any rating.
         rating: s.rating === null ? null : Number(s.rating),
         ratings: s.ratings,
         brews: s.brews,

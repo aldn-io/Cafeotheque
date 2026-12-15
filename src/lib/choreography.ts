@@ -1,7 +1,7 @@
 /**
  * Screens leaving and arriving, animated from script (React's <ViewTransition onEnter / onExit>).
- * Not in CSS: Safari 26 keeps a name's CSS animations on the side it had the first time, so from
- * the second trip on a returning screen appeared at once and the dial stopped sinking.
+ * Not in CSS: Safari 26 keeps a name's CSS animations on the side it had the first time, so they
+ * would not play from the second trip on.
  */
 import { NAV } from "./transitions";
 

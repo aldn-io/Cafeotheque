@@ -5,7 +5,7 @@
  */
 import type { StepKind } from "@/data/types";
 import { fill, t } from "@/i18n";
-import { formatStepTime } from "./format";
+import { formatGrind, formatStepTime } from "./format";
 import type { StoredStep } from "./steps";
 
 export interface StaffParams {
@@ -62,7 +62,9 @@ export function staffFromSteps(steps: StoredStep[]): StaffItem[] {
 export function rowLabel(item: StaffItem, p: StaffParams): string {
   switch (item.kind) {
     case "grind":
-      return p.grind === null ? t.edit.rows.preGround : fill(t.edit.rows.grind, { grind: p.grind });
+      return p.grind === null
+        ? t.edit.rows.preGround
+        : fill(t.edit.rows.grind, { grind: formatGrind(p.grind) });
     case "shot":
       return t.edit.rows.shot;
     case "stop":
@@ -137,8 +139,7 @@ export function moveRow(items: StaffItem[], from: number, to: number): StaffItem
   return next;
 }
 
-/** A step as sent to `publish_recipe` (database column names). */
-/** A step as saved: generated steps by kind only (lib/steps.ts words them when shown). */
+/** A step as sent to `publish_recipe` (database column names): generated steps by kind only (lib/steps.ts words them when shown). */
 export interface StepInput {
   kind: StepKind;
   meta: string;

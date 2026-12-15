@@ -7,12 +7,11 @@ import { GUJI, GUJI_WRITE } from "./routes";
  * Budgets are the share of pixels allowed to differ. Screens that intentionally depart from the
  * mockup get a wider budget and a reason.
  */
-// Measured 2026-11-29 (share of pixels differing): Main 0.25 %, Minuteur 0.53 %,
-// Equipement 0.51 %, Ajouter 1.45 %, Profil 0.54 %, Ecrire 1.99 %, Detail 3.39 %.
-// Since P4 the capture screens are reached by a real (faked) scan / photo: the real barcode
-// digits, the viewfinder's status line and a real graduation replace the mockup's placeholders.
-// Budgets ≈ 2× measured, at least 1 %, to absorb anti-aliasing between machines.
-/** Capture screens: the mockup shows their end state, reached here with the fake externals. */
+// Budgets ≈ 2× the share measured, at least 1 %, to absorb anti-aliasing between machines.
+/**
+ * Capture screens: the mockup shows their end state, reached here with the fake externals, whose
+ * barcode digits, status line and graduation differ from the mockup's placeholders.
+ */
 const prepare = {
   label: async (page: Page) => {
     await typeBarcode(page);
@@ -37,7 +36,7 @@ const screens: {
     budget: 0.07,
     why: "no nav pill but a swipe-up hint (2026-11-30); one stop per coffee from A to Z, index letters on the rim, the grind readout bigger with − / +, no DOSE / SORTIE / TEMPS (2026-12-01)",
   },
-  // No "Detail": a recipe opens straight into guided mode (2026-12-03).
+  // No "Detail": a recipe opens straight into guided mode.
   {
     route: GUJI,
     ref: "Minuteur",
@@ -47,7 +46,7 @@ const screens: {
   {
     route: GUJI_WRITE,
     ref: "Ecrire",
-    // Measured 12.4 % (2026-12-04), all of it in the buttons' band.
+    // Measured 12.4 %, all of it in the buttons' band.
     budget: 0.15,
     why: "placeholder uses --muted for contrast; « Garder pour moi » under « Publier pour tout le monde », which moves up a button's height (2026-12-04)",
   },

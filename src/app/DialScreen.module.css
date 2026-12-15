@@ -42,7 +42,6 @@
   color: var(--muted);
 }
 
-/* The way to this coffee's recipes: extra content, on a page of its own. */
 /* The way to this coffee's recipes, and the sort switch on the same line. */
 .links {
   margin-top: 20px;
@@ -341,7 +340,7 @@
 
 /* ── Height tiers ────────────────────────────────────────────────────────────
  * The mockup is 844 px tall. On shorter phones the info block tightens and the dial
- * shows less of its arc; the selected marker always stays clear of the nav pill.
+ * shows less of its arc.
  * Medium: ≈ 620–779 px (iPhone 13 Safari: 664). Short: 540–619 px (iPhone SE Safari: 548).
  */
 @container screen (max-height: 779px) {
@@ -357,7 +356,7 @@
   .links {
     margin-top: 14px;
   }
-  /* Fills what the info block leaves: as much disc as before (260 px at 664, 228 px at 620). */
+  /* Fills what the info block leaves: 260 px of disc at 664, 228 px at 620. */
   .dialZone {
     height: clamp(320px, calc(100cqh - 312px), 352px);
     --dial-top: 92px;

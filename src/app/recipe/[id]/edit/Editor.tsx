@@ -6,7 +6,7 @@ import { BackLink, PillButton } from "@/components/Buttons";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import { directed } from "@/lib/directed";
-import { formatRatio, grams } from "@/lib/format";
+import { formatGrind, formatRatio, grams } from "@/lib/format";
 import {
   initialStaff,
   staffToSteps,
@@ -67,7 +67,6 @@ function Stepper({
 }
 
 interface EditorProps {
-  /** The coffee the recipe is for. */
   coffeeId: string;
   backHref: string;
   coffeeName: string;
@@ -166,7 +165,11 @@ function RecipeForm({
               <span className={`${styles.preGround} t-display`}>{t.common.preGround}</span>
             </div>
           ) : (
-            <Stepper label={t.common.grind} value={String(p.grind)} onChange={change("grind")} />
+            <Stepper
+              label={t.common.grind}
+              value={formatGrind(p.grind)}
+              onChange={change("grind")}
+            />
           )}
           {FIELDS.map((f) => (
             <Stepper

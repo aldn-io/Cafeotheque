@@ -13,8 +13,8 @@ interface ScreenProps {
   className?: string;
   /** Fixed view-transition name, for screens that have their own choreography (transitions.css). */
   name?: string;
-  /** A still copy drawn inside another screen (the add-coffee preview under the dial): a plain
-   * div, without the page's own transition. */
+  /** One of the two views inside the home page (app/Home.tsx): a plain div, without the page's own
+   * transition. */
   bare?: boolean;
   /** For a `fixed` screen: the colour of its bottom edge (default: its tone), painted on the page
    * past that edge, where a browser's floating toolbar shows the page (iOS Safari). */

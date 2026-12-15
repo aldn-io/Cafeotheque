@@ -8,7 +8,6 @@ const ink = "var(--ink)";
 const raised = "var(--paper-raised)";
 const accent = "var(--accent)";
 
-/** The counter: espresso machine standing on the shelf. */
 export function MachineDrawing({ label = t.equipment.machineDrawing }: { label?: string }) {
   return (
     <svg
@@ -37,7 +36,6 @@ export function MachineDrawing({ label = t.equipment.machineDrawing }: { label?:
   );
 }
 
-/** The counter: single-dose grinder standing on the shelf. */
 export function GrinderDrawing({ label = t.equipment.grinderDrawing }: { label?: string }) {
   return (
     <svg
@@ -63,7 +61,6 @@ export function GrinderDrawing({ label = t.equipment.grinderDrawing }: { label?:
   );
 }
 
-/** Add-coffee screen: coffee bag seen through the viewfinder, barcode framed in accent. */
 export function BagInViewfinder() {
   return (
     <svg aria-hidden="true" width="210" height="300" viewBox="0 0 210 300" fill="none">
@@ -93,7 +90,6 @@ export function BagInViewfinder() {
   );
 }
 
-/** The equipment card: appliance outline recognised in the viewfinder. */
 export function ApplianceInViewfinder() {
   return (
     <svg

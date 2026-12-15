@@ -5,7 +5,7 @@ import { uploadPhoto } from "./capture-helpers";
 import { SIGNED_OUT } from "./routes";
 import { fill, t } from "./text";
 
-/** P5: error screens, my recipes, the Gemini call ceiling, headers and the manifest. */
+/** Error screens, my recipes, the Gemini call ceiling, headers and the manifest. */
 
 test("a bad link shows the not-found screen, with a way back to the dial", async ({ page }) => {
   const res = await page.goto("/cette-page-n-existe-pas");

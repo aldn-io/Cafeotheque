@@ -14,7 +14,8 @@ export function safeNext(next: string | null | undefined): string {
   } catch {
     return "/";
   }
-  if (url.origin !== HERE) return "/";
+  // "/.//evil.example" stays here, but its path alone, "//evil.example", would not.
+  if (url.origin !== HERE || url.pathname.startsWith("//")) return "/";
   return url.pathname + url.search + url.hash;
 }
 

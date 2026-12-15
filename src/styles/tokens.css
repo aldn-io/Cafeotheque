@@ -7,7 +7,7 @@
 :root {
   /* ── Colour: ground and ink ─────────────────────────────── */
   --paper: #e9e3d8; /* screen background */
-  --paper-raised: #f6f1e8; /* tickets, labels, nav pill */
+  --paper-raised: #f6f1e8; /* tickets, labels */
   --ink: #191512; /* text, dial, slot, dark screens */
   --ink-raised: #2a2520; /* viewfinder on dark screens */
 
