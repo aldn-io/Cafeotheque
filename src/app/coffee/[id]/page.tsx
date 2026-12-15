@@ -12,7 +12,7 @@ import { fill, t } from "@/i18n";
 import { requireProfile } from "@/lib/auth";
 import { fitVar } from "@/lib/fit";
 import { formatGrind, formatNum } from "@/lib/format";
-import { FORWARD, shared } from "@/lib/transitions";
+import { FORWARD, RISE, shared } from "@/lib/transitions";
 import { RecipeBoard } from "./RecipeBoard";
 import { RemoveCoffee } from "./RemoveCoffee";
 import styles from "./coffee.module.css";
@@ -43,7 +43,7 @@ async function CoffeeRecipes({ params }: { params: PageProps<"/coffee/[id]">["pa
           and only what differs changes (the brand becomes the way back, the dial goes). */}
       <Shared name={shared.masthead} hold>
         <div className={styles.top}>
-          <BackLink href="/" icon={<ArrowLeftIcon />}>
+          <BackLink href="/" icon={<ArrowLeftIcon />} transitionTypes={RISE}>
             {t.coffee.back}
           </BackLink>
           {entry && (

@@ -14,6 +14,9 @@ export const NAV = {
   back: "nav-back",
   /** Into or out of an ink screen, which covers the page (the page underneath holds still). */
   cover: "cover",
+  /** Between the dial and a coffee's recipes: the top holds still and the dial sinks or rises. On
+   * any other trip, the dial moves with its screen, in one piece. */
+  sink: "dial-sinks",
 } as const;
 
 export const FORWARD = [NAV.forward];
@@ -21,6 +24,10 @@ export const BACK = [NAV.back];
 /** To an ink screen (the equipment card), and back from it. */
 export const COVER_IN = [NAV.forward, NAV.cover];
 export const COVER_OUT = [NAV.back, NAV.cover];
+
+/** From the dial to a coffee's recipes, and back. */
+export const SINK = [NAV.forward, NAV.sink];
+export const RISE = [NAV.back, NAV.sink];
 
 /** Untyped enter: content revealed after the navigation, or a navigation the server started. */
 export const REVEAL = "reveal";
@@ -43,6 +50,7 @@ export const pageCover = {
   exit: { [NAV.forward]: NAV.cover, [NAV.back]: NAV.cover, default: "none" },
 };
 
+/** Set in transitions.css, for the trips of type `sink` only. */
 export const DIAL_NAME = "dial";
 
 /** Shared-element names. A name must be unique on a page, so per-item names carry the id. */

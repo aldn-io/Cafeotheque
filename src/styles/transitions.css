@@ -38,6 +38,12 @@
   animation-timing-function: var(--ease);
 }
 
+/* The dial moves apart from its screen only between it and a coffee's recipes. Named here, as CSS
+ * Modules would hash the name. */
+:root:active-view-transition-type(dial-sinks) [data-dial] {
+  view-transition-name: dial;
+}
+
 /* Screens and the dial move from script (lib/choreography.ts): no CSS animation of their own,
  * not even the browser's default cross-fade. Forward and back slide; without a direction
  * (`reveal`) a screen rises into place; the dial sinks and rises. */

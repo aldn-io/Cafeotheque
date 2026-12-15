@@ -36,7 +36,7 @@ import { formatGrind, formatNum } from "@/lib/format";
 import { fill, t } from "@/i18n";
 import { fitVar } from "@/lib/fit";
 import { ADD_COFFEE, haptic, useSurfaceDrag, type Turn } from "@/lib/lift";
-import { DIAL_NAME, FORWARD, shared } from "@/lib/transitions";
+import { FORWARD, shared, SINK } from "@/lib/transitions";
 import { setDialOrder, setGrind } from "./actions";
 import styles from "./DialScreen.module.css";
 
@@ -91,7 +91,7 @@ function EmptyDial({ initial }: { initial: string }) {
         </h1>
         <p className={styles.roaster}>{t.dial.emptyHint}</p>
       </section>
-      <div className={styles.dialZone} style={{ viewTransitionName: DIAL_NAME }} {...zone}>
+      <div className={styles.dialZone} data-dial="" {...zone}>
         <div className={styles.dial} data-dragging={false} aria-hidden="true" />
         <LiftHint latched={latched} onClick={go} />
       </div>
@@ -255,11 +255,11 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
         <div className={styles.links}>
           <Link
             href={`/coffee/${c.id}`}
-            transitionTypes={FORWARD}
+            transitionTypes={SINK}
             prefetch
             className={styles.read}
             onNavigate={(e) => {
-              const open = () => router.push(`/coffee/${c.id}`, { transitionTypes: FORWARD });
+              const open = () => router.push(`/coffee/${c.id}`, { transitionTypes: SINK });
               if (beforeLeaving(open)) e.preventDefault();
             }}
           >
@@ -292,8 +292,7 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
 
       <div
         className={styles.dialZone}
-        // Named inline: CSS Modules would hash the ident. Moves on exit (transitions.css).
-        style={{ viewTransitionName: DIAL_NAME }}
+        data-dial=""
         role="group"
         aria-label={t.dial.group}
         onKeyDown={onKeyDown}
@@ -362,6 +361,8 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
           key={order}
           className={styles.dial}
           data-reordered={reordered || undefined}
+          // Left on, the fade would play again each time the dial comes back on screen.
+          onAnimationEnd={() => setReordered(false)}
           data-dragging={dragRotation !== null}
           style={{ transform: `rotate(${rotation}deg)` }}
         >

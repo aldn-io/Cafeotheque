@@ -40,8 +40,9 @@ const SINK: Keyframe[] = [
 export interface ScreenMotion {
   /** An ink screen: it comes up over the page and goes back down. */
   cover?: boolean;
-  /** A named part of the screen that sinks as it leaves and rises as it arrives (the dial). */
-  sinks?: string;
+  /** A named part of the screen that sinks as it leaves and rises as it arrives (the dial), on
+   * trips of type `sink`. */
+  sinking?: string;
 }
 
 /** Returns the cleanup React calls once the transition is over. */
@@ -49,7 +50,7 @@ export function moveScreen(
   side: "old" | "new",
   screen: Animatable,
   types: readonly string[],
-  { cover, sinks }: ScreenMotion = {},
+  { cover, sinking }: ScreenMotion = {},
 ): () => void {
   const root = document.documentElement;
   // A browser gesture (iOS swipe-back) already animated the page (TransitionGuard).
@@ -58,6 +59,7 @@ export function moveScreen(
   const arriving = side === "new";
   const forward = types.includes(NAV.forward);
   const back = types.includes(NAV.back);
+  const sinks = types.includes(NAV.sink) ? sinking : undefined;
   const animations: Animation[] = [];
   const run = (target: Animatable, keyframes: Keyframe[], options: KeyframeAnimationOptions) =>
     animations.push(
