@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { PageGround } from "./PageGround";
 import styles from "./Screen.module.css";
-import { StillPage } from "./StillPage";
 import { PageSlide } from "./Transitions";
 
 interface ScreenProps {
@@ -19,6 +19,8 @@ interface ScreenProps {
   /** For a `fixed` screen: the colour of its bottom edge (default: its tone), painted on the page
    * past that edge, where a browser's floating toolbar shows the page (iOS Safari). */
   ground?: "paper" | "ink";
+  /** The colour of its top edge, when it is not its tone: behind the installed app's status bar. */
+  top?: "paper" | "ink";
   sinks?: string;
 }
 
@@ -34,6 +36,7 @@ export function Screen({
   name,
   bare,
   ground = tone,
+  top = tone,
   sinks,
 }: ScreenProps) {
   const props = {
@@ -45,7 +48,7 @@ export function Screen({
   return (
     <PageSlide name={name} cover={tone === "ink"} sinks={sinks}>
       <main {...props}>
-        {fit === "fixed" && <StillPage ground={ground} />}
+        <PageGround top={top} bottom={fit === "fixed" ? ground : undefined} />
         {children}
       </main>
     </PageSlide>

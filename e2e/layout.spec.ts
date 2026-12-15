@@ -185,3 +185,42 @@ test("the page past a fixed screen takes the colour of its bottom edge", async (
   await page.goto(GUJI);
   await expect.poll(ground).toEqual({ still: "paper", ink: false });
 });
+
+/**
+ * Installed, iOS paints behind the status bar with the page's colour: it takes the colour of the
+ * screen's top edge, even when its bottom edge is ink (the dial).
+ */
+test("installed, the page takes the colour of the screen's top edge", async ({ page }) => {
+  const colours = () =>
+    page.evaluate(() =>
+      [document.documentElement, document.body].map((el) => getComputedStyle(el).backgroundColor),
+    );
+  const paper = "rgb(233, 227, 216)"; // --paper #E9E3D8
+
+  // No browser here can pass for an installed app: its rules are made to apply as they are.
+  const install = () =>
+    page.evaluate(() => {
+      const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]);
+      const installed = rules.filter(
+        (r): r is CSSMediaRule =>
+          r instanceof CSSMediaRule && r.conditionText.includes("display-mode: standalone"),
+      );
+      for (const rule of installed) rule.media.mediaText = "all";
+      return installed.length;
+    });
+
+  await page.goto("/");
+  expect(await install()).toBeGreaterThan(0);
+  await expect(page.locator("html")).toHaveAttribute("data-still", "ink");
+  await expect.poll(colours).toEqual([paper, paper]);
+
+  await page.getByRole("link", { name: t.dial.swipeUp }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-top", "ink");
+  await expect.poll(async () => (await colours()).includes(paper)).toBe(false);
+  await page.getByRole("link", { name: t.common.close }).click();
+  await expect.poll(colours).toEqual([paper, paper]);
+
+  await page.goto("/profile/add");
+  await install();
+  await expect.poll(async () => (await colours()).includes(paper)).toBe(false);
+});
