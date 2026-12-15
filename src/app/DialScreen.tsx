@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { OriginLine, TwoLines } from "@/components/Bits";
 import { IconButton } from "@/components/Buttons";
@@ -43,6 +44,8 @@ import styles from "./DialScreen.module.css";
 const DEG_PER_PX = 0.35;
 /** A grind setting is saved once the − / + have been left alone this long. */
 const SAVE_DELAY = 700;
+/** The longest a link waits for the grind to be saved. */
+const SAVE_WAIT = 3000;
 
 export interface DialCoffee {
   id: string;
@@ -163,7 +166,8 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
   const c = ordered[index];
   const n = ordered.length;
   const dialTicks = rimTicks(ordered.map((m) => indexKey(m, order)));
-  const { grind, nudge, failed } = useGrind(c, scale);
+  const { grind, nudge, failed, beforeLeaving } = useGrind(c, scale);
+  const router = useRouter();
   const restRotation = dialRotation(index);
   const rotation = dragRotation ?? restRotation;
 
@@ -251,7 +255,16 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
           </div>
         </Shared>
         <div className={styles.links}>
-          <Link href={`/coffee/${c.id}`} transitionTypes={FORWARD} prefetch className={styles.read}>
+          <Link
+            href={`/coffee/${c.id}`}
+            transitionTypes={FORWARD}
+            prefetch
+            className={styles.read}
+            onNavigate={(e) => {
+              const open = () => router.push(`/coffee/${c.id}`, { transitionTypes: FORWARD });
+              if (beforeLeaving(open)) e.preventDefault();
+            }}
+          >
             {t.dial.recipes}
             <ArrowRightIcon />
           </Link>
@@ -402,6 +415,8 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
 /**
  * My grind setting for the coffee on the dial, with the − / +. A change shows at once and is
  * saved once the buttons are left alone; leaving the dial saves what is pending right away.
+ *
+ * The coffee's page reads the stored grind, so its link saves first (`beforeLeaving`).
  */
 function useGrind(coffee: DialCoffee, scale: DialScreenProps["scale"]) {
   /** Settings changed here, until the page's own data catches up. */
@@ -411,22 +426,60 @@ function useGrind(coffee: DialCoffee, scale: DialScreenProps["scale"]) {
     new Map<string, { grind: number; timer: ReturnType<typeof setTimeout> }>(),
   );
 
-  async function save(id: string, grind: number) {
+  const saving = useRef(new Set<Promise<boolean>>());
+  const openNext = useRef<(() => void) | null>(null);
+
+  function save(id: string, grind: number) {
     pending.current.delete(id);
+    const sent = send(id, grind).finally(() => saving.current.delete(sent));
+    saving.current.add(sent);
+  }
+
+  async function send(id: string, grind: number): Promise<boolean> {
     const r = await settle(setGrind(id, grind), { error: "noAnswer" as const });
-    if (!r.error) return;
+    if (!r.error) return true;
     setFailed(true);
     setChanged((g) => {
       const rest = { ...g };
       delete rest[id]; // back to what is stored
       return rest;
     });
+    return false;
+  }
+
+  /** False when there is nothing to save; otherwise `open` is called once saved, not if it fails. */
+  function beforeLeaving(open: () => void): boolean {
+    if (!pending.current.size && !saving.current.size) return false;
+    const waiting = openNext.current !== null;
+    openNext.current = open;
+    if (!waiting) void saveThenOpen();
+    return true;
+  }
+
+  async function saveThenOpen() {
+    const giveUp = Date.now() + SAVE_WAIT;
+    let saved = true;
+    // Again when − / + were pressed in the meantime.
+    while (saved && Date.now() < giveUp && (pending.current.size || saving.current.size)) {
+      for (const [id, { grind, timer }] of [...pending.current]) {
+        clearTimeout(timer);
+        save(id, grind);
+      }
+      saved = await Promise.race([
+        Promise.all(saving.current).then((all) => all.every(Boolean)),
+        new Promise<boolean>((done) => setTimeout(done, giveUp - Date.now(), true)),
+      ]);
+    }
+    const open = openNext.current;
+    openNext.current = null;
+    if (saved) open?.(); // null: left for another page meanwhile
   }
 
   // Next keeps the dial mounted but hidden when another page opens: save before that.
   useEffect(() => {
     const queue = pending.current;
     return () => {
+      openNext.current = null;
       for (const [id, { grind, timer }] of queue) {
         clearTimeout(timer);
         void setGrind(id, grind).catch(() => {});
@@ -439,15 +492,15 @@ function useGrind(coffee: DialCoffee, scale: DialScreenProps["scale"]) {
 
   function nudge(direction: -1 | 1) {
     if (grind === null) return;
-    const next = nudgeGrind(grind, direction, scale);
-    if (next === grind) return;
+    const value = nudgeGrind(grind, direction, scale);
+    if (value === grind) return;
     haptic(4);
     setFailed(false);
-    setChanged((g) => ({ ...g, [coffee.id]: next }));
+    setChanged((g) => ({ ...g, [coffee.id]: value }));
     const id = coffee.id;
     clearTimeout(pending.current.get(id)?.timer);
-    pending.current.set(id, { grind: next, timer: setTimeout(() => save(id, next), SAVE_DELAY) });
+    pending.current.set(id, { grind: value, timer: setTimeout(() => save(id, value), SAVE_DELAY) });
   }
 
-  return { grind, nudge, failed };
+  return { grind, nudge, failed, beforeLeaving };
 }
