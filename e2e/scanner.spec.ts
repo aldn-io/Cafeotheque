@@ -57,3 +57,50 @@ test("the camera fades in, then a read code is shown clearly before its label pr
   await page.waitForTimeout(1500);
   await expect(page.getByText(t.addCoffee.codeRead)).toBeHidden();
 });
+
+test("PHOTO films with the same camera, holds the photo taken, and can take another", async ({
+  page,
+}) => {
+  await fakeCamera(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { asked: number };
+    w.asked = 0;
+    const devices = navigator.mediaDevices;
+    const open = devices.getUserMedia;
+    devices.getUserMedia = (c) => {
+      w.asked++;
+      return open(c);
+    };
+  });
+  const photos: string[] = [];
+  page.on("request", (r) => {
+    const body = r.method() === "POST" ? (r.postData() ?? "") : "";
+    if (body.includes("data:image/jpeg;base64,")) photos.push(body);
+  });
+
+  // A scan printed a label: "wrong coffee?" goes to the live picture, ready for a photo.
+  await page.goto("/add");
+  await expectLabel(page, fakes.registry.region);
+  await page.getByRole("button", { name: t.addCoffee.wrongCoffee }).click();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.locator("video + canvas")).toHaveCSS("opacity", "1");
+  const video = page.locator("video");
+  await expect(video).toHaveJSProperty("paused", false);
+
+  const take = page.getByRole("button", { name: t.addCoffee.takePhoto });
+  await take.click();
+  await expectLabel(page, fakes.bag.region);
+  await expect(video).toHaveJSProperty("paused", true);
+  expect(photos).toHaveLength(1);
+  expect(photos[0].length).toBeGreaterThan(5000); // a picture, not a blank
+
+  // PHOTO again: another one. The camera was asked for once in all.
+  await page.getByRole("button", { name: t.addCoffee.modes.photo, exact: true }).click();
+  await expect(take).toBeEnabled();
+  await expect(video).toHaveJSProperty("paused", false);
+  expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(1);
+
+  // Back to CODE, the barcode in view is read again.
+  await page.getByRole("button", { name: t.addCoffee.modes.code, exact: true }).click();
+  await expectLabel(page, fakes.registry.region);
+});

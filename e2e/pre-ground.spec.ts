@@ -37,7 +37,9 @@ test("a pre-ground coffee: no grind to set on the dial, nor in its recipe", asyn
   await expect(page.getByRole("button", { name: t.dial.coarser })).toHaveCount(0);
 
   await page.getByRole("link", { name: t.dial.recipes }).click();
-  await expect(page.getByText(t.common.preGroundLabel, { exact: true })).toBeVisible();
+  // Within main: the add screen stays mounted behind, hidden, with the same words on a button.
+  const coffeePage = page.getByRole("main");
+  await expect(coffeePage.getByText(t.common.preGroundLabel, { exact: true })).toBeVisible();
   await page.getByRole("link", { name: t.coffee.write }).click();
   await expect(page.getByText(t.edit.rows.preGround)).toBeVisible();
   const grindField = t.common.grind.toLocaleLowerCase();
