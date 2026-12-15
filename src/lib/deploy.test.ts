@@ -41,20 +41,6 @@ describe("image tags", () => {
   });
 });
 
-describe("invitations", () => {
-  it("add one address to the list, once, and refuse anything else", async () => {
-    const { addGuest } = await import("../../scripts/guests.mjs");
-    expect(addGuest(undefined, "lou@example.com")).toBe("lou@example.com");
-    expect(addGuest("lou@example.com, Max@example.com", " Eve@example.com ")).toBe(
-      "lou@example.com,max@example.com,eve@example.com",
-    );
-    expect(addGuest("lou@example.com", "LOU@example.com")).toBe("lou@example.com");
-    for (const bad of [undefined, "", "eve", "*", "a@b.co,c@d.co"]) {
-      expect(() => addGuest("lou@example.com", bad)).toThrow("address");
-    }
-  });
-});
-
 describe("deployment date", () => {
   it("is stamped by k8s:deploy where the manifest says, and reaches the app", () => {
     const manifest = readFileSync("deploy/k8s/deployment.yaml", "utf8");

@@ -11,7 +11,8 @@ export function admin() {
 
 /**
  * A brand-new account, unique to this call (browser projects run side by side), with an
- * optional first name. Photos are not read for @elsewhere.test (playwright.config.ts). The seed deletes every e2e-* account, and what they added, next run.
+ * optional first name. Photos are read for @cafeotheque.test only (scripts/seed.ts), not for
+ * @elsewhere.test. The seed deletes every e2e-* account, and what they added, next run.
  */
 export async function newAccount(
   prefix: string,

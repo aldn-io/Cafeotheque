@@ -28,9 +28,11 @@ http://127.0.0.1:54324. Faster: `npm run login` prints a one-click sign-in link 
 account (`npm run login -- you@example.com` for any address).
 Photo reading (bag, appliance) needs `GEMINI_KEY` in `.env.local`; without it the capture
 screens fall back to the manual forms. `CAPTURE_FAKE=1` makes the barcode registry and Gemini answer
-with fixed data, locally only (what the e2e tests use). Only the addresses in
-`CAPTURE_ALLOWED_EMAILS` (or `*`) get photo reading, 20 Gemini calls a day each;
-`npm run db:seed` clears the count. Everyone else scans barcodes and types, and can press "ask for
+with fixed data, locally only (what the e2e tests use). Only the people in the table
+`capture_guests` get photo reading, 20 Gemini calls a day each: `npm run db:seed` puts the demo
+accounts there and clears their count. To add yourself locally: `docker exec
+supabase_db_ma-cafeotheque psql -U postgres -c "insert into capture_guests values
+('you@example.com')"`. Everyone else scans barcodes and types, and can press "ask for
 AI access", which e-mails `ACCESS_REQUESTS_TO` (settings in `.env.example`).
 On a phone: run `npm run dev`, then `npx cloudflared tunnel --url http://localhost:3000` and open
 the `*.trycloudflare.com` address it prints (HTTPS, so the camera works). `next.config.ts` allows

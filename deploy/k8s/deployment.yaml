@@ -36,7 +36,7 @@ spec:
           ports:
             - name: http
               containerPort: 3000
-          # SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_KEY, CAPTURE_ALLOWED_EMAILS (optional):
+          # SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_KEY, ACCESS_REQUESTS_TO, SMTP_* (optional):
           # npm run k8s:env (scripts/k8s.mjs).
           envFrom:
             - secretRef:

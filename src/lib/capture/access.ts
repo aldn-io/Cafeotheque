@@ -1,14 +1,14 @@
 import "server-only";
+import { isInvitedToCapture } from "@/data/repo";
 import { canSendAccessRequests } from "@/lib/mail";
-import { isAllowed } from "./allowed";
 
 /**
- * What someone can do with photos: have them read, ask for it, or neither (nobody is set to
- * receive requests). Only what the screens show: takeCaptureCall checks again at each photo.
+ * What the signed-in person can do with photos: have them read, ask for it, or neither (nobody is
+ * set to receive requests). Only what the screens show: takeCaptureCall checks at each photo.
  */
 export type PhotoAccess = "allowed" | "ask" | "none";
 
-export function photoAccess(email: string): PhotoAccess {
-  if (isAllowed(email, process.env.CAPTURE_ALLOWED_EMAILS)) return "allowed";
+export async function photoAccess(): Promise<PhotoAccess> {
+  if (await isInvitedToCapture()) return "allowed";
   return canSendAccessRequests() ? "ask" : "none";
 }

@@ -14,7 +14,7 @@ const inAll = limiter(20, DAY_MS);
 /** "Ask for access": an e-mail to the app's owner, about the signed-in person only. */
 export async function askForPhotoAccess(): Promise<{ error?: ErrorKey }> {
   const user = await requireProfile();
-  if (photoAccess(user.email) !== "ask") return { error: "accessNotSent" };
+  if ((await photoAccess()) !== "ask") return { error: "accessNotSent" };
   if (!perPerson(user.id) || !inAll("all")) return { error: "accessLimit" };
   try {
     await sendAccessRequest(user);
