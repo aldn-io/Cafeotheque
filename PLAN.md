@@ -210,7 +210,7 @@ Done:
   - The picture is a canvas the hidden `<video>` is drawn into, cropped to fill (2026-12-04): iOS Safari draws a camera `<video>` letterboxed for its first frames whatever its `object-fit`, a narrow upright strip before the full frame.
   - **PHOTO:** Claude reads the bag.
   - **MANUEL:** a form with a live label preview.
-  - Lookup order for a barcode: our shared coffee base, then Open Food Facts (only the barcode is sent, generic user agent), normalised by Claude; without Claude, a plain field mapping.
+  - Lookup order for a barcode: our shared coffee base, then Open Food Facts (only the barcode is sent, generic user agent), normalised by Claude; without it, the plain fields open the form and are never kept as the registry's coffee (2026-12-15).
   - Incomplete readings open the manual form prefilled. The label prints from the slot when a coffee is found.
 - **Adding a coffee** is one transaction (`add_coffee`, migration `…_capture.sql`). It reuses a known barcode, never adds a coffee twice, and gives it a recipe so it shows on the dial: the first published one, or a private starter (mid-scale grind, 18 → 36 g, 28 s). The dial opens on the new coffee.
 - **Le cartel:** photo → Claude → museum card → « Poser sur mon comptoir » (next shelf slot; a first grinder becomes the active one). « Corriger à la main » edits type, brand, model and graduation; « Pas de photo ? » starts from the form.

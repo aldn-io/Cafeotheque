@@ -227,7 +227,7 @@
     "correct": "Ce n’est pas ça ? Corriger à la main",
     "noPhoto": "Pas de photo ? Saisir à la main",
     "scanInstead": "Scanner le code-barres plutôt",
-    "registryIncomplete": "Le registre ne dit pas tout : complète ce qui manque.",
+    "registryIncomplete": "Vérifie ce que dit le registre et complète ce qui manque.",
     "photoIncomplete": "Il manque des infos : complète-les."
   },
   "addEquipment": {
