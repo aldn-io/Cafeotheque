@@ -226,7 +226,7 @@
     "correct": "Not right? Correct it by hand",
     "noPhoto": "No photo? Enter it by hand",
     "scanInstead": "Scan the barcode instead",
-    "registryIncomplete": "The registry doesn’t say everything: fill in what’s missing.",
+    "registryIncomplete": "Check what the registry says and fill in what’s missing.",
     "photoIncomplete": "Some details are missing: fill them in."
   },
   "addEquipment": {

@@ -83,31 +83,31 @@ export async function lookupBarcode(
     return keep(supabase, bagToDraft(reading.value, { barcode: code, source: "registry" }));
   }
 
-  // No Gemini: map the record's fields as they are; the manual form fills the gaps.
+  // Not read by Gemini (not invited, past the limit, not answering): the record's fields as they are.
+  // The name is often the product's ("Ground coffee 250 g"), so it never becomes the shared registry
+  // coffee, which nobody can edit: the form opens on it, for the user to check and complete.
   const name = String(product[`product_name_${LOCALE}`] ?? product.product_name ?? "").trim();
-  return keep(
-    supabase,
-    bagToDraft(
-      {
-        is_coffee_bag: true,
-        region: name || null,
-        country:
-          String(product.origins ?? "")
-            .split(",")[0]
-            ?.trim() || null,
-        roaster:
-          String(product.brands ?? "")
-            .split(",")[0]
-            ?.trim() || null,
-        roast: null,
-        process: null,
-        weight_g: parseQuantity(product.quantity as string | undefined),
-        pre_ground: false,
-        confidence: "low",
-      },
-      { barcode: code, source: "registry" },
-    ),
+  const { draft } = bagToDraft(
+    {
+      is_coffee_bag: true,
+      region: name || null,
+      country:
+        String(product.origins ?? "")
+          .split(",")[0]
+          ?.trim() || null,
+      roaster:
+        String(product.brands ?? "")
+          .split(",")[0]
+          ?.trim() || null,
+      roast: null,
+      process: null,
+      weight_g: parseQuantity(product.quantity as string | undefined),
+      pre_ground: false,
+      confidence: "low",
+    },
+    { barcode: code, source: "registry" },
   );
+  return { ok: true, value: { draft, complete: false } };
 }
 
 /**

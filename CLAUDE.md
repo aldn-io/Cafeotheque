@@ -20,7 +20,7 @@
 - Schema changes: add a migration in `supabase/migrations/`, then `npm run db:types` (CI fails on drift). Keep RLS on every table.
 - Supabase calls outside a cache scope that can run during prerender need `await io()` first (token checks use `Date.now()`).
 - Capture (`src/lib/capture/`): Gemini calls go through `vision.ts` only (the request itself is `gemini.ts`) (structured outputs, every failure → French message + manual fallback). External services must keep a `CAPTURE_FAKE` path so e2e never calls them.
-- A barcode only ever stands for the registry's answer: a complete Open Food Facts reading is kept as a `registry` coffee at scan time (`registry_coffee`, nobody edits it) and added by its id; coffees read from a photo, typed, or corrected after a scan are the user's own, without a barcode (constraint `coffees_barcode_from_registry`).
+- A barcode only ever stands for the registry's answer: a complete Open Food Facts reading, put in order by Gemini, is kept as a `registry` coffee at scan time (`registry_coffee`, nobody edits it) and added by its id; coffees read from a photo, typed, or corrected after a scan are the user's own, without a barcode (constraint `coffees_barcode_from_registry`).
 - Pre-ground coffee: a null `grind` (`user_coffees`, `recipes`, `StaffParams`) means bought ground, nothing to set; show `t.common.preGround` where the value would be.
 - UI copy never names the AI provider or explains what it does: at most « avec l’IA » / "with AI".
 - Every Gemini call is preceded by `takeCaptureCall(kind)` (null, or the error to show: not in `CAPTURE_ALLOWED_EMAILS`, or past 20 calls in 24 hours, counted in Postgres). Client code awaits capture Server Actions through `settle()` so a thrown action shows a message instead of hanging.
