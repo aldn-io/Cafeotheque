@@ -7,7 +7,7 @@ import { fakes, fill, t } from "./text";
 /**
  * P4: adding a coffee (code / photo / manual) and equipment, end to end, as Lou: a brand-new
  * account for each browser project and run, so projects running side by side never share a
- * collection. The barcode registry and Claude answer with fixed data (CAPTURE_FAKE).
+ * collection. The barcode registry and Gemini answer with fixed data (CAPTURE_FAKE).
  * Serial: each step builds on Lou's collection from the one before.
  */
 test.describe.configure({ mode: "serial" });
@@ -65,7 +65,7 @@ test("scanning a coffee already in the collection does not add it twice", async 
   await expect(page.locator("[data-marker]:visible")).toHaveCount(1);
 });
 
-test("PHOTO: Claude reads the bag, the reading can be corrected by hand", async ({ page }) => {
+test("PHOTO: Gemini reads the bag, the reading can be corrected by hand", async ({ page }) => {
   await page.goto("/add");
   await page.getByRole("button", { name: t.addCoffee.modes.photo, exact: true }).click();
   await uploadPhoto(page);
@@ -179,7 +179,7 @@ test("the dial can go by roaster instead of name, and keeps that order", async (
   await expect(title).toHaveText("Sidamo Bensa"); // by name: Huila, then Sidamo Bensa
 });
 
-test("The equipment card: Claude names the appliance, a correction goes on the shelf", async ({
+test("The equipment card: Gemini names the appliance, a correction goes on the shelf", async ({
   page,
 }) => {
   await page.goto("/profile/add");

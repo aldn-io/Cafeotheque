@@ -30,11 +30,14 @@ export function bagToDraft(
     weightG: r.weight_g && r.weight_g > 0 ? r.weight_g : null,
     barcode: extra.barcode ?? null,
     source: extra.source,
+    // The registry does not say it every time: there, the user does.
+    preGround: extra.source === "photo" && r.pre_ground,
   };
   return { draft, complete: Boolean(draft.region && draft.country) };
 }
 
-/** The same coffee on the label: every field the form can change is equal (spaces aside). */
+/** The same coffee on the label: every field the form can change is equal (spaces aside).
+ * Beans or pre-ground is not one: the registry's coffee stays the registry's either way. */
 export function sameCoffee(a: CoffeeDraft, b: CoffeeDraft): boolean {
   const text = (v: string | null) => (v ?? "").trim();
   return (
@@ -59,7 +62,7 @@ export function applianceToDraft(r: ApplianceReading): ApplianceDraft {
       r.type === "grinder" && s && s.max > s.min && s.major_every > 0
         ? { min: s.min, max: s.max, majorEvery: s.major_every }
         : null,
-    source: "claude",
+    source: "photo",
   };
 }
 
@@ -81,7 +84,7 @@ export function isValidBarcode(code: string): boolean {
   return (10 - (sum % 10)) % 10 === check;
 }
 
-/** Long edge cap for photos sent to Claude (larger images are downscaled by the API anyway). */
+/** Long edge cap for photos sent to Gemini: enough to read small print on a bag. */
 export const MAX_IMAGE_EDGE = 1568;
 
 export function fitWithin(width: number, height: number, max = MAX_IMAGE_EDGE) {

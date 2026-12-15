@@ -44,6 +44,7 @@ export async function lookupBarcode(
           weightG: known.weight_g,
           barcode: code,
           source: "registry",
+          preGround: false,
         },
       },
     };
@@ -74,14 +75,15 @@ export async function lookupBarcode(
     return { ok: false, error: "notACoffee", fallback: "photo" };
   }
 
-  const reading = (await takeCaptureCall("registry"))
-    ? await normaliseRegistryRecord(product)
-    : ({ ok: false, error: "captureLimit" } as const);
+  const refused = await takeCaptureCall("registry");
+  const reading = refused
+    ? ({ ok: false, error: refused } as const)
+    : await normaliseRegistryRecord(product);
   if (reading.ok) {
     return keep(supabase, bagToDraft(reading.value, { barcode: code, source: "registry" }));
   }
 
-  // No Claude: map the record's fields as they are; the manual form fills the gaps.
+  // No Gemini: map the record's fields as they are; the manual form fills the gaps.
   const name = String(product[`product_name_${LOCALE}`] ?? product.product_name ?? "").trim();
   return keep(
     supabase,
@@ -100,6 +102,7 @@ export async function lookupBarcode(
         roast: null,
         process: null,
         weight_g: parseQuantity(product.quantity as string | undefined),
+        pre_ground: false,
         confidence: "low",
       },
       { barcode: code, source: "registry" },

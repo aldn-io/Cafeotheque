@@ -52,8 +52,8 @@ export interface DialCoffee {
   /** "" when unknown. */
   roaster: string;
   roast: Roast;
-  /** My grind setting for it: what the dial answers. */
-  grind: number;
+  /** My grind setting for it: what the dial answers. Null: pre-ground, nothing to set. */
+  grind: number | null;
 }
 
 export type DialScreenProps = {
@@ -291,36 +291,41 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
         onKeyDown={onKeyDown}
         {...zone}
       >
-        {/* The answer, at the pointer: my grind for this coffee, set right here. */}
+        {/* The answer, at the pointer: my grind for this coffee, set right here, or that it was
+            bought ground. */}
         <div className={styles.readout}>
           <span className="t-label-s muted" id="grind-label">
             {t.common.grind}
           </span>
-          <div className={styles.grindRow}>
-            <button
-              type="button"
-              className={styles.grindButton}
-              aria-label={t.dial.finer}
-              onClick={() => nudge(-1)}
-            >
-              <MinusIcon />
-            </button>
-            <output
-              className={`${styles.readoutValue} t-figure`}
-              aria-labelledby="grind-label"
-              aria-live="polite"
-            >
-              {formatGrind(grind)}
-            </output>
-            <button
-              type="button"
-              className={styles.grindButton}
-              aria-label={t.dial.coarser}
-              onClick={() => nudge(1)}
-            >
-              <PlusIcon />
-            </button>
-          </div>
+          {grind === null ? (
+            <p className={`${styles.preGround} t-display`}>{t.common.preGround}</p>
+          ) : (
+            <div className={styles.grindRow}>
+              <button
+                type="button"
+                className={styles.grindButton}
+                aria-label={t.dial.finer}
+                onClick={() => nudge(-1)}
+              >
+                <MinusIcon />
+              </button>
+              <output
+                className={`${styles.readoutValue} t-figure`}
+                aria-labelledby="grind-label"
+                aria-live="polite"
+              >
+                {formatGrind(grind)}
+              </output>
+              <button
+                type="button"
+                className={styles.grindButton}
+                aria-label={t.dial.coarser}
+                onClick={() => nudge(1)}
+              >
+                <PlusIcon />
+              </button>
+            </div>
+          )}
           <svg
             width="18"
             height="14"
@@ -435,6 +440,7 @@ function useGrind(coffee: DialCoffee, scale: DialScreenProps["scale"]) {
   const grind = changed[coffee.id] ?? coffee.grind;
 
   function nudge(direction: -1 | 1) {
+    if (grind === null) return;
     const next = nudgeGrind(grind, direction, scale);
     if (next === grind) return;
     haptic(4);

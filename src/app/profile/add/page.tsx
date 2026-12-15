@@ -8,7 +8,7 @@ import { AddEquipment } from "./AddEquipment";
 
 export const metadata: Metadata = { title: t.titles.addEquipment };
 
-/** The equipment card: Claude identifies a photographed appliance; the result is a museum label. */
+/** The equipment card: Gemini identifies a photographed appliance; the result is a museum label. */
 export default function AddEquipmentPage() {
   return (
     <Suspense fallback={<Screen tone="ink" />}>

@@ -323,7 +323,7 @@ export type Database = {
           coffee_id: string;
           created_at: string;
           dose_g: number;
-          grind: number;
+          grind: number | null;
           grinder: string;
           grinder_scale: Json | null;
           id: string;
@@ -343,7 +343,7 @@ export type Database = {
           coffee_id: string;
           created_at?: string;
           dose_g: number;
-          grind: number;
+          grind?: number | null;
           grinder?: string;
           grinder_scale?: Json | null;
           id?: string;
@@ -362,7 +362,7 @@ export type Database = {
           coffee_id?: string;
           created_at?: string;
           dose_g?: number;
-          grind?: number;
+          grind?: number | null;
           grinder?: string;
           grinder_scale?: Json | null;
           id?: string;
@@ -396,7 +396,7 @@ export type Database = {
         Row: {
           added_at: string;
           coffee_id: string;
-          grind: number;
+          grind: number | null;
           num: number;
           short_code: string;
           user_id: string;
@@ -405,7 +405,7 @@ export type Database = {
         Insert: {
           added_at?: string;
           coffee_id: string;
-          grind: number;
+          grind?: number | null;
           num: number;
           short_code: string;
           user_id?: string;
@@ -413,7 +413,7 @@ export type Database = {
         Update: {
           added_at?: string;
           coffee_id?: string;
-          grind?: number;
+          grind?: number | null;
           num?: number;
           short_code?: string;
           user_id?: string;

@@ -18,7 +18,10 @@ import styles from "./coffee.module.css";
  * or only mine (drafts included).
  */
 export function RecipeBoard({ region, recipes }: { region: string; recipes: ListedRecipe[] }) {
-  const [order, setOrder] = useState<RecipeOrder>("recent");
+  // Only private ones of mine: the other orders would show nothing.
+  const [order, setOrder] = useState<RecipeOrder>(() =>
+    recipes.some((r) => r.published) ? "recent" : "mine",
+  );
   const shown = arrange(recipes, order);
 
   return (
@@ -60,7 +63,12 @@ export function RecipeBoard({ region, recipes }: { region: string; recipes: List
                 </span>
                 <span className={`${styles.name} t-display`}>{recipeName(r, region)}</span>
                 <span className={styles.meta}>
-                  {[ticketMeta(r), `${t.common.grind} ${formatGrind(r.grind)}`].join(" · ")}
+                  {[
+                    ticketMeta(r),
+                    r.grind === null
+                      ? t.common.preGroundLabel
+                      : `${t.common.grind} ${formatGrind(r.grind)}`,
+                  ].join(" · ")}
                   {!published && <Tag>{t.common.private}</Tag>}
                 </span>
                 <RatingLine stats={stats} />

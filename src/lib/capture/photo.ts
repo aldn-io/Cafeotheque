@@ -1,6 +1,6 @@
 /**
  * Browser side: a photo from the camera or the library → a JPEG data URL, at most 1568 px on
- * its long edge (Claude downscales larger images anyway; smaller uploads are faster and cheaper).
+ * its long edge (enough to read a bag; smaller uploads are faster and cheaper).
  */
 import { fitWithin } from "./coffee";
 

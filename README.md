@@ -26,9 +26,10 @@ npm run dev          # http://localhost:3000
 Local Supabase sends no real e-mail: sign-in links and codes land in its test inbox (Mailpit),
 http://127.0.0.1:54324. Faster: `npm run login` prints a one-click sign-in link for the demo
 account (`npm run login -- you@example.com` for any address).
-Photo reading (bag, appliance) needs `ANTHROPIC_API_KEY` in `.env.local`; without it the capture
-screens fall back to the manual forms. `CAPTURE_FAKE=1` makes the barcode registry and Claude answer
-with fixed data, locally only (what the e2e tests use). Each person gets 30 Claude calls an hour;
+Photo reading (bag, appliance) needs `GEMINI_KEY` in `.env.local`; without it the capture
+screens fall back to the manual forms. `CAPTURE_FAKE=1` makes the barcode registry and Gemini answer
+with fixed data, locally only (what the e2e tests use). Only the addresses in
+`CAPTURE_ALLOWED_EMAILS` (or `*`) get photo reading, 20 Gemini calls a day each;
 `npm run db:seed` clears the count.
 On a phone: run `npm run dev`, then `npx cloudflared tunnel --url http://localhost:3000` and open
 the `*.trycloudflare.com` address it prints (HTTPS, so the camera works). `next.config.ts` allows
@@ -72,7 +73,7 @@ src/proxy.ts        session refresh + sign-in gate
 supabase/           config, migrations, e-mail template
 scripts/            seed, env writer, canvas renderer
 src/i18n/           message catalogues (fr, en) and t / fill / plural
-src/lib/            pure logic: dial, curve, cup, staff, recipe, format, transitions (+ *.test.ts) · capture/: Claude, registry, limits
+src/lib/            pure logic: dial, curve, cup, staff, recipe, format, transitions (+ *.test.ts) · capture/: Gemini, registry, limits
 e2e/                Playwright: foundations, a11y (axe), visual (vs design/screens), interactions, layout (5 phone sizes),
                     auth, sharing, capture, hardening
 design/canvas/      mockup sources · design/screens/: their renders (scripts/render-canvas.mjs)

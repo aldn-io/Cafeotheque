@@ -47,7 +47,9 @@ async function CoffeeRecipes({ params }: { params: PageProps<"/coffee/[id]">["pa
           </BackLink>
           {entry && (
             <span className="t-label muted">
-              {fill(t.coffee.grind, { grind: formatGrind(entry.grind) })}
+              {entry.grind === null
+                ? t.common.preGroundLabel
+                : fill(t.coffee.grind, { grind: formatGrind(entry.grind) })}
             </span>
           )}
         </div>

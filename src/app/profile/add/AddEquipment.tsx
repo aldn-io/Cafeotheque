@@ -34,7 +34,7 @@ const EMPTY: ApplianceDraft = {
 
 type Phase = "idle" | "busy" | "found" | "manual";
 
-/** The equipment card: photo → Claude names the appliance → a museum label → onto the shelf. */
+/** The equipment card: photo → Gemini names the appliance → a museum label → onto the shelf. */
 export function AddEquipment({ slot }: { slot: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [draft, setDraft] = useState<ApplianceDraft>(EMPTY);

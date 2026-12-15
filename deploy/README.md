@@ -126,14 +126,16 @@ through a port-forward; it only applies the new ones).
 
 | Secret                       | What                                                                                                                                                | Made by              |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `cafeotheque/web-env`        | `SUPABASE_URL` (the project's gateway inside the cluster), `SUPABASE_PUBLISHABLE_KEY` (from the project), `ANTHROPIC_API_KEY` if set | `npm run k8s:env`    |
+| `cafeotheque/web-env`        | `SUPABASE_URL` (the project's gateway inside the cluster), `SUPABASE_PUBLISHABLE_KEY` (from the project), `GEMINI_KEY` and `CAPTURE_ALLOWED_EMAILS` if set | `npm run k8s:env`    |
 | `cafeotheque/ghcr`           | the token that pulls the image                                                                                                                      | `npm run k8s:ghcr`   |
 | `cafeotheque/deployer-token` | the follower's account, in its kubeconfig                                                                                                            | `npm run k8s:runner` |
 | `supabase/cafeotheque-smtp`  | the SMTP server's address, login, password and From address | `npm run k8s:smtp`   |
 | `supabase/cafeotheque-*`     | the project's Postgres password, JWT secret and API keys                                                                                            | the operator         |
 
-To give the app the Claude key: `ANTHROPIC_API_KEY=… npm run k8s:env`, then
-`kubectl rollout restart deployment/web -n cafeotheque`.
+Photo reading needs two settings: `GEMINI_KEY`, and `CAPTURE_ALLOWED_EMAILS`, the people it reads
+for (addresses separated by commas, or `*` for anyone; empty, nobody). Give either or both to
+`npm run k8s:env` (`CAPTURE_ALLOWED_EMAILS=you@example.com npm run k8s:env`): one left out stays as it
+was. Then `kubectl rollout restart deployment/web -n cafeotheque`.
 
 ## Which build runs
 

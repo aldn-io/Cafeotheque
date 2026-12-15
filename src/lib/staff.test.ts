@@ -26,6 +26,11 @@ describe("staff", () => {
     expect(s.map((i) => rowTime(i, p))).toEqual(["−1:00", "0:00", "0:28"]);
   });
 
+  it("has no setting to give for pre-ground coffee", () => {
+    const [grind] = initialStaff();
+    expect(rowLabel(grind, { ...p, grind: null })).toBe(t.edit.rows.preGround);
+  });
+
   it("adds steps and extras just before the last row", () => {
     let s = addRow(initialStaff(), "extra", "a");
     s = addRow(s, "step", "b");

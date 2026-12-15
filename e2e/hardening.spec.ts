@@ -5,7 +5,7 @@ import { uploadPhoto } from "./capture-helpers";
 import { SIGNED_OUT } from "./routes";
 import { fill, t } from "./text";
 
-/** P5: error screens, my recipes, the Claude call ceiling, headers and the manifest. */
+/** P5: error screens, my recipes, the Gemini call ceiling, headers and the manifest. */
 
 test("a bad link shows the not-found screen, with a way back to the dial", async ({ page }) => {
   const res = await page.goto("/cette-page-n-existe-pas");
@@ -38,7 +38,7 @@ test("My recipes lists every recipe I wrote and opens them", async ({ page }) =>
   await expect(page.getByRole("link", { name: t.play.quit })).toBeVisible();
 });
 
-test("past 30 Claude calls in an hour, photos are refused and the form opens", async ({ page }) => {
+test("past 20 Gemini calls in a day, photos are refused and the form opens", async ({ page }) => {
   // A fresh account, so no other test shares its quota.
   const { email } = await newAccount("limit", "Max");
 
@@ -49,7 +49,7 @@ test("past 30 Claude calls in an hour, photos are refused and the form opens", a
     auth: { persistSession: false },
   });
   await max.auth.verifyOtp({ type: "magiclink", token_hash: link.properties.hashed_token });
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 20; i++) {
     const { data } = await max.rpc("take_capture_call", { p_kind: "bag" });
     expect(data, `call ${i + 1}`).toBe(true);
   }

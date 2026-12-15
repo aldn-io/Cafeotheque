@@ -30,7 +30,8 @@ async function Write({ params }: { params: PageProps<"/coffee/[id]/write">["para
   const { coffee, entry } = data;
   const machine = equipment.find((e) => e.type === "machine");
   const grinder = equipment.find((e) => e.type === "grinder");
-  const gear = [machine?.model, grinder?.model]
+  const grind = entry ? entry.grind : Math.round((scale.min + scale.max) / 2);
+  const gear = [machine?.model, grind !== null && grinder?.model]
     .filter(Boolean)
     .join(" · ")
     .toLocaleUpperCase(LANGUAGE_TAG);
@@ -43,7 +44,7 @@ async function Write({ params }: { params: PageProps<"/coffee/[id]/write">["para
       gear={gear}
       signature={profile.firstName.toLocaleUpperCase(LANGUAGE_TAG)}
       initial={{
-        grind: entry?.grind ?? Math.round((scale.min + scale.max) / 2),
+        grind,
         dose: 18,
         out: 36,
         time: 28,
