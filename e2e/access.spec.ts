@@ -1,17 +1,18 @@
+import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { newAccount, sessionFor } from "./accounts";
+import { admin, newAccount, sessionFor } from "./accounts";
 import { expectLabel, typeBarcode } from "./capture-helpers";
 import { fakes, fill, t } from "./text";
 
 /** Someone photos are not read for: barcodes and typing work, and they can ask for the rest. */
 test.describe.configure({ mode: "serial" });
 
-let guest: { email: string; state: Awaited<ReturnType<typeof sessionFor>> } | undefined;
+let guest: { id: string; email: string; state: Awaited<ReturnType<typeof sessionFor>> } | undefined;
 test.use({
   storageState: async ({ browser, baseURL }, provide) => {
     if (!guest) {
-      const { email } = await newAccount("guest", "Nour", "elsewhere.test");
-      guest = { email, state: await sessionFor(browser, baseURL!, email) };
+      const { id, email } = await newAccount("guest", "Nour", "elsewhere.test");
+      guest = { id, email, state: await sessionFor(browser, baseURL!, email) };
     }
     await provide(guest.state);
   },
@@ -47,16 +48,38 @@ test("the smallest phone shows the whole request, and the way to the form", asyn
   await page.setViewportSize({ width: 375, height: 548 });
   await page.goto("/add");
   await page.getByRole("button", { name: t.addCoffee.modes.photo, exact: true }).click();
-  await expect(page.getByText(t.access.lead)).toBeInViewport({ ratio: 1 });
+  // Not 1: WebKit rounds sub-pixel positions, so a box fully in view can come out at 0.9996.
+  await expect(page.getByText(t.access.lead)).toBeInViewport({ ratio: 0.99 });
   await expect(page.getByRole("button", { name: t.addCoffee.noPhoto })).toBeInViewport({
-    ratio: 1,
+    ratio: 0.99,
   });
 });
 
-test("a barcode still adds a coffee, and the way out of a wrong one is the form", async ({
+/** A valid EAN-13 of its own: nothing else in the suite scans it. */
+function newBarcode() {
+  const digits = `20${String(randomInt(1e10)).padStart(10, "0")}`;
+  const sum = [...digits].reduce((n, d, i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
+  return `${digits}${(10 - (sum % 10)) % 10}`;
+}
+
+test("a barcode someone scanned before prints, and the way out of a wrong one is the form", async ({
   page,
 }) => {
-  await typeBarcode(page);
+  const barcode = newBarcode();
+  const { region, country, roaster, roast, weight_g } = fakes.registry;
+  const { error } = await admin().from("coffees").insert({
+    region,
+    country,
+    roaster,
+    roast,
+    weight_g,
+    barcode,
+    source: "registry",
+    created_by: guest!.id,
+  });
+  expect(error).toBeNull();
+
+  await typeBarcode(page, barcode);
   await expectLabel(page, fakes.registry.region);
   await page.getByRole("button", { name: t.addCoffee.wrongCoffeeByHand }).click();
   await expect(page.getByLabel(t.addCoffee.fields.origin)).toHaveValue(fakes.registry.region);
