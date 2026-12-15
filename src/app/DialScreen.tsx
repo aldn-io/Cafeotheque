@@ -308,6 +308,7 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
               </button>
               <output
                 className={`${styles.readoutValue} t-figure`}
+                data-long={formatGrind(grind).length > 4 || undefined}
                 aria-labelledby="grind-label"
                 aria-live="polite"
               >
