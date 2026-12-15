@@ -39,12 +39,12 @@ test("CODE: bad and unknown barcodes say so, a known one prints and goes on the 
 
   await typeBarcode(page, KNOWN_BARCODE);
   await expectLabel(page, t.addCoffee.source.registry);
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await expectLabel(page, fill(t.common.number, { num: "01" }));
 
   await page.getByRole("button", { name: t.addCoffee.store }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.region);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.name);
   await expect(page.locator("[data-marker]:visible")).toHaveCount(1);
 });
 
@@ -52,14 +52,14 @@ test("an added coffee comes without a recipe: its page offers to write one", asy
   await page.goto("/");
   await page.getByRole("link", { name: t.dial.recipes }).click();
   await expect(page).toHaveURL(/\/coffee\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.region);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.name);
   await expect(page.getByText(t.coffee.empty)).toBeVisible();
   await expect(page.getByRole("link", { name: t.coffee.write })).toBeVisible();
 });
 
 test("scanning a coffee already in the collection does not add it twice", async ({ page }) => {
   await typeBarcode(page, KNOWN_BARCODE);
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await page.getByRole("button", { name: t.addCoffee.store }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("[data-marker]:visible")).toHaveCount(1);
@@ -70,31 +70,37 @@ test("PHOTO: Gemini reads the bag, the reading can be corrected by hand", async 
   await page.getByRole("button", { name: t.addCoffee.modes.photo, exact: true }).click();
   await uploadPhoto(page);
   await expectLabel(page, t.addCoffee.source.photo);
-  await expectLabel(page, fakes.bag.region);
+  await expectLabel(page, fakes.bag.name);
+  await expectLabel(page, [fakes.bag.region, fakes.bag.country, fakes.bag.roaster].join(" · "));
 
   await page.getByRole("button", { name: t.addCoffee.correct }).click();
-  await expect(page.getByLabel(t.addCoffee.fields.origin)).toHaveValue(fakes.bag.region);
-  await page.getByLabel(t.addCoffee.fields.origin).fill("Sidamo Bensa");
+  await expect(page.getByLabel(t.addCoffee.fields.name)).toHaveValue(fakes.bag.name);
+  await page.getByLabel(t.addCoffee.fields.name).fill("Sidamo Bensa");
   await expectLabel(page, t.addCoffee.source.manual);
   await expectLabel(page, "Sidamo Bensa");
 
   await page.getByRole("button", { name: t.addCoffee.store }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sidamo Bensa");
+  const places = `${fakes.bag.region} · ${fakes.bag.country}`.toLocaleUpperCase();
+  await expect(page.getByText(places, { exact: true })).toBeVisible();
   await expect(page.locator("[data-marker]:visible")).toHaveCount(2);
 });
 
-test("MANUEL: the label prints once origin and country are filled", async ({ page }) => {
+test("MANUEL: the label prints once the name is filled", async ({ page }) => {
   await page.goto("/add");
   await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
   const store = page.getByRole("button", { name: t.addCoffee.store });
   await expect(store).toBeDisabled();
 
-  await page.getByLabel(t.addCoffee.fields.origin).fill("Cerrado Mineiro");
-  await expect(page.getByRole("article")).toHaveCount(0);
+  // Where it comes from is not enough, nor needed: blends often do not say.
   await page.getByLabel(t.addCoffee.fields.country).fill("Brazil");
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await page.getByLabel(t.addCoffee.fields.name).fill("Cerrado Mineiro");
   await page.getByLabel(t.addCoffee.fields.roast).selectOption("dark");
   await expectLabel(page, `Brazil · ${t.addCoffee.unknownRoaster}`);
+  await page.getByLabel(t.addCoffee.fields.country).fill("");
+  await expectLabel(page, t.addCoffee.unknownRoaster);
   await expect(store).toBeEnabled();
 
   await store.click();
@@ -112,7 +118,7 @@ test("lifted from the dial, a stored coffee is on the dial when it drops back", 
   await page.getByRole("link", { name: t.dial.swipeUp }).click();
   await expect(page).toHaveURL(/\/add$/);
   await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
-  await page.getByLabel(t.addCoffee.fields.origin).fill("Yirgacheffe");
+  await page.getByLabel(t.addCoffee.fields.name).fill("Yirgacheffe");
   await page.getByLabel(t.addCoffee.fields.country).fill("Ethiopia");
   await page.getByRole("button", { name: t.addCoffee.store }).click();
   await expect(page).toHaveURL(/\/$/);

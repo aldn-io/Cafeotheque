@@ -8,7 +8,7 @@ import { BACK } from "@/lib/transitions";
 import { removeCoffee, type RemoveState } from "./actions";
 
 /** « Retirer de mon cadran »: asked first; done, the dial slides back in without it. */
-export function RemoveCoffee({ coffeeId, region }: { coffeeId: string; region: string }) {
+export function RemoveCoffee({ coffeeId, coffeeName }: { coffeeId: string; coffeeName: string }) {
   const [state, remove, removing] = useActionState(
     (prev: RemoveState, form: FormData) => directed(BACK, () => removeCoffee(prev, form), prev),
     {},
@@ -16,7 +16,7 @@ export function RemoveCoffee({ coffeeId, region }: { coffeeId: string; region: s
   return (
     <Confirm
       label={t.coffee.remove}
-      question={fill(t.coffee.removeAsk, { coffee: region })}
+      question={fill(t.coffee.removeAsk, { coffee: coffeeName })}
       confirm={t.coffee.removeConfirm}
       action={remove}
       pending={removing}

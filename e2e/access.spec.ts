@@ -67,8 +67,9 @@ test("a barcode someone scanned before prints, and the way out of a wrong one is
   page,
 }) => {
   const barcode = newBarcode();
-  const { region, country, roaster, roast, weight_g } = fakes.registry;
+  const { name, region, country, roaster, roast, weight_g } = fakes.registry;
   const { error } = await admin().from("coffees").insert({
+    name,
     region,
     country,
     roaster,
@@ -81,9 +82,9 @@ test("a barcode someone scanned before prints, and the way out of a wrong one is
   expect(error).toBeNull();
 
   await typeBarcode(page, barcode);
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await page.getByRole("button", { name: t.addCoffee.wrongCoffeeByHand }).click();
-  await expect(page.getByLabel(t.addCoffee.fields.origin)).toHaveValue(fakes.registry.region);
+  await expect(page.getByLabel(t.addCoffee.fields.name)).toHaveValue(fakes.registry.name);
 });
 
 test("equipment starts on the form, by model reference", async ({ page }) => {

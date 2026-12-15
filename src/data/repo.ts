@@ -34,7 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const RECIPE_COLUMNS =
   "id, num, coffee_id, title, author_name, machine, grinder, grind, dose_g, yield_g, time_s, preinfusion_s, with_milk";
-const COFFEE_COLUMNS = "id, region, country, roaster, roast, barcode, weight_g";
+const COFFEE_COLUMNS = "id, name, region, country, roaster, roast, barcode, weight_g";
 
 type RecipeRow = Pick<
   Tables<"recipes">,
@@ -54,7 +54,7 @@ type RecipeRow = Pick<
 >;
 type CoffeeRow = Pick<
   Tables<"coffees">,
-  "id" | "region" | "country" | "roaster" | "roast" | "barcode" | "weight_g"
+  "id" | "name" | "region" | "country" | "roaster" | "roast" | "barcode" | "weight_g"
 >;
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -64,6 +64,7 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 function toCoffee(r: CoffeeRow): Coffee {
   return {
     id: r.id,
+    name: r.name,
     region: r.region,
     country: r.country,
     roaster: r.roaster || t.common.roasterPlaceholder,

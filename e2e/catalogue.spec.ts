@@ -21,15 +21,15 @@ test("a scanned coffee corrected by hand is my own; the barcode still gives the 
   page,
 }) => {
   await typeBarcode(page, KNOWN_BARCODE);
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await expectLabel(page, KNOWN_BARCODE);
 
   // Opened in the form, still the registry's coffee while nothing changes…
   await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
-  await expect(page.getByLabel(t.addCoffee.fields.origin)).toHaveValue(fakes.registry.region);
+  await expect(page.getByLabel(t.addCoffee.fields.name)).toHaveValue(fakes.registry.name);
   await expectLabel(page, KNOWN_BARCODE);
   // …and my own as soon as a field does: the barcode leaves the label.
-  await page.getByLabel(t.addCoffee.fields.origin).fill("Huila maison");
+  await page.getByLabel(t.addCoffee.fields.name).fill("Huila maison");
   await expectLabel(page, t.addCoffee.source.manual);
   await expectLabel(page, t.addCoffee.noBarcode);
   await page.getByRole("button", { name: t.addCoffee.store }).click();
@@ -38,7 +38,7 @@ test("a scanned coffee corrected by hand is my own; the barcode still gives the 
 
   // Scanned again: the registry's coffee, not my correction. It joins mine on the dial.
   await typeBarcode(page, KNOWN_BARCODE);
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await expectLabel(page, KNOWN_BARCODE);
   await expect(page.getByRole("article")).not.toContainText("Huila maison");
   await page.getByRole("button", { name: t.addCoffee.store }).click();

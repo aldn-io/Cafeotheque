@@ -17,8 +17,9 @@ export async function getDialProps(): Promise<DialScreenProps> {
       id: coffee.id,
       num: entry.num,
       shortCode: entry.shortCode,
-      country: coffee.country,
+      name: coffee.name,
       region: coffee.region,
+      country: coffee.country,
       // The placeholder is no roaster: sorted last when the dial goes by roaster.
       roaster: coffee.roaster === t.common.roasterPlaceholder ? "" : coffee.roaster,
       roast: coffee.roast,

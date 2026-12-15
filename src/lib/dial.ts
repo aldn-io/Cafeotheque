@@ -26,15 +26,15 @@ export function isDialOrder(v: unknown): v is DialOrder {
 }
 
 /** What a coffee is filed under: its name, or its roaster ("" when unknown). */
-export function indexKey(c: { region: string; roaster: string }, order: DialOrder): string {
-  return order === "roaster" ? c.roaster : c.region;
+export function indexKey(c: { name: string; roaster: string }, order: DialOrder): string {
+  return order === "roaster" ? c.roaster : c.name;
 }
 
 /**
  * Dial order, from A to Z: by name, or by roaster (unknown roasters last), then by name; then by
  * N° for two coffees filed the same.
  */
-export function dialOrder<T extends { region: string; roaster: string; num: number }>(
+export function dialOrder<T extends { name: string; roaster: string; num: number }>(
   items: T[],
   order: DialOrder = "name",
 ): T[] {
@@ -44,7 +44,7 @@ export function dialOrder<T extends { region: string; roaster: string; num: numb
     (a, b) =>
       unknownLast(a, b) ||
       collator.compare(indexKey(a, order), indexKey(b, order)) ||
-      collator.compare(a.region, b.region) ||
+      collator.compare(a.name, b.name) ||
       a.num - b.num,
   );
 }

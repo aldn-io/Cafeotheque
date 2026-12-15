@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { fill, LANGUAGE_TAG, t } from "@/i18n";
+import { fill, t } from "@/i18n";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Tag } from "@/components/Bits";
+import { OriginLine, Tag } from "@/components/Bits";
 import { BackLink } from "@/components/Buttons";
 import { ArrowLeftIcon } from "@/components/icons";
 import { WarmCup } from "@/components/cup/WarmCup";
@@ -54,13 +54,8 @@ async function MyRecipes() {
                 prefetch
                 className={styles.row}
               >
-                <span className="t-label-xs muted">
-                  {fill(t.common.originNumber, {
-                    country: coffee.country.toLocaleUpperCase(LANGUAGE_TAG),
-                    num: formatNum(r.num),
-                  })}
-                </span>
-                <span className={`${styles.name} t-display`}>{recipeName(r, coffee.region)}</span>
+                <OriginLine coffee={coffee} num={formatNum(r.num)} className="t-label-xs" />
+                <span className={`${styles.name} t-display`}>{recipeName(r, coffee.name)}</span>
                 <span className={styles.meta}>
                   {ticketMeta(r)}
                   {!published && <Tag>{t.common.private}</Tag>}

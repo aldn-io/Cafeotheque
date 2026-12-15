@@ -49,7 +49,7 @@ test("the camera fades in, then a read code is shown clearly before its label pr
       paused: true,
       said: [fill(t.addCoffee.codeReadAloud, { code: KNOWN_BARCODE })],
     });
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
 
   // Then the picture goes on, and the same code still in view is not read again.
   await expect(page.getByText(t.addCoffee.codeRead)).toBeHidden();
@@ -80,7 +80,7 @@ test("PHOTO films with the same camera, holds the photo taken, and can take anot
 
   // A scan printed a label: "wrong coffee?" goes to the live picture, ready for a photo.
   await page.goto("/add");
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
   await page.getByRole("button", { name: t.addCoffee.wrongCoffee }).click();
   await expect(page.getByRole("article")).toHaveCount(0);
   await expect(page.locator("video + canvas")).toHaveCSS("opacity", "1");
@@ -89,7 +89,7 @@ test("PHOTO films with the same camera, holds the photo taken, and can take anot
 
   const take = page.getByRole("button", { name: t.addCoffee.takePhoto });
   await take.click();
-  await expectLabel(page, fakes.bag.region);
+  await expectLabel(page, fakes.bag.name);
   await expect(video).toHaveJSProperty("paused", true);
   expect(photos).toHaveLength(1);
   expect(photos[0].length).toBeGreaterThan(5000); // a picture, not a blank
@@ -102,5 +102,5 @@ test("PHOTO films with the same camera, holds the photo taken, and can take anot
 
   // Back to CODE, the barcode in view is read again.
   await page.getByRole("button", { name: t.addCoffee.modes.code, exact: true }).click();
-  await expectLabel(page, fakes.registry.region);
+  await expectLabel(page, fakes.registry.name);
 });

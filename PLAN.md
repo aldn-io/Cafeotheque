@@ -47,7 +47,7 @@ profiles        id (= auth.users.id), first_name, units ('g'), lang ('fr'),
 equipment       id, user_id, type ('machine'|'grinder'|'scale'|'kettle'|'other'),
                 brand, model, shelf_slot, source ('photo'|'manual'; 'claude' before 2026-12-15),
                 grind_scale jsonb  -- grinders only: { min, max, step, major_every, label }
-coffees         id, barcode (unique, nullable), region, country, roaster, roast ('claire'|'moyenne'|'foncée'),
+coffees         id, barcode (unique, nullable), name, region and country ("" when not known), roaster, roast ('claire'|'moyenne'|'foncée'),
                 process, weight_g, photo_path, source ('registry'|'photo'|'manual'), created_by   -- shared
 user_coffees    user_id, coffee_id, num (N° in the user's collection), short_code (2 letters),
                 grind (my setting for it, since 2026-12-01; null: bought pre-ground, since 2026-12-15), added_at

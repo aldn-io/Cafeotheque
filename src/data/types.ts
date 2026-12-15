@@ -15,7 +15,8 @@ export interface GrindScale {
 /** Shared coffee base: one row per real coffee, whoever added it. */
 export interface Coffee {
   id: string;
-  region: string; // "Guji"
+  name: string; // "Yuppie"
+  region: string; // "Tolima"; "" when not known, as the country
   country: string; // as written on the bag, in the app's language
   roaster: string; // a placeholder until real data
   roast: Roast;

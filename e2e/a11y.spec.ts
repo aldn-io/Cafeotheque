@@ -69,7 +69,7 @@ test.describe("no axe violations once something happened", () => {
 
   test("Add coffee: a coffee found in the registry", async ({ page }) => {
     await typeBarcode(page);
-    await expectLabel(page, fakes.registry.region);
+    await expectLabel(page, fakes.registry.name);
     await expectNoViolations(page);
   });
 

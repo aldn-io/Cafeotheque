@@ -15,12 +15,12 @@ import {
 } from "./dial";
 
 const coffees = [
-  { id: "guji", region: "Guji", roaster: "Belleville", num: 1 },
-  { id: "huila", region: "Huila", roaster: "", num: 2 },
-  { id: "cerrado", region: "Cerrado", roaster: "Terres de Café", num: 3 },
-  { id: "nyeri", region: "Nyeri", roaster: "belleville", num: 4 },
-  { id: "guji-again", region: "guji", roaster: "", num: 5 },
-  { id: "ethiopia", region: "Éthiopie", roaster: "Coutume", num: 6 },
+  { id: "guji", name: "Guji", roaster: "Belleville", num: 1 },
+  { id: "huila", name: "Huila", roaster: "", num: 2 },
+  { id: "cerrado", name: "Cerrado", roaster: "Terres de Café", num: 3 },
+  { id: "nyeri", name: "Nyeri", roaster: "belleville", num: 4 },
+  { id: "guji-again", name: "guji", roaster: "", num: 5 },
+  { id: "ethiopia", name: "Éthiopie", roaster: "Coutume", num: 6 },
 ];
 
 describe("dial", () => {

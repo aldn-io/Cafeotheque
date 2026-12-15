@@ -7,17 +7,19 @@
   },
   "bag": {
     "is_coffee_bag": true,
-    "region": "Sidamo",
-    "country": "Éthiopie",
+    "name": "Yuppie",
+    "region": "Tolima",
+    "country": "Colombie",
     "roaster": "Torréfaction Démo",
     "roast": "light",
-    "process": "lavé",
+    "process": "75% lavé / 25% nature",
     "weight_g": 250,
     "pre_ground": false,
     "confidence": "high"
   },
   "registry": {
     "is_coffee_bag": true,
+    "name": "Huila",
     "region": "Huila",
     "country": "Colombie",
     "roaster": "[Torréfacteur]",

@@ -581,7 +581,7 @@ test.describe("someone new", () => {
 
     await page.getByRole("link", { name: t.dial.swipeUp }).click();
     await page.getByRole("button", { name: t.addCoffee.modes.manual, exact: true }).click();
-    await page.getByLabel(t.addCoffee.fields.origin).fill("Yirgacheffe");
+    await page.getByLabel(t.addCoffee.fields.name).fill("Yirgacheffe");
     await page.getByLabel(t.addCoffee.fields.country).fill("Ethiopia");
     await film(
       page,

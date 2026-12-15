@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { OriginLine, TwoLines } from "@/components/Bits";
 import { IconButton } from "@/components/Buttons";
 import {
   ArrowRightIcon,
@@ -31,7 +32,7 @@ import {
 } from "@/lib/dial";
 import { settle } from "@/lib/capture/settle";
 import { formatGrind, formatNum } from "@/lib/format";
-import { fill, LANGUAGE_TAG, t } from "@/i18n";
+import { fill, t } from "@/i18n";
 import { fitVar } from "@/lib/fit";
 import { ADD_COFFEE, haptic, useSurfaceDrag, type Turn } from "@/lib/lift";
 import { DIAL_NAME, FORWARD, shared } from "@/lib/transitions";
@@ -47,8 +48,9 @@ export interface DialCoffee {
   id: string;
   num: number;
   shortCode: string;
-  country: string;
+  name: string;
   region: string;
+  country: string;
   /** "" when unknown. */
   roaster: string;
   roast: Roast;
@@ -236,14 +238,9 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
         {/* The coffee's page repeats this block at the same height: it holds still between them. */}
         <Shared name={shared.coffee(c.id)} hold>
           <div>
-            <p className="t-label muted">
-              {fill(t.common.originNumber, {
-                country: c.country.toLocaleUpperCase(LANGUAGE_TAG),
-                num: formatNum(c.num),
-              })}
-            </p>
-            <h1 className={`${styles.region} t-display`} style={fitVar(c.region)}>
-              {c.region}
+            <OriginLine coffee={c} num={formatNum(c.num)} />
+            <h1 className={`${styles.region} t-display`} style={fitVar(c.name)}>
+              <TwoLines>{c.name}</TwoLines>
             </h1>
             <p className={styles.roaster}>
               {fill(t.dial.roasterRoast, {
@@ -383,7 +380,7 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
                     markerRefs.current[k] = el;
                   }}
                   data-marker=""
-                  aria-label={fill(t.dial.marker, { code: m.shortCode, region: m.region })}
+                  aria-label={fill(t.dial.marker, { code: m.shortCode, name: m.name })}
                   aria-pressed={k === index}
                   tabIndex={k === index ? 0 : -1}
                   className={`${styles.markerButton} t-figure`}
