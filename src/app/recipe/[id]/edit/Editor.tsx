@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useLayoutEffect, useRef, useState } from "react";
 import { Chip } from "@/components/Bits";
 import { BackLink, PillButton } from "@/components/Buttons";
 import { ArrowLeftIcon } from "@/components/icons";
@@ -66,15 +66,7 @@ function Stepper({
   );
 }
 
-export function Editor({
-  coffeeId,
-  backHref,
-  coffeeName,
-  gear,
-  signature,
-  initial,
-  mine,
-}: {
+interface EditorProps {
   /** The coffee the recipe is for. */
   coffeeId: string;
   backHref: string;
@@ -84,12 +76,52 @@ export function Editor({
   initial: Params;
   /** Mine, changed in place; otherwise a new recipe. */
   mine?: { id: string; published: boolean; title: string; staff: StaffItem[] };
-}) {
+}
+
+/**
+ * Next keeps the page mounted but hidden once left (Activity), with what was written on it. That
+ * keeps a recipe not saved yet; once a new one is saved, the next starts from scratch, when the
+ * page shows again: its values are up to date by then.
+ */
+export function Editor(props: EditorProps) {
+  const [written, setWritten] = useState(0);
+  const saved = useRef(false);
+  useLayoutEffect(() => {
+    if (!saved.current) return;
+    saved.current = false;
+    setWritten((n) => n + 1);
+  }, []);
+  return (
+    <RecipeForm
+      key={written}
+      {...props}
+      onSaved={() => {
+        saved.current = !props.mine;
+      }}
+    />
+  );
+}
+
+function RecipeForm({
+  coffeeId,
+  backHref,
+  coffeeName,
+  gear,
+  signature,
+  initial,
+  mine,
+  onSaved,
+}: EditorProps & { onSaved: () => void }) {
   const [p, setP] = useState(initial);
   const [items, setItems] = useState<StaffItem[]>(() => mine?.staff ?? initialStaff());
   // Saved, the action redirects to the coffee's recipes, which slide back in.
   const [state, publish, publishing] = useActionState(
-    (prev: PublishState, form: FormData) => directed(BACK, () => publishRecipe(prev, form), prev),
+    async (prev: PublishState, form: FormData) => {
+      const result = await directed(BACK, () => publishRecipe(prev, form), "saved" as const);
+      if (result !== "saved") return result;
+      onSaved();
+      return {};
+    },
     {},
   );
   const [share, setShare] = useState<Share>("everyone");
