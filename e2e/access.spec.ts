@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { admin, newAccount, sessionFor } from "./accounts";
 import { expectLabel, typeBarcode } from "./capture-helpers";
 import { fakes, fill, t } from "./text";
@@ -102,4 +103,37 @@ test("three requests a day at most", async ({ page }) => {
     await askButton(page).click();
     await expect(page.getByText(expected)).toBeVisible();
   }
+});
+
+test("nobody reads or joins the guest list by themselves; once invited, photos open", async ({
+  page,
+}) => {
+  const { email } = guest!;
+  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false },
+  });
+  expect((await db.rpc("capture_invited")).error, "signed out").not.toBeNull();
+  const link = await admin().auth.admin.generateLink({ type: "magiclink", email });
+  await db.auth.verifyOtp({
+    type: "magiclink",
+    token_hash: link.data.properties!.hashed_token,
+  });
+  const invited = async () => (await db.rpc("capture_invited")).data;
+  expect((await db.from("capture_guests").select("who")).error).not.toBeNull();
+  expect((await db.from("capture_guests").insert({ who: email })).error).not.toBeNull();
+  expect(await invited()).toBe(false);
+
+  // One entry per address or domain, in lower case.
+  const list = admin().from("capture_guests");
+  for (const who of [email.toUpperCase(), "eve", "a@b.co,c@d.co", ""]) {
+    expect((await list.insert({ who })).error, who).not.toBeNull();
+  }
+  expect((await list.insert({ who: email })).error).toBeNull();
+  expect(await invited()).toBe(true);
+  await page.goto("/profile/add");
+  await expect(page.locator("input[type=file]")).toHaveCount(1);
+  await expect(askButton(page)).toHaveCount(0);
+
+  await list.delete().eq("who", email);
+  expect(await invited()).toBe(false);
 });

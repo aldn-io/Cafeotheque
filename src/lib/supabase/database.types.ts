@@ -53,6 +53,22 @@ export type Database = {
           },
         ];
       };
+      capture_guests: {
+        Row: {
+          added_at: string;
+          who: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          who: string;
+        };
+        Update: {
+          added_at?: string;
+          who?: string;
+        };
+        Relationships: [];
+      };
       coffees: {
         Row: {
           barcode: string | null;
@@ -455,6 +471,7 @@ export type Database = {
         };
         Returns: string;
       };
+      capture_invited: { Args: Record<PropertyKey, never>; Returns: boolean };
       publish_recipe: {
         Args: {
           p_coffee_id: string;

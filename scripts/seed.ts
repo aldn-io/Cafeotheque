@@ -80,6 +80,15 @@ async function main() {
     "reset capture quota",
   );
 
+  // Photos are read for the demo and test accounts. The invitations tests gave go.
+  check(await db.from("capture_guests").delete().like("who", "e2e-%"), "clean guests");
+  check(
+    await db
+      .from("capture_guests")
+      .upsert({ who: "@cafeotheque.test" }, { ignoreDuplicates: true }),
+    "guests",
+  );
+
   // Equipment: Antonin's from the mockup; Camille gets her own grinder (private to her).
   const grinderScale = fx.equipment.find((e) => e.type === "grinder")?.grindScale ?? null;
   const equipment = [

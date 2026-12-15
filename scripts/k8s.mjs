@@ -5,7 +5,8 @@
  *   npm run k8s:supabase   the Supabase operator and this app's project (Helm)
  *   npm run k8s:db         apply supabase/migrations to that project's Postgres
  *   npm run k8s:env        the app's secret (web-env), from that project's keys
- *   npm run k8s:invite -- <e-mail> photo reading for one more person, then a restart
+ *   npm run k8s:guests     who photos are read for
+ *   npm run k8s:invite -- <e-mail>, k8s:uninvite -- <e-mail>   one more, one fewer
  *   npm run k8s:ghcr       the image pull secret, from a read:packages token on stdin
  *   npm run k8s:deployer -- <file> a kubeconfig for an account that may only roll the app out
  *   npm run k8s:deploy -- [tag]    deploy/k8s with that image tag, or the running one
@@ -16,7 +17,6 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addGuest } from "./guests.mjs";
 import { newestBuild } from "./image-tags.mjs";
 
 const IMAGE = "ghcr.io/aldn-io/coffee";
@@ -197,8 +197,8 @@ function readSecret(name, namespace) {
  * k8s:smtp (for access requests), and OPTIONAL, which come from the environment when given
  * (empty: removed), else stay as the cluster has them.
  */
-const OPTIONAL = ["GEMINI_KEY", "CAPTURE_ALLOWED_EMAILS", "ACCESS_REQUESTS_TO"];
-function env(given = process.env) {
+const OPTIONAL = ["GEMINI_KEY", "ACCESS_REQUESTS_TO"];
+function env() {
   const { namespace, name } = SUPABASE;
   kubectl(["apply", "-f", "deploy/k8s/namespace.yaml"]);
   const current = readSecret("web-env", NAMESPACE);
@@ -206,7 +206,9 @@ function env(given = process.env) {
   const values = {
     SUPABASE_URL: `http://${name}-envoy.${namespace}.svc.cluster.local:8000`,
     SUPABASE_PUBLISHABLE_KEY: secretValue(namespace, `${name}-jwt`, "publishable-key"),
-    ...Object.fromEntries(OPTIONAL.map((key) => [key, (given[key] ?? current[key] ?? "").trim()])),
+    ...Object.fromEntries(
+      OPTIONAL.map((key) => [key, (process.env[key] ?? current[key] ?? "").trim()]),
+    ),
     SMTP_HOST: mail.host,
     SMTP_PORT: mail.port,
     SMTP_USER: mail.user,
@@ -215,24 +217,33 @@ function env(given = process.env) {
   };
   const data = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
   applySecret("web-env", NAMESPACE, data);
-  const list = (data.CAPTURE_ALLOWED_EMAILS ?? "").split(",").map((e) => e.trim());
-  const readers = list.includes("*") ? "anyone" : `${list.filter(Boolean).length} address(es)`;
   console.log(
     [
       `web-env: ${data.SUPABASE_URL}`,
       data.GEMINI_KEY ? "with the Gemini key" : "no Gemini key (photos off)",
-      `photo reading for ${readers}`,
       data.ACCESS_REQUESTS_TO && data.SMTP_HOST ? "access requests on" : "access requests off",
     ].join(", "),
   );
 }
 
-/** Photos are read for one more person, once the app has restarted. */
-function invite() {
-  const { CAPTURE_ALLOWED_EMAILS } = readSecret("web-env", NAMESPACE);
-  env({ CAPTURE_ALLOWED_EMAILS: addGuest(CAPTURE_ALLOWED_EMAILS, process.argv[3]) });
-  kubectl(["rollout", "restart", "deployment/web", "-n", NAMESPACE]);
+/**
+ * Who photos are read for (table capture_guests): an address, @example.com for a whole domain, or *
+ * for anyone. Read by the app at each photo: no restart. Prints the list as it then is.
+ */
+function guests(change = "") {
+  const who = process.argv[3] ?? "";
+  if (change && !who) throw new Error("Give an address, @a-domain.com, or '*'");
+  const { namespace, name } = SUPABASE;
+  const psql = ["psql", "-U", "postgres", "-qAt", "-v", "ON_ERROR_STOP=1", "-v", `who=${who}`];
+  kubectl(["exec", "-i", "-n", namespace, `${name}-postgres-0`, "-c", "postgres", "--", ...psql], {
+    input: `${change}\nselect who from public.capture_guests order by who;\n`,
+  });
 }
+const invite = () =>
+  guests(
+    "insert into public.capture_guests (who) values (lower(trim(:'who'))) on conflict do nothing;",
+  );
+const uninvite = () => guests("delete from public.capture_guests where who = lower(trim(:'who'));");
 
 /**
  * The SMTP server Auth sends e-mails through (secret supabase/cafeotheque-smtp, read by
@@ -457,7 +468,19 @@ async function follow() {
   run(process.execPath, ["scripts/k8s.mjs", "deploy", newest.tag]);
 }
 
-const commands = { smtp, supabase, db, env: () => env(), invite, ghcr, deployer, deploy, follow };
+const commands = {
+  smtp,
+  supabase,
+  db,
+  env,
+  guests: () => guests(),
+  invite,
+  uninvite,
+  ghcr,
+  deployer,
+  deploy,
+  follow,
+};
 const command = commands[process.argv[2]];
 if (!command) {
   console.error(`Usage: node scripts/k8s.mjs ${Object.keys(commands).join("|")}`);

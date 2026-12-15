@@ -423,3 +423,15 @@ export async function getCoffeeRecipes(coffeeId: string): Promise<CoffeeRecipes 
     })),
   };
 }
+
+/** Whether photos are read for me (table capture_guests, which nobody can read). */
+export async function isInvitedToCapture(): Promise<boolean> {
+  "use cache: private";
+  cacheTag(TAGS.profile);
+  cacheLife({ stale: 300 });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("capture_invited");
+  if (error) console.error("[capture] invitation not checked:", error.message);
+  return data === true;
+}

@@ -1,7 +1,7 @@
 # The app as a container: Next.js standalone server on Node, no dev dependencies.
 #   docker build -t cafeotheque .
-# Run-time configuration (not baked in): SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_KEY
-# and CAPTURE_ALLOWED_EMAILS (optional). Deployed to Kubernetes from deploy/ (see deploy/README.md).
+# Run-time configuration (not baked in): SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY; optional:
+# GEMINI_KEY, ACCESS_REQUESTS_TO and SMTP_*. Deployed to Kubernetes from deploy/ (see deploy/README.md).
 
 FROM node:24-slim AS deps
 WORKDIR /app

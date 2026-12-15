@@ -48,9 +48,13 @@ export default function ProfilePage() {
 }
 
 async function Profile() {
-  const { email } = await requireProfile();
-  const photos = photoAccess(email) === "allowed";
-  const [profile, equipment] = await Promise.all([getProfile(), getEquipment()]);
+  await requireProfile();
+  const [profile, equipment, access] = await Promise.all([
+    getProfile(),
+    getEquipment(),
+    photoAccess(),
+  ]);
+  const photos = access === "allowed";
   const nextSlot = equipment.length + 1;
 
   return (
