@@ -9,30 +9,34 @@
   }
 }
 
+/* The words on the left; on the right, all the window's height, the dial turning by itself. */
 .gate {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 36rem) auto;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  gap: 96px;
-  padding: 56px;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  padding-left: clamp(40px, 6vw, 112px);
   background: var(--paper);
   color: var(--ink);
+  overflow: hidden;
+}
+
+.about {
+  align-self: center;
+  padding: 48px 0;
 }
 
 .title {
-  margin-top: 36px;
+  margin-top: 28px;
   max-width: 12ch;
-  font-size: clamp(56px, 5.5vw, 88px);
+  font-size: clamp(52px, 5vw, 84px);
   line-height: 0.92;
   letter-spacing: -1.5px;
 }
 
 .lead {
   margin-top: 22px;
-  max-width: 38ch;
+  max-width: 40ch;
   font-size: 17px;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -59,14 +63,25 @@
   color: var(--ink-soft);
 }
 
-/* Try it: the code sits on the paper itself, with empty paper all round as its quiet zone. */
+/* Try it: the code beside its words, on the paper itself, with empty paper all round as its
+ * quiet zone. */
 .try {
+  margin-top: 40px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.qr {
+  flex: none;
+  display: block;
+  width: 168px;
+  height: auto;
+  color: var(--ink);
 }
 
 .tryTitle {
-  font-size: 44px;
+  font-size: 40px;
   line-height: 1;
   letter-spacing: -0.5px;
 }
@@ -78,29 +93,40 @@
   color: var(--ink-soft);
 }
 
-.qr {
-  display: block;
-  width: 232px;
-  height: auto;
-  margin: 36px 0;
-  color: var(--ink);
-}
-
 .address {
+  margin-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .url {
-  max-width: 232px;
   overflow-wrap: anywhere;
 }
 
-/* Between a phone and a laptop: one column. */
-@media (max-width: 899px) {
+/* The showcase reaches the window's bottom edge: the disc rises from it. */
+.demo {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding-top: 48px;
+}
+
+/* Between a phone and a laptop: one column, the dial under the words. */
+@media (max-width: 1023px) {
   .gate {
-    grid-template-columns: minmax(0, 36rem);
-    gap: 56px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0;
+  }
+  .about {
+    justify-self: center;
+    width: min(34rem, 100% - 80px);
+  }
+  .demo {
+    min-height: 0;
+    padding-top: 0;
   }
 }

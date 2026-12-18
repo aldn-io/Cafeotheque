@@ -1,0 +1,102 @@
+/*
+ * The desktop page's showcase (DialDemo.tsx): the coffee and its grind, big, over the app's disc
+ * scaled up, which rises from the bottom of the window.
+ */
+.show {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  --scale: 1.55;
+}
+
+.coffee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: change-in var(--dur-dial) var(--ease-settle) both;
+}
+
+.name {
+  margin-top: 6px;
+  font-size: clamp(88px, 9vw, 152px);
+  line-height: 0.9;
+  letter-spacing: -3px;
+  white-space: nowrap;
+}
+
+.roast {
+  margin-top: 14px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+/* The answer, at the pointer, as in the app but bigger. */
+.readout {
+  margin-top: clamp(24px, 4vh, 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.grind {
+  font-size: clamp(96px, 10vw, 168px);
+  line-height: 1.05;
+}
+
+.pointer {
+  margin-top: 6px;
+}
+
+/* The disc, its top arc showing above the window's bottom edge. */
+.stage {
+  position: relative;
+  width: 100%;
+  height: clamp(200px, 30vh, 330px);
+  margin-top: 10px;
+  /* Cut by the window's bottom edge only: the disc is wider than its column. */
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.scale {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 640px;
+  height: 640px;
+  margin-left: -320px;
+  transform: scale(var(--scale));
+  transform-origin: 50% 0;
+  --dial-top: 0;
+}
+
+.scale * {
+  cursor: default;
+}
+
+/* The app's markers are buttons: these spans take their box. */
+.marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The coffee under the pointer, as aria-pressed shows it in the app. */
+.scale .marker[data-current] {
+  background: var(--accent);
+}
+
+@keyframes change-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffee {
+    animation: none;
+  }
+}
