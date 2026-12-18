@@ -1,0 +1,48 @@
+{
+  "coffees": [
+    {
+      "id": "cerrado",
+      "name": "Cerrado",
+      "region": "Cerrado",
+      "country": "Brésil",
+      "roaster": "Brûlerie Margot",
+      "roast": "dark",
+      "num": 3,
+      "shortCode": "CE",
+      "grind": 9
+    },
+    {
+      "id": "guji",
+      "name": "Guji",
+      "region": "Guji",
+      "country": "Éthiopie",
+      "roaster": "Atelier Sillon",
+      "roast": "light",
+      "num": 1,
+      "shortCode": "GU",
+      "grind": 14
+    },
+    {
+      "id": "huila",
+      "name": "Huila",
+      "region": "Huila",
+      "country": "Colombie",
+      "roaster": "Maison Ondée",
+      "roast": "medium",
+      "num": 2,
+      "shortCode": "HU",
+      "grind": 11
+    },
+    {
+      "id": "nyeri",
+      "name": "Nyeri",
+      "region": "Nyeri",
+      "country": "Kenya",
+      "roaster": "Torréfaction du Quai",
+      "roast": "light",
+      "num": 4,
+      "shortCode": "NY",
+      "grind": 18
+    }
+  ]
+}
