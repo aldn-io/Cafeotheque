@@ -54,11 +54,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <DesktopGate />
         </Suspense>
-        {/* Visits, in Umami. Only on the real site, and without what follows ? or # in addresses. */}
+        {/* coffee.aldn.io, the old address, is counted while it still answers. */}
         <Script
           src="https://stats.aldn.io/script.js"
           data-website-id="324d6b49-2e07-460e-a101-736ac42da6ea"
-          data-domains="coffee.aldn.io"
+          data-domains="cafeotheque.aldn.io,coffee.aldn.io"
           data-exclude-search="true"
           data-exclude-hash="true"
         />
