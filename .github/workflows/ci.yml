@@ -61,7 +61,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/aldn-io/coffee:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          image="ghcr.io/aldn-io/cafeotheque:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker build -t "$image" \
             --build-arg APP_IMAGE="$image" --build-arg APP_COMMIT="$GITHUB_SHA" .

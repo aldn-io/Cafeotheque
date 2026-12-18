@@ -14,7 +14,7 @@ Sign-in e-mails leave through an SMTP server (below). Local development and e2e 
 the Supabase CLI stack (`npm run db:start`); the cluster's Supabase is separate, with its own data.
 
 ```
-push to main ─► GitHub: check ─► green ─► image (arm64) ─► ghcr.io/aldn-io/coffee:main-<run>-<sha>
+push to main ─► GitHub: check ─► green ─► image (arm64) ─► ghcr.io/aldn-io/cafeotheque:main-<run>-<sha>
                                                                   │
 next to the cluster, every minute: npm run k8s:follow ◄───────────┘
    a newer tag than the running one? its commit (git), then npm run k8s:deploy ─► rollout
@@ -139,7 +139,7 @@ To give the app the Claude key: `ANTHROPIC_API_KEY=… npm run k8s:env`, then
 
 `curl https://<the app's address>/version` answers with the image and the commit of the build
 that is running, and when it was rolled out, without signing in:
-`{"image": "ghcr.io/aldn-io/coffee:main-<run>-<sha>", "commit": "…", "deployedAt": "2026-…Z"}`.
+`{"image": "ghcr.io/aldn-io/cafeotheque:main-<run>-<sha>", "commit": "…", "deployedAt": "2026-…Z"}`.
 CI gives the first two to the image when it builds it; `k8s:deploy` stamps the third on the pod
 (`cafeotheque/deployed-at`, so each run of it rolls the pods). Unknown values are `null`.
 

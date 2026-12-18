@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { newestBuild } from "./image-tags.mjs";
 
-const IMAGE = "ghcr.io/aldn-io/coffee";
+const IMAGE = "ghcr.io/aldn-io/cafeotheque";
 const NAMESPACE = "cafeotheque";
 /** This app's Supabase project (deploy/supabase/cafeotheque-values.yaml). */
 const SUPABASE = { namespace: "supabase", name: "cafeotheque" };
