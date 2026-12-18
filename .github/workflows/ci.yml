@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build
         run: |
-          image="ghcr.io/aldn-io/coffee:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          image="ghcr.io/aldn-io/cafeotheque:main-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
           docker build -t "$image" \
             --build-arg APP_IMAGE="$image" --build-arg APP_COMMIT="$GITHUB_SHA" .
           echo "IMAGE=$image" >> "$GITHUB_ENV"
