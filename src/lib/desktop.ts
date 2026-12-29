@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { encode } from "uqr";
 
 /**
@@ -6,6 +7,22 @@ import { encode } from "uqr";
  * window keeps the app. DesktopGate.module.css hides the app with the same query.
  */
 export const DESKTOP_QUERY = "(hover: hover) and (pointer: fine) and (min-width: 640px)";
+
+function subscribe(onChange: () => void) {
+  const query = matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const isDesktop = () => matchMedia(DESKTOP_QUERY).matches;
+
+/**
+ * Whether this is a computer. `unknown` stands for the answer while it cannot be asked: on the
+ * server and during hydration, whose effects run before the real answer comes.
+ */
+export function useDesktop(unknown: boolean): boolean {
+  return useSyncExternalStore(subscribe, isDesktop, () => unknown);
+}
 
 /**
  * `text` as a QR code: one SVG path of unit squares (each row's dark runs merged) on a

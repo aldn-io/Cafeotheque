@@ -1,18 +1,10 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { fill, t } from "@/i18n";
-import { DESKTOP_QUERY, qrPath } from "@/lib/desktop";
+import { qrPath, useDesktop } from "@/lib/desktop";
 import { DialDemo } from "./DialDemo";
 import styles from "./DesktopGate.module.css";
-
-function subscribe(onChange: () => void) {
-  const query = matchMedia(DESKTOP_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-const isDesktop = () => matchMedia(DESKTOP_QUERY).matches;
 
 const FEATURES = [t.desktop.dial, t.desktop.recipes, t.desktop.label];
 
@@ -26,7 +18,7 @@ const FEATURES = [t.desktop.dial, t.desktop.recipes, t.desktop.label];
  * sent to /sign-in by the proxy, which a computer has no use for.
  */
 export function DesktopGate() {
-  const desktop = useSyncExternalStore(subscribe, isDesktop, () => false);
+  const desktop = useDesktop(false);
 
   useEffect(() => {
     if (desktop && location.pathname + location.search !== "/") history.replaceState(null, "", "/");
