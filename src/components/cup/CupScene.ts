@@ -44,6 +44,7 @@ export class CupScene {
   private reducedMotion: boolean;
   private raf = 0;
   private paused = false;
+  private shown = false;
   private last = 0;
   private t = 0;
   private disposed = false;
@@ -194,9 +195,7 @@ export class CupScene {
     this.all.rotation.y = -0.55;
     this.scene.add(this.all, ground);
 
-    this.resize(w || 390, h || 281);
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.frame);
+    this.resize(w, h); // starts the frames, if the canvas is on screen
   }
 
   /** Inner wall radius at height y (linear between profile points). */
@@ -224,8 +223,17 @@ export class CupScene {
     this.wake();
   }
 
+  /**
+   * The canvas's box, 0 × 0 when it is not displayed (a computer hides the app: DesktopGate).
+   * Nothing is drawn then: frames that never reach the screen are not held to its pace, so they
+   * pile up in the browser's GPU process, which every page shares, and the other pages wait.
+   */
   resize(width: number, height: number) {
-    if (width <= 0 || height <= 0) return;
+    this.shown = width > 0 && height > 0;
+    if (!this.shown) {
+      this.hold();
+      return;
+    }
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -235,15 +243,17 @@ export class CupScene {
   /** Holds the last frame drawn: while leaving the screen, the main thread is the transition's. */
   setPaused(paused: boolean) {
     this.paused = paused;
-    if (paused && this.raf) {
-      cancelAnimationFrame(this.raf);
-      this.raf = 0;
-    }
-    this.wake();
+    if (paused) this.hold();
+    else this.wake();
+  }
+
+  private hold() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
   }
 
   private wake() {
-    if (!this.raf && !this.disposed && !this.paused) {
+    if (!this.raf && !this.disposed && !this.paused && this.shown) {
       this.last = performance.now();
       this.raf = requestAnimationFrame(this.frame);
     }
@@ -307,7 +317,7 @@ export class CupScene {
 
   dispose() {
     this.disposed = true;
-    if (this.raf) cancelAnimationFrame(this.raf);
+    this.hold();
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
