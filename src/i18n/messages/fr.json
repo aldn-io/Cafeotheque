@@ -338,7 +338,7 @@
     "list": "Tasses de ce café",
     "toTry": "À ESSAYER",
     "settled": "TON RÉGLAGE",
-    "settings": "{grind} · {dose} → {yield} g · {time}",
+    "weights": "{dose} → {yield} g",
     "remove": "Retirer de mon cadran",
     "removeAsk": "Retirer {coffee} de ton cadran ? Ta note et son carnet partent avec.",
     "removeConfirm": "Retirer"
@@ -388,6 +388,7 @@
       "dryish": "PLUTÔT SEC",
       "dry": "SEC"
     },
+    "unknown": "JE NE SAIS PAS",
     "moistureHint": "Le marc, une fois la tasse faite.",
     "moistureGood": "Facultatif : le marc de tes bonnes tasses dit ce qui est normal sur ta machine.",
     "roastedOn": "Torréfié le",
@@ -473,6 +474,10 @@
       "cleanShower": "C’est la grille d’où l’eau sort, au-dessus du café : brosse-la et rince. Bouchée, elle arrose de travers.",
       "buyScreen": "Un disque de métal percé à poser sur le café tassé : il répartit l’eau. Prends-le au diamètre de ton panier.",
       "singleWall": "Son fond laisse passer le café librement : c’est alors la mouture qui règle tout."
+    },
+    "byEye": {
+      "moreYield": "À l’œil : un peu plus de café dans la tasse.",
+      "lessYield": "À l’œil : un peu moins de café dans la tasse."
     },
     "hints": {
       "staleBeans": "Ce café a plus de deux mois : il coule plus vite et perd en goût.",

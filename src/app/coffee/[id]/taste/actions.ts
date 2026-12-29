@@ -15,9 +15,10 @@ const Cup = z
     brewedOn: Day,
     verdict: z.enum(["bad", "fair", "good"]),
     grind: z.number().min(0).max(GRIND_MAX).multipleOf(GRIND_STEP).nullable(),
-    doseG: z.number().min(1).max(100),
-    yieldG: z.number().min(1).max(2000),
-    timeS: z.number().int().min(1).max(3600),
+    doseG: z.number().int().min(1).max(100),
+    // Null: no scale, no timer.
+    yieldG: z.number().min(1).max(2000).nullable(),
+    timeS: z.number().int().min(1).max(3600).nullable(),
     taste: z.enum(["sour", "balanced", "bitter"]).nullable(),
     flow: z.enum(["even", "one_side", "spurts"]).nullable(),
     puck: z.enum(["flat", "tilted", "holed"]).nullable(),

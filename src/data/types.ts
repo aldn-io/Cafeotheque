@@ -51,8 +51,8 @@ export interface Tasting {
   verdict: Verdict;
   grind: number | null; // null: pre-ground
   doseG: number;
-  yieldG: number;
-  timeS: number;
+  yieldG: number | null; // null: not weighed
+  timeS: number | null; // null: not timed
   taste: Taste | null;
   flow: Flow | null;
   puck: Puck | null;

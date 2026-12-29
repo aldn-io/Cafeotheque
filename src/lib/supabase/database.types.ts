@@ -466,10 +466,10 @@ export type Database = {
           note: string | null;
           puck: string | null;
           taste: string | null;
-          time_s: number;
+          time_s: number | null;
           user_id: string;
           verdict: string;
-          yield_g: number;
+          yield_g: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -484,10 +484,10 @@ export type Database = {
           note?: string | null;
           puck?: string | null;
           taste?: string | null;
-          time_s: number;
+          time_s?: number | null;
           user_id?: string;
           verdict: string;
-          yield_g: number;
+          yield_g?: number | null;
         };
         Update: {
           brewed_on?: string;
@@ -501,10 +501,10 @@ export type Database = {
           note?: string | null;
           puck?: string | null;
           taste?: string | null;
-          time_s?: number;
+          time_s?: number | null;
           user_id?: string;
           verdict?: string;
-          yield_g?: number;
+          yield_g?: number | null;
         };
         Relationships: [
           {

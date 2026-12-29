@@ -44,8 +44,8 @@ describe("doseRange", () => {
     expect(suits(18, { basketSize: "single" }, 54)).toBe(false);
     expect(suits(14, {}, 51)).toBe(true);
     expect(suits(14, {}, 54)).toBe(false);
-    expect(doseRange(kit({ puckScreen: true }), 54).most).toBe(19.5);
-    expect(doseRange(kit({ basketG: 18, puckScreen: true }), 54).usual).toBe(17.5);
+    expect(doseRange(kit({ puckScreen: true }), 54).most).toBe(19);
+    expect(doseRange(kit({ basketG: 18, puckScreen: true }), 54).usual).toBe(17);
   });
 
   it("where it sends a wrong dose always suits the basket", () => {

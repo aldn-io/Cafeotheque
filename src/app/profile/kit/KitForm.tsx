@@ -105,7 +105,7 @@ function BasketDose({
   function keep() {
     const n = parseNumber(typed);
     if (n === null && typed.trim() !== "") return setTyped(initial);
-    const g = n && Math.round(Math.min(BASKET_G.max, Math.max(BASKET_G.min, n)) * 10) / 10;
+    const g = n && Math.round(Math.min(BASKET_G.max, Math.max(BASKET_G.min, n)));
     if (g !== value) onChange(g);
     setTyped(g ? formatQuantity(g) : "");
   }
@@ -117,7 +117,7 @@ function BasketDose({
       <span className={styles.input}>
         <input
           type="text"
-          inputMode="decimal"
+          inputMode="numeric"
           enterKeyHint="done"
           autoComplete="off"
           maxLength={5}

@@ -36,9 +36,9 @@ describe("the advice in words", () => {
       for (const taste of ["sour", "balanced", "bitter"] as const)
         for (const flow of ["even", "one_side", "spurts"] as const)
           for (const doseG of [12, 18, 25])
-            for (const timeS of [15, 28, 50])
+            for (const timeS of [null, 15, 28, 50])
               for (const grind of [null, 0, 14])
-                for (const yieldG of [20, 36, 60])
+                for (const yieldG of [null, 20, 36, 60])
                   for (const kit of kits)
                     for (const times of [0, 1, 2]) {
                       const now = cup({ verdict, taste, flow, doseG, timeS, grind, yieldG });
@@ -73,10 +73,22 @@ describe("the advice in words", () => {
 });
 
 it("a cup's settings on one line, pre-ground said in words", () => {
-  const line = (grind: string) =>
-    fill(t.journal.settings, { grind, dose: 18, yield: 36, time: "28 s" });
-  expect(cupSettings(cup({}))).toBe(line("14"));
-  expect(cupSettings(cup({ grind: null }))).toBe(line(t.common.preGround));
+  const weights = fill(t.journal.weights, { dose: 18, yield: 36 });
+  expect(cupSettings(cup({}))).toBe(`14 · ${weights} · 28 s`);
+  expect(cupSettings(cup({ grind: null }))).toBe(`${t.common.preGround} · ${weights} · 28 s`);
+});
+
+it("a cup's settings leave out what was not weighed or timed", () => {
+  const weights = fill(t.journal.weights, { dose: 18, yield: 36 });
+  expect(cupSettings(cup({ yieldG: null }))).toBe(`14 · ${formatGrams(18)} · 28 s`);
+  expect(cupSettings(cup({ timeS: null }))).toBe(`14 · ${weights}`);
+  expect(cupSettings(cup({ yieldG: null, timeS: null }))).toBe(`14 · ${formatGrams(18)}`);
+});
+
+it("a yield to change without a scale is said in words", () => {
+  const now = cup({ grind: null, yieldG: null });
+  const advice = advise({ now, earlier: [], kit: NO_KIT, machineMm: 54, scale, roastedOn: null });
+  expect(adviceWords(advice, now)).toMatchObject({ how: t.advice.byEye.moreYield });
 });
 
 it("today is the user's day, not UTC's", () => {

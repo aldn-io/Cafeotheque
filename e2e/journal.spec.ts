@@ -123,6 +123,77 @@ test("12 g in a 54 mm basket: which basket first, then more coffee", async ({
   await expect(field(page, t.common.yield)).toHaveValue("36");
 });
 
+test("no scale, no timer: said once, kept for the next cup, and doses are whole grams", async ({
+  browser,
+  baseURL,
+}) => {
+  const { page, id } = await taster(browser, baseURL!);
+  await page.goto(`${JOURNAL}/taste`);
+  const unknown = (label: string) =>
+    page
+      .getByRole("group", { name: label.toLocaleLowerCase(), exact: true })
+      .getByRole("button", { name: t.tasting.unknown });
+  const more = fill(t.edit.increase, { field: t.common.dose.toLocaleLowerCase() });
+
+  await expect(unknown(t.common.dose)).toHaveCount(0);
+  await field(page, t.common.dose).fill("16,5");
+  await field(page, t.common.dose).blur();
+  await expect(field(page, t.common.dose)).toHaveValue("17");
+  await page.getByRole("button", { name: more }).click();
+  await expect(field(page, t.common.dose)).toHaveValue("18");
+
+  // Tapped again, the value is back.
+  await field(page, t.common.yield).fill("40");
+  await unknown(t.common.yield).click();
+  await expect(field(page, t.common.yield)).toHaveCount(0);
+  await unknown(t.common.yield).click();
+  await expect(field(page, t.common.yield)).toHaveValue("40");
+
+  await unknown(t.common.yield).click();
+  await unknown(t.common.time).click();
+  await pick(page, t.tasting.verdicts.good);
+  await page.getByRole("button", { name: t.tasting.store }).click();
+  await expect(title(page)).toHaveText(t.advice.titles.keep);
+  await expect(page.getByText(`14 · ${formatGrams(18)}`, { exact: true })).toBeVisible();
+  const { data } = await admin()
+    .from("tastings")
+    .select("dose_g, yield_g, time_s")
+    .eq("user_id", id);
+  expect(data).toEqual([{ dose_g: 18, yield_g: null, time_s: null }]);
+
+  await page.getByRole("link", { name: t.advice.ok }).click();
+  await page.getByRole("link", { name: t.journal.write }).click();
+  for (const label of [t.common.yield, t.common.time]) {
+    await expect(unknown(label)).toHaveAttribute("aria-pressed", "true");
+    await expect(field(page, label)).toHaveCount(0);
+  }
+});
+
+test("a long value is never cut in its box, on the smallest phone", async ({
+  browser,
+  baseURL,
+}) => {
+  const { page } = await taster(browser, baseURL!);
+  await page.setViewportSize({ width: 375, height: 548 });
+  await page.goto(`${JOURNAL}/taste`);
+  const values = [
+    [t.common.dose, "100"],
+    [t.common.yield, "36,5"],
+    [t.common.yield, "250,5"],
+    [t.common.time, "1200"],
+  ];
+  for (const [label, value] of values) {
+    const input = field(page, label);
+    await input.fill(value);
+    await input.blur();
+    await expect(input).toHaveValue(value);
+    const box = page.getByRole("group", { name: label.toLocaleLowerCase(), exact: true });
+    for (const part of [input, box]) {
+      expect(await part.evaluate((el) => el.scrollWidth - el.clientWidth), value).toBeLessThan(1);
+    }
+  }
+});
+
 test("spurts twice: by hand first, then a WDT to buy, unless I have one", async ({
   browser,
   baseURL,

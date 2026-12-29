@@ -61,14 +61,14 @@ const ANY_DOUBLE = [14, 22, 18] as const;
 const SINGLE = [7, 11, 9] as const;
 /** A dose this close to the range still passes. */
 const SLACK = 1;
-/** Room a puck screen takes in the basket, in grams of coffee. */
-const SCREEN = 0.5;
+/** Room a puck screen takes in the basket, in grams of coffee: doses are whole ones. */
+const SCREEN = 1;
 
 /** The doses that suit the basket: what it is made for when known, else by size and diameter. */
 export function doseRange(kit: Kit, mm: number | null): DoseRange {
   const room = kit.puckScreen ? SCREEN : 0;
   if (kit.basketG !== null) {
-    const g = kit.basketG;
+    const g = Math.round(kit.basketG);
     return { low: g - SLACK, high: g + SLACK - room, usual: g - room, most: g + SLACK - room };
   }
   const [min, max, usual] =

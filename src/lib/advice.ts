@@ -6,6 +6,9 @@
  * the ratio). In this order: the dose for the basket, how the coffee lies in it, then the grind,
  * then the yield. A cup the user calls good is left alone, whatever its puck looks like. A tool to
  * buy comes only once the same trouble is back after the free way to fix it.
+ *
+ * Doses are whole grams. A cup may not know its yield or its time (no scale, no timer): the rules
+ * that need them stay quiet, and a yield to change is then said without figures.
  */
 import type { GrindScale, Kit, Taste, Tasting } from "@/data/types";
 import { GRIND_MAX, GRIND_STEP } from "./dial";
@@ -99,6 +102,8 @@ export interface AdviceContext {
   roastedOn: string | null;
 }
 
+/** What a first cup starts from, in seconds. */
+export const USUAL_TIME = 28;
 /** An espresso runs in about 25 to 30 s; outside these, the time says something. */
 const FAST = 22;
 const SLOW = 35;
@@ -106,23 +111,32 @@ const VERY_FAST = 16;
 const VERY_SLOW = 45;
 /** Yield over dose, from which a cup is filter coffee: no basket, no puck. */
 const FILTER_RATIO = 6;
+/** Not weighed, a cup is filter coffee past this time: no espresso runs that long. */
+const FILTER_TIME = 90;
 /** Ratios past which the yield has nothing more to give. */
 const RATIOS = { espresso: { min: 1.2, max: 3.2 }, filter: { min: 12, max: 20 } };
 /** Cups of the same coffee that still count: beans age. */
 const MEMORY = 6;
 const STALE_DAYS = 60;
 
-export const isFilter = (c: Pick<Tasting, "doseG" | "yieldG">) =>
-  c.yieldG / c.doseG >= FILTER_RATIO;
+export const isFilter = (c: Pick<Tasting, "doseG" | "yieldG" | "timeS">) =>
+  c.yieldG === null ? longer(c, FILTER_TIME) : c.yieldG / c.doseG >= FILTER_RATIO;
+
+/** Not timed, a cup is neither short nor long. */
+function shorter(c: Pick<Tasting, "timeS">, seconds: number) {
+  return c.timeS !== null && c.timeS < seconds;
+}
+function longer(c: Pick<Tasting, "timeS">, seconds: number) {
+  return c.timeS !== null && c.timeS > seconds;
+}
 
 const half = (n: number) => Math.round(n / GRIND_STEP) * GRIND_STEP;
-const tenth = (n: number) => Math.round(n * 10) / 10;
 const isWet = (c: Judged) => c.moisture === "wet" || c.moisture === "soaked";
 
 /** Water finding its own way through the coffee: spurts, holes, or bitter though it ran fast. */
 const spreads = (c: Judged) =>
   !isFilter(c) &&
-  (c.flow === "spurts" || c.puck === "holed" || (c.taste === "bitter" && c.timeS < FAST));
+  (c.flow === "spurts" || c.puck === "holed" || (c.taste === "bitter" && shorter(c, FAST)));
 const tilts = (c: Judged) => !isFilter(c) && (c.flow === "one_side" || c.puck === "tilted");
 
 /** How many cups in a row, just before this one, had the same trouble. */
@@ -157,13 +171,11 @@ function pick(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): Rule {
 // ── The dose, for the basket ─────────────────────────────────────────────────
 
 function toDose(now: Judged, to: number, id: "doseUp" | "doseDown", why: Why): Rule {
+  const rule: Rule = { id, why, change: { field: "dose", from: now.doseG, to } };
+  if (now.yieldG === null) return rule;
   const yieldG = Math.round((now.yieldG / now.doseG) * to);
-  return {
-    id,
-    why,
-    change: { field: "dose", from: now.doseG, to },
-    also: yieldG === now.yieldG ? undefined : { field: "yield", from: now.yieldG, to: yieldG },
-  };
+  if (yieldG !== now.yieldG) rule.also = { field: "yield", from: now.yieldG, to: yieldG };
+  return rule;
 }
 
 function doseRule(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): Rule | null {
@@ -183,7 +195,7 @@ function doseRule(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): Ru
   }
   // Water stays above a puck that leaves room: a little more coffee, once.
   const raised = before[0] !== undefined && now.doseG > before[0].doseG;
-  const more = tenth(now.doseG + 0.5);
+  const more = Math.round(now.doseG) + 1;
   if (
     now.moisture === "soaked" &&
     now.taste !== "bitter" &&
@@ -259,7 +271,7 @@ export function nextGrind(
 ): number | null {
   if (now.grind === null) return null;
   const grind = now.grind;
-  const far = !isFilter(now) && (now.timeS < VERY_FAST || now.timeS > VERY_SLOW);
+  const far = !isFilter(now) && (shorter(now, VERY_FAST) || longer(now, VERY_SLOW));
   const step = Math.max(GRIND_STEP, half((scale.max - scale.min) / (far ? 10 : 15)));
   const low = Math.max(0, scale.min);
   const high = Math.min(GRIND_MAX, scale.max);
@@ -280,33 +292,43 @@ export function nextGrind(
   return Math.sign(to - grind) === way ? to : null;
 }
 
-function yieldRule(now: Judged, way: -1 | 1, why: Why): Rule {
+/** The same taste, with nothing changed but the yield, which neither cup knows. */
+const sameTrouble = (c: Judged, now: Judged) =>
+  c.verdict !== "good" &&
+  c.yieldG === null &&
+  c.taste === now.taste &&
+  c.grind === now.grind &&
+  c.doseG === now.doseG;
+
+function yieldRule(now: Judged, before: Judged[], way: -1 | 1, why: Why): Rule {
+  const id = way > 0 ? "moreYield" : "lessYield";
+  if (now.yieldG === null) {
+    // Without a figure to tell when to stop: said twice for the same settings, that is enough.
+    const said = before.slice(0, 2).filter((c) => sameTrouble(c, now));
+    return said.length === 2 ? { id: "enough", why: "enough" } : { id, why };
+  }
   const filter = isFilter(now);
   const by = filter ? Math.max(5, Math.round(now.yieldG / 50) * 5) : Math.round(now.doseG / 3);
   const to = now.yieldG + way * Math.max(2, by);
   const { min, max } = filter ? RATIOS.filter : RATIOS.espresso;
   const ratio = to / now.doseG;
   if (way > 0 ? ratio > max : ratio < min) return { id: "enough", why: "enough" };
-  return {
-    id: way > 0 ? "moreYield" : "lessYield",
-    why,
-    change: { field: "yield", from: now.yieldG, to },
-  };
+  return { id, why, change: { field: "yield", from: now.yieldG, to } };
 }
 
 function tasteRule(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): Rule {
   const { now, kit, scale } = ctx;
   const espresso = !isFilter(now);
-  const fast = espresso && now.timeS < FAST;
-  const slow = espresso && now.timeS > SLOW;
+  const fast = espresso && shorter(now, FAST);
+  const slow = espresso && longer(now, SLOW);
   const way = direction(now.taste, fast, slow);
-  if (way === 0) return yieldRule(now, -1, "body");
+  if (way === 0) return yieldRule(now, before, -1, "body");
   // Finer would choke the machine.
-  if (now.taste === "sour" && slow) return yieldRule(now, 1, "sourSlow");
+  if (now.taste === "sour" && slow) return yieldRule(now, before, 1, "sourSlow");
 
   // Without the grind, the yield does its part: longer for a sour cup, shorter for a bitter one.
   const taste = way < 0 ? "sour" : "bitter";
-  const byYield = (why: Why) => yieldRule(now, way < 0 ? 1 : -1, why);
+  const byYield = (why: Why) => yieldRule(now, before, way < 0 ? 1 : -1, why);
   if (now.grind === null) return byYield(`${taste}PreGround`);
   if (espresso && kit.basketWall === null) asks.push("basketWall");
   if (espresso && kit.basketWall === "dual") {
@@ -339,7 +361,7 @@ function hintsFor({ now, earlier, roastedOn }: AdviceContext): Hint[] {
   if (now.verdict === "good" || isFilter(now)) return [];
   const hints: Hint[] = [];
   const old = roastedOn !== null && daysBetween(roastedOn, now.brewedOn) > STALE_DAYS;
-  if (old && (now.timeS < FAST || isWet(now))) hints.push("staleBeans");
+  if (old && (shorter(now, FAST) || isWet(now))) hints.push("staleBeans");
   const usual = earlier.filter((c) => c.moisture !== null).slice(0, 3);
   if (isWet(now) && usual.length === 3 && !usual.some(isWet)) hints.push("wetSuddenly");
   return hints;
@@ -359,7 +381,7 @@ export function nextSettings(
   last: Judged,
   { change, also }: Rule,
 ): Pick<Tasting, "doseG" | "yieldG" | "timeS"> {
-  const next = { doseG: last.doseG, yieldG: last.yieldG, timeS: last.timeS };
+  const next = { doseG: Math.round(last.doseG), yieldG: last.yieldG, timeS: last.timeS };
   for (const c of [change, also]) {
     if (c?.field === "dose") next.doseG = c.to;
     if (c?.field === "yield") next.yieldG = c.to;

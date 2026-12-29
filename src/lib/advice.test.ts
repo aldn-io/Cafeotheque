@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Kit } from "@/data/types";
-import { advise, daysBetween, type AdviceContext, type Judged } from "./advice";
+import {
+  advise,
+  daysBetween,
+  isFilter,
+  nextSettings,
+  type AdviceContext,
+  type Judged,
+} from "./advice";
 import { NO_KIT } from "./kit";
 
 const SCALE = { min: 0, max: 30, majorEvery: 5 };
@@ -97,10 +104,10 @@ describe("the dose comes first", () => {
     expect(on({ doseG: 14, yieldG: 28 }, { basketMm: 51 }).id).toBe("finer");
   });
 
-  it("a soaked puck asks for half a gram more, once", () => {
+  it("a soaked puck asks for a gram more, once", () => {
     const soaked = { moisture: "soaked" } as const;
-    expect(on(soaked)).toMatchObject({ why: "soakedPuck", change: { from: 18, to: 18.5 } });
-    const again = after({ ...soaked, doseG: 18.5 }, { earlier: [cup(soaked)] });
+    expect(on(soaked)).toMatchObject({ why: "soakedPuck", change: { from: 18, to: 19 } });
+    const again = after({ ...soaked, doseG: 19 }, { earlier: [cup(soaked)] });
     expect(again.id).toBe("finer");
     // The basket's own dose says more than the puck.
     expect(on(soaked, { basketG: 18 }).id).toBe("finer");
@@ -268,17 +275,59 @@ describe("beside the advice", () => {
   });
 });
 
+describe("a cup not weighed or not timed", () => {
+  it("not timed: the taste alone decides, by an ordinary step", () => {
+    expect(on({ timeS: null })).toMatchObject({ id: "finer", why: "sour", change: { to: 12 } });
+    expect(on({ timeS: null, taste: "bitter" })).toMatchObject({ id: "coarser", why: "bitter" });
+    expect(on({ timeS: null, taste: "balanced" })).toMatchObject({ id: "lessYield", why: "body" });
+  });
+
+  it("not weighed: a yield to change has no figures, and is not said for ever", () => {
+    const blind = { grind: null, yieldG: null };
+    const first = on(blind);
+    expect(first).toMatchObject({ id: "moreYield", why: "sourPreGround" });
+    expect(first.change).toBeUndefined();
+    expect(after(blind, { earlier: [cup(blind)] }).id).toBe("moreYield");
+    expect(after(blind, { earlier: [cup(blind), cup(blind)] }).id).toBe("enough");
+    // At other settings, it was not the yield that was tried.
+    const other = cup({ ...blind, doseG: 17 });
+    expect(after(blind, { earlier: [cup(blind), other] }).id).toBe("moreYield");
+  });
+
+  it("not weighed: a new dose comes alone", () => {
+    const a = after({ doseG: 12, yieldG: null }, { machineMm: 58 });
+    expect(a).toMatchObject({ id: "doseUp", change: { from: 12, to: 18 } });
+    expect(a.also).toBeUndefined();
+  });
+
+  it("not weighed, a cup that ran for minutes is still filter coffee", () => {
+    expect(isFilter({ doseG: 15, yieldG: null, timeS: 180 })).toBe(true);
+    expect(isFilter({ doseG: 18, yieldG: null, timeS: 40 })).toBe(false);
+    expect(isFilter({ doseG: 18, yieldG: null, timeS: null })).toBe(false);
+  });
+
+  it("stays unknown for the next cup, whose dose is a whole one", () => {
+    const now = cup({ doseG: 13.5, yieldG: null, timeS: null });
+    expect(nextSettings(now, { id: "keep", why: "good" })).toEqual({
+      doseG: 14,
+      yieldG: null,
+      timeS: null,
+    });
+  });
+});
+
 describe("whatever the cup", () => {
-  it("a change always changes something, on a half step, within the scale", () => {
+  it("a change always changes something, on the scale, by whole grams", () => {
     const tastes = ["sour", "balanced", "bitter"] as const;
     for (const taste of tastes)
       for (const grind of [null, 0, 0.5, 7, 14.5, 30])
         for (const doseG of [7, 12, 18, 25])
-          for (const ratio of [1, 2, 3, 15])
-            for (const timeS of [10, 20, 28, 40, 60])
+          for (const ratio of [null, 1, 2, 3, 15])
+            for (const timeS of [null, 10, 20, 28, 40, 60])
               for (const moisture of ["soaked", "dry"] as const)
                 for (const basketSize of [null, "single", "double"] as const) {
-                  const now = { taste, grind, doseG, yieldG: doseG * ratio, timeS, moisture };
+                  const yieldG = ratio && doseG * ratio;
+                  const now = { taste, grind, doseG, yieldG, timeS, moisture };
                   const earlier = [cup({ taste: "bitter", grind: 6 }), cup({ grind: 16 })];
                   const { change, also } = after(now, { earlier, kit: { basketSize } });
                   for (const c of [change, also]) {
@@ -286,7 +335,8 @@ describe("whatever the cup", () => {
                     expect(c.to).not.toBe(c.from);
                     expect(c.to).toBeGreaterThanOrEqual(0);
                     if (c.field === "grind") expect(c.to).toBeLessThanOrEqual(30);
-                    if (c.field !== "yield") expect(Number.isInteger(c.to * 2)).toBe(true);
+                    if (c.field === "grind") expect(Number.isInteger(c.to * 2)).toBe(true);
+                    if (c.field === "dose") expect(Number.isInteger(c.to)).toBe(true);
                   }
                 }
   });
