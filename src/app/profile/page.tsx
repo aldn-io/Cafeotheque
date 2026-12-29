@@ -8,11 +8,12 @@ import { Screen } from "@/components/Screen";
 import { Shared } from "@/components/Transitions";
 import { Suspense } from "react";
 import { signOut } from "@/app/sign-in/actions";
-import { getEquipment, getProfile } from "@/data/repo";
+import { getEquipment, getKit, getProfile } from "@/data/repo";
 import { requireProfile } from "@/lib/auth";
 import { photoAccess } from "@/lib/capture/access";
 import type { Equipment } from "@/data/types";
 import { TYPE_LABEL } from "@/lib/equipment";
+import { toolsOwned } from "@/lib/kit";
 import { formatNum } from "@/lib/format";
 import { fitVar } from "@/lib/fit";
 import { COVER_IN, shared } from "@/lib/transitions";
@@ -49,9 +50,10 @@ export default function ProfilePage() {
 
 async function Profile() {
   await requireProfile();
-  const [profile, equipment, access] = await Promise.all([
+  const [profile, equipment, kit, access] = await Promise.all([
     getProfile(),
     getEquipment(),
+    getKit(),
     photoAccess(),
   ]);
   const photos = access === "allowed";
@@ -127,9 +129,14 @@ async function Profile() {
 
       <div className={styles.settings}>
         <LeaderRow
-          label={t.profile.myRecipes}
-          value={fill(t.profile.myRecipesValue, { n: profile.recipesCount })}
+          label={t.profile.recipes}
+          value={fill(t.profile.recipesValue, { n: profile.listedCount })}
           href="/recipes"
+        />
+        <LeaderRow
+          label={t.profile.kit}
+          value={fill(t.profile.kitValue, { n: toolsOwned(kit) })}
+          href="/profile/kit"
         />
         <LeaderRow label={t.profile.units} value={profile.units} />
         <LeaderRow label={t.profile.language} value={profile.lang} />

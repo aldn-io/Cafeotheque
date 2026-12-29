@@ -1,24 +1,25 @@
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { coffeeId, recipeId, SEED_USERS } from "../scripts/seed-ids";
-import { AS_CAMILLE, GUJI, GUJI_COFFEE } from "./routes";
+import { AS_CAMILLE, GUJI, GUJI_CUP } from "./routes";
 import { fill, fixtures, matching, t } from "./text";
 
 /**
- * Two accounts see each other's published recipes, never each other's equipment or collection.
+ * Two accounts see each other's published recipes, never each other's equipment,
+ * collection or journal.
  */
 
 test.describe("as Camille", () => {
   test.use(AS_CAMILLE);
 
   test("reads Antonin's published recipe among her own", async ({ page }) => {
-    await page.goto(GUJI_COFFEE);
-    const list = page.getByRole("region", { name: t.coffee.list });
-    const antonins = list.getByRole("link", {
-      name: new RegExp(fill(t.common.by, { author: "ANTONIN" })),
-    });
-    await expect(antonins).toHaveCount(1);
-    await expect(list.getByRole("link")).toHaveCount(4); // guji-2 to guji-4 are hers
+    await page.goto("/recipes");
+    const list = page.getByRole("region", { name: t.recipes.list });
+    const antonins = list.locator(`a[href="${GUJI}"]`);
+    await expect(antonins).toContainText(fill(t.common.by, { author: "ANTONIN" }));
+    const hers = list.locator(`a[href="/recipe/${recipeId("guji-2")}"]`);
+    await expect(hers).toBeVisible();
+    await expect(hers).not.toContainText("CAMILLE"); // mine are not signed
 
     await antonins.click();
     await expect(page).toHaveURL(new RegExp(`${GUJI}$`));
@@ -36,6 +37,9 @@ test.describe("as Camille", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guji");
     await expect(page.locator("[data-marker]:visible")).toHaveCount(1); // Antonin has 4
+
+    await page.goto(GUJI_CUP); // one of his
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.screens.notFoundHeading);
   });
 
   test("publishes a recipe that Antonin then sees", async ({ page, browser }) => {
@@ -47,8 +51,8 @@ test.describe("as Camille", () => {
     await page.keyboard.type("A square of chocolate");
     await page.getByRole("button", { name: t.edit.publish }).click();
 
-    // Back to Nyeri's recipes, the new one first; it opens in guided mode, with its 4 steps.
-    await expect(page).toHaveURL(new RegExp(`/coffee/${coffeeId("nyeri")}$`));
+    // Back to the recipes, the new one among them; it opens in guided mode, with its 4 steps.
+    await expect(page).toHaveURL(/\/recipes$/);
     await page.getByRole("link", { name: new RegExp(title) }).click();
     await expect(page).toHaveURL(/\/recipe\/[0-9a-f-]{36}$/);
     const heading = new RegExp(matching(t.play.heading).source.replace(".+?", title.toUpperCase()));
@@ -89,6 +93,26 @@ test.describe("row level security, straight against the API", () => {
     const { data: collection } = await camille.from("user_coffees").select("short_code");
     expect(collection).toHaveLength(1);
 
+    // Nor his cups, and she adds none to his journal.
+    const { data: cups } = await camille.from("tastings").select("id");
+    expect(cups).toEqual([]);
+    const { data: antonin } = await admin
+      .from("user_coffees")
+      .select("user_id")
+      .eq("coffee_id", coffeeId("nyeri"))
+      .eq("short_code", "NY")
+      .limit(1)
+      .single();
+    const { error: forged } = await camille.from("tastings").insert({
+      user_id: antonin!.user_id,
+      coffee_id: coffeeId("nyeri"),
+      verdict: "bad",
+      dose_g: 18,
+      yield_g: 36,
+      time_s: 28,
+    });
+    expect(forged?.code).toBe("42501");
+
     const { data: recipes } = await camille.from("recipes").select("id");
     expect(recipes?.map((r) => r.id)).toContain(recipeId("guji-1")); // published: shared
 
@@ -125,7 +149,7 @@ test("Antonin's own screens are untouched by Camille's data", async ({ page }) =
   await page.goto("/profile");
   await expect(page.getByText("Bambino Plus")).toBeVisible();
   await expect(page.getByText("C40")).toHaveCount(0);
-  await page.goto(GUJI_COFFEE);
+  await page.goto("/recipes");
   const camilles = new RegExp(`${fill(t.common.by, { author: "CAMILLE" })}.*Allongé vanille`);
   await expect(page.getByRole("link", { name: camilles })).toBeVisible();
 });

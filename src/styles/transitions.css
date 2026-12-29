@@ -38,7 +38,7 @@
   animation-timing-function: var(--ease);
 }
 
-/* The dial moves apart from its screen only between it and a coffee's recipes. Named here, as CSS
+/* The dial moves apart from its screen only between it and a coffee's journal. Named here, as CSS
  * Modules would hash the name. */
 :root:active-view-transition-type(dial-sinks) [data-dial] {
   view-transition-name: dial;
@@ -59,7 +59,7 @@
   animation: none;
 }
 
-/* An ink screen (the equipment card) comes up over the page and goes back down, above it either
+/* An ink screen (the equipment card, a cup's advice) comes up over the page and goes back down, above it either
  * way; the page underneath holds still (type `cover`, on the links in and out). */
 ::view-transition-group(.cover) {
   z-index: 1;

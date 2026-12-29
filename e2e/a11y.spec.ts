@@ -3,20 +3,31 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { newAccount, signInPath } from "./accounts";
 import { expectLabel, typeBarcode, uploadPhoto } from "./capture-helpers";
-import { GUJI, GUJI_COFFEE, GUJI_WRITE, MY_GUJI_EDIT, SIGNED_OUT } from "./routes";
+import {
+  GUJI,
+  GUJI_COFFEE,
+  GUJI_CUP,
+  GUJI_TASTE,
+  GUJI_WRITE,
+  MY_GUJI_EDIT,
+  SIGNED_OUT,
+} from "./routes";
 import { fakes, t } from "./text";
 
 const routes = [
   "/",
   GUJI_COFFEE,
-  `${GUJI_COFFEE}/write`,
+  GUJI_TASTE,
+  GUJI_CUP,
   GUJI,
   GUJI_WRITE,
   MY_GUJI_EDIT,
   "/add",
   "/profile",
   "/profile/add",
+  "/profile/kit",
   "/recipes",
+  "/recipes/write",
   "/cette-page-n-existe-pas",
 ];
 
@@ -60,10 +71,25 @@ test.describe("no axe violations once something happened", () => {
     await expectNoViolations(page);
   });
 
-  test("A coffee's recipes: asked before taking it off my dial", async ({ page }) => {
+  test("A coffee's journal: asked before taking it off my dial", async ({ page }) => {
     await page.goto(GUJI_COFFEE);
-    await page.getByRole("button", { name: t.coffee.remove }).click();
-    await page.getByRole("button", { name: t.coffee.removeConfirm, exact: true }).waitFor();
+    await page.getByRole("button", { name: t.journal.remove }).click();
+    await page.getByRole("button", { name: t.journal.removeConfirm, exact: true }).waitFor();
+    await expectNoViolations(page);
+  });
+
+  test("A bad cup: every question about it", async ({ page }) => {
+    await page.goto(GUJI_TASTE);
+    await page.getByRole("radio", { name: t.tasting.verdicts.bad }).check();
+    await page.getByRole("radio", { name: t.tasting.pucks.tilted }).waitFor();
+    await expectNoViolations(page);
+  });
+
+  test("A cup: its advice, once what it asked is answered", async ({ page }) => {
+    await page.goto(GUJI_CUP);
+    await page.getByRole("button", { name: t.advice.dontKnow }).click();
+    await page.getByRole("button", { name: t.advice.delete }).click();
+    await page.getByRole("button", { name: t.advice.deleteConfirm, exact: true }).waitFor();
     await expectNoViolations(page);
   });
 

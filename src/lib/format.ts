@@ -42,25 +42,51 @@ export function grams(value: number | string): string {
   return fill(t.units.grams, { value });
 }
 
+/** A diameter on a button: 54 → "54 MM". */
+export function millimetres(value: number): string {
+  return fill(t.units.millimetres, { value });
+}
+
 /** Two-digit number, as in "N° 01". */
 export function formatNum(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-/** Weight in grams with a decimal: 18 → "18 g", 18.5 → "18,5 g" (in French). */
-export function formatGrams(g: number): string {
-  const value = new Intl.NumberFormat(LANGUAGE_TAG, { maximumFractionDigits: 1 }).format(g);
-  return fill(t.units.gramsNoBreak, { value });
+const upToOneDecimal = new Intl.NumberFormat(LANGUAGE_TAG, { maximumFractionDigits: 1 });
+
+/** A number without its unit: 18 → "18", 18.5 → "18,5" (in French). */
+export function formatQuantity(value: number): string {
+  return upToOneDecimal.format(value);
 }
 
-const grindFormat = new Intl.NumberFormat(LANGUAGE_TAG, { maximumFractionDigits: 1 });
+/** Weight in grams with a decimal: 18 → "18 g", 18.5 → "18,5 g" (in French). */
+export function formatGrams(g: number): string {
+  return fill(t.units.gramsNoBreak, { value: formatQuantity(g) });
+}
 
 /** Grind setting: 14 → "14", 14.5 → "14,5" (in French). */
 export function formatGrind(value: number): string {
-  return grindFormat.format(value);
+  return formatQuantity(value);
 }
 
 /** Average rating, one decimal: 4.333 → "4,3" (in French). */
 export function formatRating(value: number): string {
   return oneDecimal.format(value);
+}
+
+/** A number as people type it, with a comma or a point; null: not one (yet). */
+export function parseNumber(text: string): number | null {
+  const clean = text.trim().replace(",", ".");
+  return /^\d+(\.\d*)?$/.test(clean) ? Number(clean) : null;
+}
+
+const dayFormat = new Intl.DateTimeFormat(LANGUAGE_TAG, {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** A day (YYYY-MM-DD) on a label: "29 DÉC." (in French). */
+export function formatDay(day: string): string {
+  return dayFormat.format(new Date(`${day}T00:00:00Z`)).toLocaleUpperCase(LANGUAGE_TAG);
 }

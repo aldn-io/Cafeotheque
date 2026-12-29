@@ -22,14 +22,13 @@ export default function RecipePage({ params }: PageProps<"/recipe/[id]">) {
 async function Recipe({ params }: { params: PageProps<"/recipe/[id]">["params"] }) {
   const data = await getRecipe((await params).id);
   if (!data) notFound();
-  const { recipe: r, coffee, mine, published, myRating } = data;
+  const { recipe: r, mine, published, myRating } = data;
 
   return (
     <Guided
       recipeId={r.id}
-      coffeeId={r.coffeeId}
       heading={fill(t.play.heading, {
-        name: recipeName(r, coffee.name).toLocaleUpperCase(LANGUAGE_TAG),
+        name: recipeName(r).toLocaleUpperCase(LANGUAGE_TAG),
         num: formatNum(r.num),
       })}
       steps={r.steps}

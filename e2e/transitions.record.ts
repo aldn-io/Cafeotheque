@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { recipeId } from "../scripts/seed-ids";
-import { GUJI, SIGNED_OUT } from "./routes";
+import { GUJI, GUJI_CUP, SIGNED_OUT } from "./routes";
 import { t } from "./text";
 
 /**
@@ -299,42 +299,78 @@ const visible = (page: Page, selector: string): Locator =>
   page.locator(`${selector}:visible`).first();
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
-test("dial, a coffee's recipes, guided mode, writing", async ({ page }) => {
+const row = (page: Page) =>
+  page
+    .getByRole("region", { name: t.recipes.list })
+    .locator(`a[href="${href("guji-1")}"]`)
+    .click();
+
+test("dial, a coffee's journal, a cup, its advice", async ({ page }) => {
   await page.goto("/");
   await expect(heading(page)).toHaveText("Guji");
-  const row = () =>
-    page
-      .getByRole("region", { name: t.coffee.list })
-      .locator(`a[href="${href("guji-1")}"]`)
-      .click();
 
   await film(
     page,
-    { slug: "dial-to-coffee", from: "Dial", to: "Coffee's recipes", how: t.dial.recipes },
-    () => page.getByRole("link", { name: t.dial.recipes }).click(),
+    { slug: "dial-to-journal", from: "Dial", to: "Coffee's journal", how: t.dial.journal },
+    () => page.getByRole("link", { name: t.dial.journal }).click(),
     { until: () => page.waitForURL(/\/coffee\//) },
   );
   await film(
     page,
-    { slug: "coffee-to-play", from: "Coffee's recipes", to: "Guided mode", how: "row" },
-    row,
-    { until: () => page.waitForURL(/\/recipe\/[^/]+$/), settle: 1500 },
-  );
-  await film(
-    page,
-    { slug: "play-to-coffee-close", from: "Guided mode", to: "Coffee's recipes", how: t.play.quit },
-    () => page.getByRole("link", { name: t.play.quit }).click(),
-    { until: () => page.waitForURL(/\/coffee\/[^/]+$/) },
+    { slug: "journal-to-advice", from: "Coffee's journal", to: "A cup's advice", how: "ticket" },
+    () => visible(page, `main a[href="${GUJI_CUP}"]`).click(),
+    { until: () => page.waitForURL(/\/tasting\//) },
   );
   await film(
     page,
     {
-      slug: "coffee-to-play-again",
-      from: "Coffee's recipes",
-      to: "Guided mode (again)",
-      how: "row",
+      slug: "advice-to-journal",
+      from: "A cup's advice",
+      to: "Coffee's journal",
+      how: t.advice.back,
     },
-    row,
+    () => page.getByRole("link", { name: t.advice.back }).click(),
+    { until: () => page.waitForURL(/\/coffee\/[^/]+$/) },
+  );
+  await film(
+    page,
+    { slug: "journal-to-taste", from: "Coffee's journal", to: "New cup", how: t.journal.write },
+    () => page.getByRole("link", { name: t.journal.write }).click(),
+    { until: () => page.waitForURL(/\/taste$/) },
+  );
+  await film(
+    page,
+    { slug: "taste-to-journal", from: "New cup", to: "Coffee's journal", how: t.tasting.cancel },
+    () => page.getByRole("link", { name: t.tasting.cancel }).click(),
+    { until: () => page.waitForURL(/\/coffee\/[^/]+$/) },
+  );
+  await film(
+    page,
+    { slug: "journal-to-dial", from: "Coffee's journal", to: "Dial", how: t.journal.back },
+    () => page.getByRole("link", { name: t.journal.back }).click(),
+    { until: () => page.waitForURL(/\/$/) },
+  );
+});
+
+test("the recipes, guided mode, writing", async ({ page }) => {
+  await page.goto("/recipes");
+  await expect(heading(page)).toHaveText(t.recipes.heading);
+  await film(
+    page,
+    { slug: "recipes-to-play", from: "Recipes", to: "Guided mode", how: "row" },
+    () => row(page),
+    { until: () => page.waitForURL(/\/recipe\/[^/]+$/), settle: 1500 },
+  );
+  await film(
+    page,
+    { slug: "play-to-recipes-close", from: "Guided mode", to: "Recipes", how: t.play.quit },
+    () => page.getByRole("link", { name: t.play.quit }).click(),
+    { until: () => page.waitForURL(/\/recipes$/) },
+  );
+  await film(
+    page,
+    { slug: "recipes-to-play-again", from: "Recipes", to: "Guided mode (again)", how: "row" },
+    () => row(page),
     { until: () => page.waitForURL(/\/recipe\/[^/]+$/), settle: 1500 },
   );
   // Scrolled to the end first (not filmed): « Terminer » sits after the last step.
@@ -344,32 +380,21 @@ test("dial, a coffee's recipes, guided mode, writing", async ({ page }) => {
   await page.waitForTimeout(800);
   await film(
     page,
-    {
-      slug: "play-to-coffee-finish",
-      from: "Guided mode",
-      to: "Coffee's recipes",
-      how: t.play.finish,
-    },
+    { slug: "play-to-recipes-finish", from: "Guided mode", to: "Recipes", how: t.play.finish },
     () => page.getByRole("button", { name: t.play.finish }).click(),
-    { until: () => page.waitForURL(/\/coffee\/[^/]+$/) },
+    { until: () => page.waitForURL(/\/recipes$/) },
   );
   await film(
     page,
-    { slug: "coffee-to-write", from: "Coffee's recipes", to: "Writing", how: t.coffee.write },
-    () => page.getByRole("link", { name: t.coffee.write }).click(),
+    { slug: "recipes-to-write", from: "Recipes", to: "Writing", how: t.recipes.write },
+    () => page.getByRole("link", { name: t.recipes.write }).click(),
     { until: () => page.waitForURL(/\/write$/) },
   );
   await film(
     page,
-    { slug: "write-to-coffee", from: "Writing", to: "Coffee's recipes", how: t.edit.cancel },
+    { slug: "write-to-recipes", from: "Writing", to: "Recipes", how: t.edit.cancel },
     () => page.getByRole("link", { name: t.edit.cancel }).click(),
-    { until: () => page.waitForURL(/\/coffee\/[^/]+$/) },
-  );
-  await film(
-    page,
-    { slug: "coffee-to-dial", from: "Coffee's recipes", to: "Dial", how: t.coffee.back },
-    () => page.getByRole("link", { name: t.coffee.back }).click(),
-    { until: () => page.waitForURL(/\/$/) },
+    { until: () => page.waitForURL(/\/recipes$/) },
   );
 });
 
@@ -390,7 +415,7 @@ test("guided mode's pencil: writing from a recipe", async ({ page }) => {
   );
 });
 
-test("profile, my recipes, the equipment card", async ({ page }) => {
+test("profile, the recipes, small gear, the equipment card", async ({ page }) => {
   await page.goto("/");
   await expect(heading(page)).toHaveText("Guji");
   await film(
@@ -401,26 +426,35 @@ test("profile, my recipes, the equipment card", async ({ page }) => {
   );
   await film(
     page,
-    { slug: "profile-to-recipes", from: "Profile", to: "My recipes", how: t.profile.myRecipes },
-    () => page.getByRole("link", { name: new RegExp(t.profile.myRecipes) }).click(),
+    { slug: "profile-to-recipes", from: "Profile", to: "Recipes", how: t.profile.recipes },
+    () => page.getByRole("link", { name: new RegExp(t.profile.recipes) }).click(),
     { until: () => page.waitForURL(/\/recipes$/) },
   );
+  await row(page);
+  await page.waitForURL(/\/recipe\/[^/]+$/);
+  await page.waitForTimeout(1500);
   await film(
     page,
-    { slug: "recipes-to-play", from: "My recipes", to: "Guided mode", how: "row" },
-    () => visible(page, `main a[href^="/recipe/"]`).click(),
-    { until: () => page.waitForURL(/\/recipe\/[^/]+$/), settle: 1500 },
-  );
-  await film(
-    page,
-    { slug: "play-to-recipes-back", from: "Guided mode", to: "My recipes", how: "browser back" },
+    { slug: "play-to-recipes-back", from: "Guided mode", to: "Recipes", how: "browser back" },
     () => page.goBack(),
     { until: () => page.waitForURL(/\/recipes$/) },
   );
   await film(
     page,
-    { slug: "recipes-to-profile", from: "My recipes", to: "Profile", how: t.recipes.back },
+    { slug: "recipes-to-profile", from: "Recipes", to: "Profile", how: t.recipes.back },
     () => page.getByRole("link", { name: t.recipes.back }).click(),
+    { until: () => page.waitForURL(/\/profile$/) },
+  );
+  await film(
+    page,
+    { slug: "profile-to-kit", from: "Profile", to: "Small gear", how: t.profile.kit },
+    () => page.getByRole("link", { name: new RegExp(t.profile.kit) }).click(),
+    { until: () => page.waitForURL(/\/profile\/kit$/) },
+  );
+  await film(
+    page,
+    { slug: "kit-to-profile", from: "Small gear", to: "Profile", how: t.kit.back },
+    () => page.getByRole("link", { name: t.kit.back }).click(),
     { until: () => page.waitForURL(/\/profile$/) },
   );
   await film(
@@ -511,20 +545,17 @@ test("lifting the dial to add a coffee, and dropping it back", async ({ page }) 
 
 test("the browser's back and forward", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: t.dial.recipes }).click();
+  await page.getByRole("link", { name: t.dial.journal }).click();
   await page.waitForURL(/\/coffee\//);
-  await page
-    .getByRole("region", { name: t.coffee.list })
-    .locator(`a[href="${href("guji-1")}"]`)
-    .click();
-  await page.waitForURL(/\/recipe\/[^/]+$/);
+  await visible(page, `main a[href="${GUJI_CUP}"]`).click();
+  await page.waitForURL(/\/tasting\//);
 
   await film(
     page,
     {
-      slug: "play-to-coffee-back",
-      from: "Guided mode",
-      to: "Coffee's recipes",
+      slug: "advice-to-journal-back",
+      from: "A cup's advice",
+      to: "Coffee's journal",
       how: "browser back",
     },
     () => page.goBack(),
@@ -532,16 +563,16 @@ test("the browser's back and forward", async ({ page }) => {
   );
   await film(
     page,
-    { slug: "coffee-to-dial-back", from: "Coffee's recipes", to: "Dial", how: "browser back" },
+    { slug: "journal-to-dial-back", from: "Coffee's journal", to: "Dial", how: "browser back" },
     () => page.goBack(),
     { until: () => page.waitForURL(/\/$/) },
   );
   await film(
     page,
     {
-      slug: "dial-to-coffee-forward",
+      slug: "dial-to-journal-forward",
       from: "Dial",
-      to: "Coffee's recipes",
+      to: "Coffee's journal",
       how: "browser forward",
     },
     () => page.goForward(),
@@ -590,19 +621,18 @@ test.describe("someone new", () => {
       { until: () => expect(heading(page)).toHaveText("Yirgacheffe"), settle: 1500 },
     );
 
-    await page.getByRole("link", { name: t.dial.recipes }).click();
-    await page.getByRole("link", { name: t.coffee.write }).click();
+    await page.goto("/recipes/write");
     await page.getByLabel(t.edit.titleLabel).fill("Yirga du matin");
     await film(
       page,
       {
-        slug: "write-to-coffee-publish",
+        slug: "write-to-recipes-publish",
         from: "Writing",
-        to: "Coffee's recipes",
+        to: "Recipes",
         how: t.edit.publish,
       },
       () => page.getByRole("button", { name: t.edit.publish }).click(),
-      { until: () => page.waitForURL(/\/coffee\/[0-9a-f-]{36}$/) },
+      { until: () => page.waitForURL(/\/recipes$/) },
     );
 
     await page.goto("/profile");

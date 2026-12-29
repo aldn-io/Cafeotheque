@@ -54,11 +54,14 @@ export function Cup({
     const canvas = canvasRef.current;
     if (!canvas) return;
     let cancelled = false;
+    let building = false;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     // Built once the screen has arrived: compiling the scene mid-transition drops its frames.
     // The canvas then fades in (Cup.module.css).
-    Promise.all([loadScene(), transitionDone()]).then(([{ CupScene }]) => {
+    const build = async () => {
+      building = true;
+      const [{ CupScene }] = await Promise.all([loadScene(), transitionDone()]);
       if (cancelled) return;
       try {
         const scene = new CupScene(canvas, { reducedMotion: motion.matches });
@@ -69,13 +72,17 @@ export function Cup({
       } catch {
         // No WebGL: the canvas stays empty, its label still describes the cup.
       }
-    });
+    };
 
     const onMotion = () => sceneRef.current?.setReducedMotion(motion.matches);
     motion.addEventListener("change", onMotion);
-    const resize = new ResizeObserver(([entry]) =>
-      sceneRef.current?.resize(entry.contentRect.width, entry.contentRect.height),
-    );
+    // The canvas has a size only while it is displayed: on a computer, where DesktopGate hides the
+    // app, three.js is not even fetched. Hidden later (0 × 0), the scene stops drawing.
+    const resize = new ResizeObserver(([{ contentRect }]) => {
+      const { width, height } = contentRect;
+      if (width > 0 && height > 0 && !building) void build();
+      sceneRef.current?.resize(width, height);
+    });
     resize.observe(canvas);
 
     return () => {

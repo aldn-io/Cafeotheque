@@ -10,8 +10,11 @@
     "welcome": "Bienvenue — Ma caféothèque",
     "notFound": "Introuvable — Ma caféothèque",
     "error": "Erreur — Ma caféothèque",
-    "recipes": "Mes partitions — Ma caféothèque",
-    "coffee": "Les partitions d’un café — Ma caféothèque",
+    "recipes": "Partitions — Ma caféothèque",
+    "coffee": "Le carnet d’un café — Ma caféothèque",
+    "taste": "Noter une tasse",
+    "advice": "Le conseil",
+    "kit": "Petit matériel — Ma caféothèque",
     "addCoffee": "Ajouter un café",
     "addEquipment": "Ajouter un appareil",
     "play": "Jouer la partition",
@@ -42,7 +45,10 @@
     "gramsNoBreak": "{value} g",
     "seconds": "{value} s",
     "minutes": "{value} min",
-    "minutesSeconds": "{min} min {sec}"
+    "minutesSeconds": "{min} min {sec}",
+    "g": "g",
+    "s": "s",
+    "millimetres": "{value} MM"
   },
   "roast": {
     "light": "claire",
@@ -55,7 +61,7 @@
     "emptyTitle": "Vide",
     "emptyHint": "Scanne un paquet : il s’ajoute au cadran, avec sa mouture.",
     "roasterRoast": "{roaster} · torréfaction {roast}",
-    "recipes": "Les partitions",
+    "journal": "Le carnet",
     "sort": "Classer le cadran",
     "orders": {
       "name": "NOM",
@@ -76,13 +82,12 @@
     "write": "Écrire ma partition",
     "edit": "Modifier ma partition",
     "ticket": "{dose} → {yield} g · {detail}",
-    "milk": "lait"
+    "milk": "lait",
+    "untitled": "Sans titre"
   },
   "steps": {
-    "grindMeta": "MOUDRE {dose} G",
-    "grind": "Moudre {dose} g à la mouture {grind}",
-    "preGroundMeta": "DOSER {dose} G",
-    "preGround": "Doser {dose} g de café pré-moulu",
+    "grindMeta": "À TA MOUTURE",
+    "grind": "Moudre {dose} g",
     "shot": "Lancer le shot",
     "stopMeta": "{out} G · ≈ {time} S",
     "stop": "Stop à {out} g dans la tasse",
@@ -130,7 +135,6 @@
     "headingMine": "MA PARTITION",
     "titleLabel": "TITRE",
     "titlePlaceholder": "Sans titre…",
-    "for": "POUR {coffee}",
     "decrease": "Diminuer {field}",
     "increase": "Augmenter {field}",
     "staff": "LA PORTÉE",
@@ -144,8 +148,7 @@
     "deleteConfirm": "Supprimer",
     "signed": "SIGNÉE {name}",
     "rows": {
-      "grind": "Moudre à la mouture {grind}",
-      "preGround": "Doser le café pré-moulu",
+      "grind": "Moudre {dose} g",
       "shot": "Lancer le shot",
       "stop": "Stop à {out} g"
     },
@@ -299,8 +302,10 @@
     "free": "{slot} — LIBRE",
     "freeHint": "Trouver avec l’IA",
     "freeHintByHand": "Ajouter à la main",
-    "myRecipes": "Mes partitions",
-    "myRecipesValue": "{n} →",
+    "recipes": "Partitions",
+    "recipesValue": "{n} →",
+    "kit": "Petit matériel",
+    "kitValue": "{n} →",
     "units": "Unités",
     "language": "Langue",
     "signOut": "Se déconnecter"
@@ -308,17 +313,11 @@
   "recipes": {
     "back": "PROFIL",
     "count": "{n} PARTITIONS",
-    "kicker": "MES",
+    "kicker": "LES",
     "heading": "Partitions",
-    "empty": "Aucune partition pour l’instant. Sur le cadran, ouvre les partitions d’un café pour écrire la tienne."
-  },
-  "coffee": {
-    "back": "CADRAN",
-    "kicker": "LES PARTITIONS",
-    "grind": "MA MOUTURE · {grind}",
-    "empty": "Personne n’a encore écrit de partition pour ce café.",
+    "empty": "Aucune partition pour l’instant. Écris la première.",
     "write": "Écrire ma partition",
-    "list": "Partitions de ce café",
+    "list": "Partitions",
     "sort": "Classer les partitions",
     "orders": {
       "recent": "RÉCENTES",
@@ -326,10 +325,219 @@
       "rated": "NOTÉES",
       "mine": "MIENNES"
     },
-    "noneMine": "Tu n’as pas encore écrit de partition pour ce café.",
+    "noneMine": "Tu n’as pas encore écrit de partition."
+  },
+  "journal": {
+    "back": "CADRAN",
+    "kicker": "LE CARNET",
+    "grind": "MA MOUTURE · {grind}",
+    "stars": "MA NOTE",
+    "rate": "NOTER CE CAFÉ",
+    "empty": "Aucune tasse notée pour l’instant. Note la prochaine, même ratée : le carnet te dira quoi changer.",
+    "write": "Noter une tasse",
+    "list": "Tasses de ce café",
+    "toTry": "À ESSAYER",
+    "settled": "TON RÉGLAGE",
+    "settings": "{grind} · {dose} → {yield} g · {time}",
     "remove": "Retirer de mon cadran",
-    "removeAsk": "Retirer {coffee} de ton cadran ? Tes partitions publiées restent ; celles que tu as gardées pour toi partent avec.",
+    "removeAsk": "Retirer {coffee} de ton cadran ? Ta note et son carnet partent avec.",
     "removeConfirm": "Retirer"
+  },
+  "tasting": {
+    "cancel": "ANNULER",
+    "heading": "NOUVELLE TASSE",
+    "title": "Alors, cette tasse ?",
+    "verdict": "Verdict",
+    "verdicts": {
+      "bad": "RATÉE",
+      "fair": "MOYENNE",
+      "good": "BONNE"
+    },
+    "taste": "En bouche ?",
+    "tastes": {
+      "sour": "ACIDE",
+      "balanced": "JUSTE",
+      "bitter": "AMER"
+    },
+    "tasteWords": {
+      "sour": "Acide",
+      "balanced": "Goût juste",
+      "bitter": "Amer"
+    },
+    "verdictWords": {
+      "bad": "Ratée",
+      "fair": "Moyenne",
+      "good": "Bonne"
+    },
+    "flow": "Ça coule comment ?",
+    "flows": {
+      "even": "RÉGULIER",
+      "one_side": "D’UN CÔTÉ",
+      "spurts": "EN JETS"
+    },
+    "puck": "Le marc, après ?",
+    "pucks": {
+      "flat": "PLAT",
+      "tilted": "PENCHÉ",
+      "holed": "TROUÉ"
+    },
+    "moisture": "Mouillé ou sec ?",
+    "moistures": {
+      "soaked": "TRÈS MOUILLÉ",
+      "wet": "MOUILLÉ",
+      "dryish": "PLUTÔT SEC",
+      "dry": "SEC"
+    },
+    "moistureHint": "Le marc, une fois la tasse faite.",
+    "moistureGood": "Facultatif : le marc de tes bonnes tasses dit ce qui est normal sur ta machine.",
+    "roastedOn": "Torréfié le",
+    "roastedHint": "Facultatif, souvent écrit sur le paquet.",
+    "note": "Une note",
+    "notePlaceholder": "Une note…",
+    "see": "Voir le conseil",
+    "store": "Ranger dans le carnet",
+    "saving": "Enregistrement…"
+  },
+  "advice": {
+    "back": "LE CARNET",
+    "kicker": "LE CONSEIL",
+    "question": "UNE QUESTION D’ABORD",
+    "dontKnow": "Je ne sais pas",
+    "change": "{from} → {to}",
+    "lines": {
+      "grind": "Passe de {from} à {to}",
+      "dose": "Passe de {from} à {to}",
+      "yield": "Vise {to} dans la tasse"
+    },
+    "also": "Et vise {to} dans la tasse, au lieu de {from}.",
+    "again": "Refais une tasse et redis-moi.",
+    "trends": {
+      "better": "MIEUX QUE LA DERNIÈRE",
+      "worse": "MOINS BIEN QUE LA DERNIÈRE",
+      "same": "COMME LA DERNIÈRE"
+    },
+    "titles": {
+      "keep": "Ne touche à rien",
+      "doseUp": "Mets plus de café",
+      "doseDown": "Mets moins de café",
+      "distribute": "Répartis mieux la mouture",
+      "useWdt": "Démêle jusqu’au fond",
+      "buyWdt": "Essaie un WDT",
+      "level": "Tasse le café bien à plat",
+      "useLeveler": "Plaque bien ta presse",
+      "buyLeveler": "Essaie une presse auto-nivelante",
+      "cleanShower": "Nettoie la douche",
+      "buyScreen": "Essaie un puck screen",
+      "backToGood": "Reviens à ta bonne mouture",
+      "finer": "Mouds plus fin",
+      "coarser": "Mouds plus gros",
+      "moreYield": "Laisse couler plus",
+      "lessYield": "Arrête plus tôt",
+      "singleWall": "Essaie un panier simple paroi",
+      "enough": "Tu as fait le tour"
+    },
+    "whys": {
+      "good": "Ta tasse te plaît : c’est le bon réglage pour ce café.",
+      "basketEmpty": "{dose}, c’est trop peu pour ton panier : l’eau traverse une galette trop fine.",
+      "basketFull": "{dose}, c’est trop pour ton panier : le café n’a plus la place de gonfler.",
+      "soakedPuck": "Un marc trempé, c’est souvent un vide au-dessus du café : l’eau y reste.",
+      "channels": "L’eau se creuse des canaux dans le café au lieu de le traverser partout.",
+      "bitterFast": "Amer alors que {time}, c’est court : l’eau se creuse des canaux dans le café.",
+      "oneSide": "L’eau passe du côté où le café est le moins tassé.",
+      "stillUneven": "Le café est bien préparé et ça reste irrégulier : regarde du côté de l’arrivée d’eau.",
+      "goodBefore": "Ta bonne tasse de ce café était à {to}.",
+      "sour": "Acide : l’eau n’a pas assez pris au café.",
+      "sourFast": "Acide, et {time}, c’est court : l’eau passe trop vite.",
+      "sourSlow": "Acide malgré {time} : moudre plus fin bloquerait la machine. Plus d’eau adoucit la tasse.",
+      "sourPreGround": "Acide : avec un café pré-moulu, c’est la sortie qui se règle. Plus d’eau adoucit la tasse.",
+      "sourDualWall": "Acide : avec un panier double paroi, la mouture change peu de chose. Plus d’eau adoucit la tasse.",
+      "sourGrindDone": "Acide, et la mouture a donné ce qu’elle pouvait. Plus d’eau adoucit la tasse.",
+      "bitter": "Amer : l’eau a trop pris au café.",
+      "bitterSlow": "Amer, et {time}, c’est long : l’eau traîne dans le café.",
+      "bitterPreGround": "Amer : avec un café pré-moulu, c’est la sortie qui se règle. L’amertume arrive à la fin.",
+      "bitterDualWall": "Amer : avec un panier double paroi, la mouture change peu de chose. L’amertume arrive à la fin.",
+      "bitterGrindDone": "Amer, et la mouture a donné ce qu’elle pouvait. L’amertume arrive à la fin.",
+      "fast": "Le goût est juste, mais {time}, c’est court : la tasse manque de corps.",
+      "slow": "Le goût est juste, mais {time}, c’est long pour ce café.",
+      "body": "Le goût est juste, mais la tasse ne te plaît pas : moins d’eau donne plus de corps.",
+      "dualWall": "Un panier double paroi fait la pression à la place du café : il cache l’effet de la mouture.",
+      "enough": "Dose, mouture et sortie ne changeront plus grand-chose. Ce café est peut-être comme ça : note-le, et passe au suivant."
+    },
+    "hows": {
+      "distribute": "Casse les grumeaux et égalise la mouture dans le panier avant de tasser.",
+      "useWdt": "Passe les aiguilles jusqu’au fond du panier, puis remonte en cercles avant de tasser.",
+      "buyWdt": "Un petit outil à aiguilles fines : il démêle la mouture dans le panier avant de tasser.",
+      "level": "Pose le porte-filtre sur un plan droit et essuie le bord du panier avant de tasser.",
+      "useLeveler": "Essuie le bord du panier et tiens-la plaquée dessus en appuyant.",
+      "buyLeveler": "Elle s’appuie sur le bord du panier et tasse droit toute seule.",
+      "cleanShower": "C’est la grille d’où l’eau sort, au-dessus du café : brosse-la et rince. Bouchée, elle arrose de travers.",
+      "buyScreen": "Un disque de métal percé à poser sur le café tassé : il répartit l’eau. Prends-le au diamètre de ton panier.",
+      "singleWall": "Son fond laisse passer le café librement : c’est alors la mouture qui règle tout."
+    },
+    "hints": {
+      "staleBeans": "Ce café a plus de deux mois : il coule plus vite et perd en goût.",
+      "wetSuddenly": "D’habitude ton marc sort sec. S’il reste mouillé, nettoie la machine."
+    },
+    "thisCup": "CETTE TASSE",
+    "set": "Mettre le cadran sur {grind}",
+    "setting": "Réglage…",
+    "isSet": "LE CADRAN EST SUR {grind}",
+    "ok": "C’est noté",
+    "keepMine": "Garder ma mouture",
+    "owned": {
+      "wdt": "J’en ai un",
+      "leveler": "J’en ai une",
+      "puckScreen": "J’en ai un"
+    },
+    "delete": "Effacer cette tasse",
+    "deleteAsk": "Effacer cette tasse du carnet ?",
+    "deleteConfirm": "Effacer"
+  },
+  "kit": {
+    "back": "PROFIL",
+    "kicker": "MON",
+    "heading": "Petit matériel",
+    "lead": "Les conseils du carnet en tiennent compte.",
+    "tools": "OUTILS",
+    "basket": "PORTE-FILTRE",
+    "yes": "OUI",
+    "no": "NON",
+    "names": {
+      "wdt": "WDT",
+      "leveler": "Presse auto-nivelante",
+      "puckScreen": "Puck screen",
+      "basketMm": "Diamètre",
+      "basketSize": "Panier",
+      "basketG": "Dose prévue",
+      "basketWall": "Paroi"
+    },
+    "asks": {
+      "wdt": "Tu as un WDT ?",
+      "leveler": "Tu as une presse auto-nivelante ?",
+      "puckScreen": "Tu as un puck screen ?",
+      "basketMm": "Quel diamètre, ton porte-filtre ?",
+      "basketSize": "Petit ou grand panier ?",
+      "basketWall": "Panier simple ou double paroi ?"
+    },
+    "hints": {
+      "wdt": "Des aiguilles fines pour démêler la mouture dans le panier.",
+      "leveler": "Elle tasse le café droit toute seule.",
+      "puckScreen": "Un disque de métal percé, posé sur le café tassé.",
+      "basketMm": "En millimètres, souvent dans la notice de la machine.",
+      "basketSize": "Petit pour une tasse, grand pour deux.",
+      "basketG": "En grammes, parfois gravée sur le bord du panier.",
+      "basketWall": "Double paroi : un seul petit trou, vu de dessous."
+    },
+    "sizes": {
+      "single": "PETIT",
+      "double": "GRAND"
+    },
+    "walls": {
+      "single": "SIMPLE",
+      "dual": "DOUBLE"
+    },
+    "fromMachine": "{mm} mm, d’après ta machine.",
+    "newScreen": "Un puck screen change l’écoulement : ta mouture sera sans doute à refaire."
   },
   "signIn": {
     "hello": "Bonjour",
@@ -402,7 +610,6 @@
     "firstNameInvalid": "Entre un prénom (40 caractères au plus).",
     "firstNameNotSaved": "Le prénom n’a pas pu être enregistré. Réessaie.",
     "recipeIncomplete": "La partition est incomplète : vérifie les réglages et les étapes.",
-    "coffeeGone": "Ce café n’existe plus.",
     "coffeeNotRemoved": "Le café n’a pas pu être retiré. Réessaie.",
     "recipeNotPublished": "La partition n’a pas pu être publiée. Réessaie.",
     "recipeNotSaved": "La partition n’a pas pu être enregistrée. Réessaie.",
@@ -410,10 +617,15 @@
     "grindNotSaved": "La mouture n’a pas pu être enregistrée. Réessaie.",
     "dialOrderNotSaved": "Le classement n’a pas pu être enregistré. Réessaie.",
     "ratingNotSaved": "La note n’a pas pu être enregistrée. Réessaie.",
-    "brewNotSaved": "La partition n’a pas pu être marquée comme jouée. Réessaie."
+    "brewNotSaved": "La partition n’a pas pu être marquée comme jouée. Réessaie.",
+    "tastingIncomplete": "Dis d’abord si la tasse est bonne, et quel goût elle a.",
+    "tastingNotSaved": "La tasse n’a pas pu être notée. Réessaie.",
+    "tastingNotDeleted": "La tasse n’a pas pu être effacée. Réessaie.",
+    "starsNotSaved": "Ta note n’a pas pu être enregistrée. Réessaie.",
+    "kitNotSaved": "Ta réponse n’a pas pu être enregistrée. Réessaie."
   },
   "desktop": {
-    "lead": "{app} garde, pour chaque café, la mouture qui lui va et les partitions pour le préparer. Elle se tient d’une main, au comptoir, à côté du moulin.",
+    "lead": "{app} garde, pour chaque café, la mouture qui lui va et le carnet de tes tasses, qui te dit quoi changer pour la prochaine. Elle se tient d’une main, au comptoir, à côté du moulin.",
     "dial": {
       "name": "LE CADRAN",
       "text": "Chaque café sur le cadran du moulin, avec sa mouture."

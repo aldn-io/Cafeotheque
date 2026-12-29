@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { fill, t } from "@/i18n";
-import { formatGrind } from "./format";
 import {
   addNote,
   addRow,
@@ -13,30 +12,18 @@ import {
   updateRow,
 } from "./staff";
 
-const p = { grind: 14, dose: 18, out: 36, time: 28 };
+const p = { dose: 18, out: 36, time: 28 };
 const generated = { meta: "", label: null, note: null, is_extra: false, extra_object: null };
 
 describe("staff", () => {
   it("starts with the mockup's skeleton, following the steppers", () => {
     const s = initialStaff();
     expect(s.map((i) => rowLabel(i, p))).toEqual([
-      fill(t.edit.rows.grind, { grind: 14 }),
+      fill(t.edit.rows.grind, { dose: 18 }),
       t.edit.rows.shot,
       fill(t.edit.rows.stop, { out: 36 }),
     ]);
     expect(s.map((i) => rowTime(i, p))).toEqual(["−1:00", "0:00", "0:28"]);
-  });
-
-  it("writes half a step of grind as the app's language does", () => {
-    const [grind] = initialStaff();
-    expect(rowLabel(grind, { ...p, grind: 14.5 })).toBe(
-      fill(t.edit.rows.grind, { grind: formatGrind(14.5) }),
-    );
-  });
-
-  it("has no setting to give for pre-ground coffee", () => {
-    const [grind] = initialStaff();
-    expect(rowLabel(grind, { ...p, grind: null })).toBe(t.edit.rows.preGround);
   });
 
   it("adds steps and extras just before the last row", () => {

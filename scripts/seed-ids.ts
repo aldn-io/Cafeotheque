@@ -21,3 +21,5 @@ export type SeedUser = keyof typeof SEED_USERS;
 /** Fixture recipe id ("guji-1") → seeded recipe uuid. */
 export const recipeId = (fixtureId: string) => seedId(`recipe:${fixtureId}`);
 export const coffeeId = (fixtureId: string) => seedId(`coffee:${fixtureId}`);
+/** A cup of Antonin's journal ("guji-a"). */
+export const tastingId = (fixtureId: string) => seedId(`tasting:${fixtureId}`);

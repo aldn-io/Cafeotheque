@@ -79,7 +79,7 @@ export default function TokensPage() {
         <h2 id="t-inter" className={styles.label}>
           INTER
         </h2>
-        <p className={styles.body16}>{fill(t.steps.grind, { dose: 18, grind: 14 })} (16 px)</p>
+        <p className={styles.body16}>{fill(t.steps.grind, { dose: 18 })} (16 px)</p>
         <p className={styles.body15}>{t.steps.shot} (15 px)</p>
         <p className={styles.body14}>
           {fill(t.dial.roasterRoast, {
@@ -107,7 +107,7 @@ export default function TokensPage() {
         </div>
         <div className={styles.row}>
           <span className={styles.tag}>{t.common.extra}</span>
-          <span className={styles.chipInk}>{fill(t.edit.for, { coffee: "GUJI" })}</span>
+          <span className={styles.chipInk}>{fill(t.common.number, { num: "01" })}</span>
           <span className={styles.chipOutline}>BAMBINO PLUS · DF54 V4</span>
         </div>
       </section>

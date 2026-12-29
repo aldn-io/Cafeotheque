@@ -263,7 +263,7 @@ function DialWithCoffees({ items, scale, order: savedOrder, initialId, initial }
               if (beforeLeaving(open)) e.preventDefault();
             }}
           >
-            {t.dial.recipes}
+            {t.dial.journal}
             <ArrowRightIcon />
           </Link>
           {n > 1 && (

@@ -5,7 +5,7 @@
  */
 import type { RecipeStep, StepKind } from "@/data/types";
 import { fill, t } from "@/i18n";
-import { formatGrind, formatStepTime } from "./format";
+import { formatStepTime } from "./format";
 
 /** A step as stored (recipe_steps, the seed data). */
 export interface StoredStep {
@@ -21,7 +21,6 @@ export interface StoredStep {
 
 /** The recipe numbers the generated steps are worded from. */
 export interface StepNumbers {
-  grind: number | null;
   doseG: number;
   yieldG: number;
   timeS: number;
@@ -40,16 +39,8 @@ export function wordStep(s: StoredStep, r: StepNumbers): RecipeStep {
   });
   switch (s.kind) {
     case "grind":
-      if (r.grind === null) {
-        return shown(
-          fill(t.steps.preGroundMeta, { dose: r.doseG }),
-          fill(t.steps.preGround, { dose: r.doseG }),
-        );
-      }
-      return shown(
-        fill(t.steps.grindMeta, { dose: r.doseG }),
-        fill(t.steps.grind, { dose: r.doseG, grind: formatGrind(r.grind) }),
-      );
+      // No setting: it depends on the coffee and the grinder, so the dial and the journal give it.
+      return shown(t.steps.grindMeta, fill(t.steps.grind, { dose: r.doseG }));
     case "shot":
       return shown(formatStepTime(0), t.steps.shot);
     case "stop":

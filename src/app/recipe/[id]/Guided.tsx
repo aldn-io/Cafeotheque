@@ -41,15 +41,12 @@ function StepContent({ step, index }: { step: RecipeStep; index: number }) {
 
 export function Guided({
   recipeId,
-  coffeeId,
   heading,
   steps,
   mine,
   rating,
 }: {
   recipeId: string;
-  /** Its coffee: ✕ and « Terminer » return to that coffee's recipes. */
-  coffeeId: string;
   heading: string;
   steps: RecipeStep[];
   mine: boolean;
@@ -62,7 +59,6 @@ export function Guided({
   // Reset when the screen is hidden, as Next keeps it mounted for the next visit.
   const [leaving, setLeaving] = useState(false);
   const router = useRouter();
-  const coffeeHref = `/coffee/${coffeeId}`;
   const mirrorRef = useRef<HTMLDivElement>(null);
   const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const cups = useMemo(() => cupStates(steps), [steps]);
@@ -99,7 +95,7 @@ export function Guided({
   }
 
   /**
-   * « Terminer »: back to the coffee's recipes at once, the brew (with the rating chosen here)
+   * « Terminer »: back to the recipes at once, the brew (with the rating chosen here)
    * saved behind it. The action is sent first and the navigation overtakes it: Next then
    * refreshes the list with the new counts. (Sent after, it would hold the navigation until it
    * answers.)
@@ -110,7 +106,7 @@ export function Guided({
       (res) => res.error && console.error("[play] brew not saved:", res.error),
       (e) => console.error("[play] brew not saved:", e),
     );
-    router.push(coffeeHref, { transitionTypes: BACK });
+    router.push("/recipes", { transitionTypes: BACK });
   }
 
   const slot = (
@@ -147,7 +143,7 @@ export function Guided({
 
       <div className={styles.top}>
         <Link
-          href={coffeeHref}
+          href="/recipes"
           transitionTypes={BACK}
           prefetch
           onClick={() => setLeaving(true)}

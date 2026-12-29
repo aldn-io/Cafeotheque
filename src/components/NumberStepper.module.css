@@ -1,0 +1,57 @@
+/* The recipe editor's steppers (recipe/[id]/edit/editor.module.css), with a field to type in. */
+.stepper {
+  background: var(--paper-raised);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-stepper);
+  padding: 8px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row button {
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.value {
+  min-width: 0;
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: min(24px, 6vw);
+  white-space: nowrap;
+}
+
+.value input {
+  box-sizing: content-box;
+  min-width: 0;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: right;
+  outline: none;
+}
+
+.value input:focus-visible {
+  border-bottom-color: var(--ink);
+}

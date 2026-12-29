@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { admin, newAccount, signInPath } from "./accounts";
 import { uploadPhoto } from "./capture-helpers";
-import { SIGNED_OUT } from "./routes";
-import { fill, t } from "./text";
+import { GUJI, SIGNED_OUT } from "./routes";
+import { matching, t } from "./text";
 
-/** Error screens, my recipes, the Gemini call ceiling, headers and the manifest. */
+/** Error screens, the recipes page, the Gemini call ceiling, headers and the manifest. */
 
 test("a bad link shows the not-found screen, with a way back to the dial", async ({ page }) => {
   const res = await page.goto("/cette-page-n-existe-pas");
@@ -20,20 +20,18 @@ test("a recipe that does not exist is not found either", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.screens.notFoundHeading);
 });
 
-test("My recipes lists every recipe I wrote and opens them", async ({ page }) => {
+test("the profile opens the recipes, everyone's and mine, and they open", async ({ page }) => {
   await page.goto("/profile");
-  const row = page.getByRole("link", { name: new RegExp(t.profile.myRecipes) });
-  const count = Number(/(\d+)/.exec((await row.textContent()) ?? "")?.[1]);
-  expect(count).toBeGreaterThan(0);
+  const row = page.getByRole("link", { name: new RegExp(t.profile.recipes) });
+  // At least the seven of the seed: other tests publish theirs meanwhile.
+  expect(Number(/(\d+)/.exec((await row.textContent()) ?? "")?.[1])).toBeGreaterThanOrEqual(7);
   await row.click();
 
   await expect(page).toHaveURL(/\/recipes$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.recipes.heading);
-  await expect(page.getByText(fill(t.recipes.count, { n: count }), { exact: true })).toBeVisible();
-  const recipes = page.getByRole("listitem").getByRole("link");
-  await expect(recipes).toHaveCount(count);
+  await expect(page.getByRole("main").getByText(matching(t.recipes.count))).toBeVisible();
 
-  await recipes.first().click(); // opens in guided mode
+  await page.locator(`main a[href="${GUJI}"]`).click(); // opens in guided mode
   await expect(page).toHaveURL(/\/recipe\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("link", { name: t.play.quit })).toBeVisible();
 });

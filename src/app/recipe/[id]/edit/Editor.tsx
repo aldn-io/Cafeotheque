@@ -6,7 +6,7 @@ import { BackLink, PillButton } from "@/components/Buttons";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import { directed } from "@/lib/directed";
-import { formatGrind, formatRatio, grams } from "@/lib/format";
+import { formatRatio, grams } from "@/lib/format";
 import {
   initialStaff,
   staffToSteps,
@@ -21,7 +21,7 @@ import { fill, LANGUAGE_TAG, t } from "@/i18n";
 import { BACK } from "@/lib/transitions";
 
 const FIELDS: {
-  key: Exclude<keyof Params, "grind">;
+  key: keyof Params;
   label: string;
   show: (v: number) => string;
 }[] = [
@@ -67,10 +67,9 @@ function Stepper({
 }
 
 interface EditorProps {
-  coffeeId: string;
   backHref: string;
-  coffeeName: string;
-  gear: string;
+  /** My machine's name; "" without one. */
+  machine: string;
   signature: string;
   initial: Params;
   /** Mine, changed in place; otherwise a new recipe. */
@@ -102,10 +101,8 @@ export function Editor(props: EditorProps) {
 }
 
 function RecipeForm({
-  coffeeId,
   backHref,
-  coffeeName,
-  gear,
+  machine,
   signature,
   initial,
   mine,
@@ -113,7 +110,7 @@ function RecipeForm({
 }: EditorProps & { onSaved: () => void }) {
   const [p, setP] = useState(initial);
   const [items, setItems] = useState<StaffItem[]>(() => mine?.staff ?? initialStaff());
-  // Saved, the action redirects to the coffee's recipes, which slide back in.
+  // Saved, the action redirects to the recipes, which slide back in.
   const [state, publish, publishing] = useActionState(
     async (prev: PublishState, form: FormData) => {
       const result = await directed(BACK, () => publishRecipe(prev, form), "saved" as const);
@@ -125,7 +122,7 @@ function RecipeForm({
   );
   const [share, setShare] = useState<Share>("everyone");
   const change = (key: keyof Params) => (delta: number) =>
-    setP((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] ?? 0) + delta) }));
+    setP((prev) => ({ ...prev, [key]: Math.max(0, prev[key] + delta) }));
 
   return (
     <Screen>
@@ -137,7 +134,6 @@ function RecipeForm({
       </div>
 
       <form className={styles.form} action={publish}>
-        <input type="hidden" name="coffee" value={coffeeId} />
         {mine && <input type="hidden" name="recipe" value={mine.id} />}
         <input type="hidden" name="params" value={JSON.stringify(p)} />
         <input type="hidden" name="steps" value={JSON.stringify(staffToSteps(items, p))} />
@@ -152,25 +148,14 @@ function RecipeForm({
             placeholder={t.edit.titlePlaceholder}
             className={`${styles.title} t-display`}
           />
-          <div className={styles.chips}>
-            <Chip variant="ink">{fill(t.edit.for, { coffee: coffeeName })}</Chip>
-            {gear && <Chip variant="outline">{gear}</Chip>}
-          </div>
+          {machine && (
+            <div className={styles.chips}>
+              <Chip variant="outline">{machine}</Chip>
+            </div>
+          )}
         </div>
 
         <div className={styles.grid}>
-          {p.grind === null ? (
-            <div className={styles.stepper}>
-              <span className="t-label-xs muted">{t.common.grind}</span>
-              <span className={`${styles.preGround} t-display`}>{t.common.preGround}</span>
-            </div>
-          ) : (
-            <Stepper
-              label={t.common.grind}
-              value={formatGrind(p.grind)}
-              onChange={change("grind")}
-            />
-          )}
           {FIELDS.map((f) => (
             <Stepper
               key={f.key}
@@ -242,7 +227,7 @@ function RecipeForm({
       </form>
       {mine && (
         <div className={styles.delete}>
-          <DeleteRecipe recipeId={mine.id} coffeeId={coffeeId} />
+          <DeleteRecipe recipeId={mine.id} />
         </div>
       )}
     </Screen>

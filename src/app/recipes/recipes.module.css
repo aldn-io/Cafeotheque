@@ -24,10 +24,47 @@
   color: var(--ink-soft);
 }
 
+.section {
+  margin-top: 12px;
+  padding: 0 var(--gutter);
+}
+
+/* Like the dial's sort switch (app/DialScreen.module.css). */
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.sort svg {
+  flex: none;
+}
+
+.sortOption {
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.sortOption[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.none {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
 .list {
   list-style: none;
-  margin: 20px 0 24px;
-  padding: 0 var(--gutter);
+  margin: 8px 0 0;
+  padding: 0;
 }
 
 /* Each recipe: a row on the staff, rules between them. */
@@ -54,4 +91,13 @@ li:last-child .row {
   gap: var(--gap-xs);
   font-family: var(--ff-mono);
   font-size: 12px;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 16px var(--gutter) calc(24px + var(--safe-bottom));
+  display: flex;
+  background: linear-gradient(to bottom, transparent, var(--paper) 16px);
 }

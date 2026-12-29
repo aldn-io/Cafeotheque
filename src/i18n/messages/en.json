@@ -10,8 +10,11 @@
     "welcome": "Welcome — My coffee shelf",
     "notFound": "Not found — My coffee shelf",
     "error": "Error — My coffee shelf",
-    "recipes": "My recipes — My coffee shelf",
-    "coffee": "A coffee’s recipes — My coffee shelf",
+    "recipes": "Recipes — Ma caféothèque",
+    "coffee": "A coffee’s journal — Ma caféothèque",
+    "taste": "Note a cup",
+    "advice": "The advice",
+    "kit": "Small gear — Ma caféothèque",
     "addCoffee": "Add a coffee",
     "addEquipment": "Add equipment",
     "play": "Play the recipe",
@@ -42,7 +45,10 @@
     "gramsNoBreak": "{value} g",
     "seconds": "{value} s",
     "minutes": "{value} min",
-    "minutesSeconds": "{min} min {sec}"
+    "minutesSeconds": "{min} min {sec}",
+    "g": "g",
+    "s": "s",
+    "millimetres": "{value} MM"
   },
   "roast": {
     "light": "light",
@@ -55,7 +61,7 @@
     "emptyTitle": "Empty",
     "emptyHint": "Scan a bag: it joins the dial, with its grind setting.",
     "roasterRoast": "{roaster} · {roast} roast",
-    "recipes": "Recipes",
+    "journal": "The journal",
     "sort": "Sort the dial",
     "orders": {
       "name": "NAME",
@@ -76,13 +82,12 @@
     "write": "Write my recipe",
     "edit": "Edit my recipe",
     "ticket": "{dose} → {yield} g · {detail}",
-    "milk": "milk"
+    "milk": "milk",
+    "untitled": "Untitled"
   },
   "steps": {
-    "grindMeta": "GRIND {dose} G",
-    "grind": "Grind {dose} g at setting {grind}",
-    "preGroundMeta": "WEIGH {dose} G",
-    "preGround": "Weigh {dose} g of pre-ground coffee",
+    "grindMeta": "AT YOUR SETTING",
+    "grind": "Grind {dose} g",
     "shot": "Start the shot",
     "stopMeta": "{out} G · ≈ {time} S",
     "stop": "Stop at {out} g in the cup",
@@ -130,7 +135,6 @@
     "headingMine": "MY RECIPE",
     "titleLabel": "TITLE",
     "titlePlaceholder": "Untitled…",
-    "for": "FOR {coffee}",
     "decrease": "Decrease {field}",
     "increase": "Increase {field}",
     "staff": "THE STEPS",
@@ -144,8 +148,7 @@
     "deleteConfirm": "Delete",
     "signed": "SIGNED {name}",
     "rows": {
-      "grind": "Grind at setting {grind}",
-      "preGround": "Weigh the pre-ground coffee",
+      "grind": "Grind {dose} g",
       "shot": "Start the shot",
       "stop": "Stop at {out} g"
     },
@@ -299,8 +302,10 @@
     "free": "{slot} — FREE",
     "freeHint": "Find with AI",
     "freeHintByHand": "Add by hand",
-    "myRecipes": "My recipes",
-    "myRecipesValue": "{n} →",
+    "recipes": "Recipes",
+    "recipesValue": "{n} →",
+    "kit": "Small gear",
+    "kitValue": "{n} →",
     "units": "Units",
     "language": "Language",
     "signOut": "Sign out"
@@ -308,17 +313,11 @@
   "recipes": {
     "back": "PROFILE",
     "count": "{n} RECIPES",
-    "kicker": "MY",
+    "kicker": "THE",
     "heading": "Recipes",
-    "empty": "No recipe yet. On the dial, open a coffee’s recipes to write your own."
-  },
-  "coffee": {
-    "back": "DIAL",
-    "kicker": "RECIPES",
-    "grind": "MY GRIND · {grind}",
-    "empty": "Nobody has written a recipe for this coffee yet.",
+    "empty": "No recipes yet. Write the first one.",
     "write": "Write my recipe",
-    "list": "Recipes for this coffee",
+    "list": "Recipes",
     "sort": "Sort the recipes",
     "orders": {
       "recent": "RECENT",
@@ -326,10 +325,219 @@
       "rated": "TOP RATED",
       "mine": "MINE"
     },
-    "noneMine": "You have not written a recipe for this coffee yet.",
-    "remove": "Remove from my dial",
-    "removeAsk": "Remove {coffee} from your dial? Your published recipes stay; the ones you kept to yourself go with it.",
-    "removeConfirm": "Remove"
+    "noneMine": "You haven’t written a recipe yet."
+  },
+  "journal": {
+    "back": "DIAL",
+    "kicker": "THE JOURNAL",
+    "grind": "MY GRIND · {grind}",
+    "stars": "MY RATING",
+    "rate": "RATE THIS COFFEE",
+    "empty": "No cups noted yet. Note the next one, even a bad one: the journal will tell you what to change.",
+    "write": "Note a cup",
+    "list": "Cups of this coffee",
+    "toTry": "TO TRY",
+    "settled": "YOUR SETTING",
+    "settings": "{grind} · {dose} → {yield} g · {time}",
+    "remove": "Take off my dial",
+    "removeAsk": "Take {coffee} off your dial? Your rating and its journal go with it.",
+    "removeConfirm": "Take off"
+  },
+  "tasting": {
+    "cancel": "CANCEL",
+    "heading": "NEW CUP",
+    "title": "So, this cup?",
+    "verdict": "Verdict",
+    "verdicts": {
+      "bad": "BAD",
+      "fair": "FAIR",
+      "good": "GOOD"
+    },
+    "taste": "How does it taste?",
+    "tastes": {
+      "sour": "SOUR",
+      "balanced": "BALANCED",
+      "bitter": "BITTER"
+    },
+    "tasteWords": {
+      "sour": "Sour",
+      "balanced": "Balanced",
+      "bitter": "Bitter"
+    },
+    "verdictWords": {
+      "bad": "Bad",
+      "fair": "Fair",
+      "good": "Good"
+    },
+    "flow": "How does it run?",
+    "flows": {
+      "even": "EVENLY",
+      "one_side": "ONE SIDE",
+      "spurts": "IN SPURTS"
+    },
+    "puck": "The puck, after?",
+    "pucks": {
+      "flat": "FLAT",
+      "tilted": "TILTED",
+      "holed": "HOLED"
+    },
+    "moisture": "Wet or dry?",
+    "moistures": {
+      "soaked": "SOAKED",
+      "wet": "WET",
+      "dryish": "RATHER DRY",
+      "dry": "DRY"
+    },
+    "moistureHint": "The puck, once the cup is done.",
+    "moistureGood": "Optional: the puck of your good cups tells what is normal on your machine.",
+    "roastedOn": "Roasted on",
+    "roastedHint": "Optional, often printed on the bag.",
+    "note": "A note",
+    "notePlaceholder": "A note…",
+    "see": "See the advice",
+    "store": "Add to the journal",
+    "saving": "Saving…"
+  },
+  "advice": {
+    "back": "THE JOURNAL",
+    "kicker": "THE ADVICE",
+    "question": "ONE QUESTION FIRST",
+    "dontKnow": "I don’t know",
+    "change": "{from} → {to}",
+    "lines": {
+      "grind": "Go from {from} to {to}",
+      "dose": "Go from {from} to {to}",
+      "yield": "Aim for {to} in the cup"
+    },
+    "also": "And aim for {to} in the cup, instead of {from}.",
+    "again": "Make another cup and tell me.",
+    "trends": {
+      "better": "BETTER THAN LAST TIME",
+      "worse": "NOT AS GOOD AS LAST TIME",
+      "same": "SAME AS LAST TIME"
+    },
+    "titles": {
+      "keep": "Don’t change a thing",
+      "doseUp": "Use more coffee",
+      "doseDown": "Use less coffee",
+      "distribute": "Spread the grounds better",
+      "useWdt": "Stir down to the bottom",
+      "buyWdt": "Try a WDT",
+      "level": "Tamp the coffee level",
+      "useLeveler": "Hold your tamper flat",
+      "buyLeveler": "Try a self-levelling tamper",
+      "cleanShower": "Clean the shower screen",
+      "buyScreen": "Try a puck screen",
+      "backToGood": "Go back to your good grind",
+      "finer": "Grind finer",
+      "coarser": "Grind coarser",
+      "moreYield": "Let it run longer",
+      "lessYield": "Stop earlier",
+      "singleWall": "Try a single-wall basket",
+      "enough": "You’ve tried it all"
+    },
+    "whys": {
+      "good": "You like this cup: that’s the right setting for this coffee.",
+      "basketEmpty": "{dose} is too little for your basket: the water goes through too thin a puck.",
+      "basketFull": "{dose} is too much for your basket: the coffee has no room left to swell.",
+      "soakedPuck": "A soaked puck often means a gap above the coffee: the water stays there.",
+      "channels": "The water digs channels in the coffee instead of going through all of it.",
+      "bitterFast": "Bitter though {time} is short: the water digs channels in the coffee.",
+      "oneSide": "The water goes to the side where the coffee is packed the least.",
+      "stillUneven": "The coffee is well prepared and it still runs unevenly: look at how the water comes in.",
+      "goodBefore": "Your good cup of this coffee was at {to}.",
+      "sour": "Sour: the water didn’t take enough from the coffee.",
+      "sourFast": "Sour, and {time} is short: the water goes through too fast.",
+      "sourSlow": "Sour despite {time}: a finer grind would choke the machine. More water softens the cup.",
+      "sourPreGround": "Sour: with pre-ground coffee, the yield is what you set. More water softens the cup.",
+      "sourDualWall": "Sour: with a dual-wall basket, the grind changes little. More water softens the cup.",
+      "sourGrindDone": "Sour, and the grind has given what it could. More water softens the cup.",
+      "bitter": "Bitter: the water took too much from the coffee.",
+      "bitterSlow": "Bitter, and {time} is long: the water lingers in the coffee.",
+      "bitterPreGround": "Bitter: with pre-ground coffee, the yield is what you set. The bitterness comes last.",
+      "bitterDualWall": "Bitter: with a dual-wall basket, the grind changes little. The bitterness comes last.",
+      "bitterGrindDone": "Bitter, and the grind has given what it could. The bitterness comes last.",
+      "fast": "It tastes balanced, but {time} is short: the cup lacks body.",
+      "slow": "It tastes balanced, but {time} is long for this coffee.",
+      "body": "It tastes balanced, but you don’t like the cup: less water gives more body.",
+      "dualWall": "A dual-wall basket makes the pressure instead of the coffee: it hides what the grind does.",
+      "enough": "Dose, grind and yield won’t change much more. Maybe this coffee is just like that: rate it, and move on to the next."
+    },
+    "hows": {
+      "distribute": "Break up the clumps and even out the grounds in the basket before tamping.",
+      "useWdt": "Bring the needles down to the bottom of the basket, then circle back up before tamping.",
+      "buyWdt": "A small tool with fine needles: it untangles the grounds in the basket before tamping.",
+      "level": "Rest the portafilter on a flat surface and wipe the basket’s rim before tamping.",
+      "useLeveler": "Wipe the basket’s rim and hold it flat against it as you press.",
+      "buyLeveler": "It rests on the basket’s rim and tamps straight by itself.",
+      "cleanShower": "It’s the mesh the water comes out of, above the coffee: brush it and rinse. Clogged, it sprays unevenly.",
+      "buyScreen": "A metal disc with holes that sits on the tamped coffee: it spreads the water. Get it in your basket’s diameter.",
+      "singleWall": "Its bottom lets the coffee through freely: the grind then sets everything."
+    },
+    "hints": {
+      "staleBeans": "This coffee is over two months old: it runs faster and loses flavour.",
+      "wetSuddenly": "Your pucks usually come out dry. If they stay wet, clean the machine."
+    },
+    "thisCup": "THIS CUP",
+    "set": "Set the dial to {grind}",
+    "setting": "Setting…",
+    "isSet": "THE DIAL IS ON {grind}",
+    "ok": "Got it",
+    "keepMine": "Keep my grind",
+    "owned": {
+      "wdt": "I have one",
+      "leveler": "I have one",
+      "puckScreen": "I have one"
+    },
+    "delete": "Erase this cup",
+    "deleteAsk": "Erase this cup from the journal?",
+    "deleteConfirm": "Erase"
+  },
+  "kit": {
+    "back": "PROFILE",
+    "kicker": "MY",
+    "heading": "Small gear",
+    "lead": "The journal’s advice takes it into account.",
+    "tools": "TOOLS",
+    "basket": "PORTAFILTER",
+    "yes": "YES",
+    "no": "NO",
+    "names": {
+      "wdt": "WDT",
+      "leveler": "Self-levelling tamper",
+      "puckScreen": "Puck screen",
+      "basketMm": "Diameter",
+      "basketSize": "Basket",
+      "basketG": "Made for",
+      "basketWall": "Wall"
+    },
+    "asks": {
+      "wdt": "Do you have a WDT?",
+      "leveler": "Do you have a self-levelling tamper?",
+      "puckScreen": "Do you have a puck screen?",
+      "basketMm": "How wide is your portafilter?",
+      "basketSize": "Small or large basket?",
+      "basketWall": "Single- or dual-wall basket?"
+    },
+    "hints": {
+      "wdt": "Fine needles to untangle the grounds in the basket.",
+      "leveler": "It tamps the coffee straight by itself.",
+      "puckScreen": "A metal disc with holes, set on the tamped coffee.",
+      "basketMm": "In millimetres, often in the machine’s manual.",
+      "basketSize": "Small for one cup, large for two.",
+      "basketG": "In grams, sometimes engraved on the basket’s rim.",
+      "basketWall": "Dual wall: a single small hole, seen from below."
+    },
+    "sizes": {
+      "single": "SMALL",
+      "double": "LARGE"
+    },
+    "walls": {
+      "single": "SINGLE",
+      "dual": "DUAL"
+    },
+    "fromMachine": "{mm} mm, going by your machine.",
+    "newScreen": "A puck screen changes how the coffee runs: your grind will probably need setting again."
   },
   "signIn": {
     "hello": "Hello",
@@ -402,7 +610,6 @@
     "firstNameInvalid": "Enter a first name (40 characters at most).",
     "firstNameNotSaved": "The first name couldn’t be saved. Try again.",
     "recipeIncomplete": "The recipe is incomplete: check the settings and the steps.",
-    "coffeeGone": "This coffee no longer exists.",
     "coffeeNotRemoved": "The coffee couldn’t be removed. Try again.",
     "recipeNotPublished": "The recipe couldn’t be published. Try again.",
     "recipeNotSaved": "The recipe couldn’t be saved. Try again.",
@@ -410,10 +617,15 @@
     "grindNotSaved": "The grind setting could not be saved. Try again.",
     "dialOrderNotSaved": "The order could not be saved. Try again.",
     "ratingNotSaved": "The rating could not be saved. Try again.",
-    "brewNotSaved": "The recipe could not be marked as brewed. Try again."
+    "brewNotSaved": "The recipe could not be marked as brewed. Try again.",
+    "tastingIncomplete": "First say whether the cup is good, and how it tastes.",
+    "tastingNotSaved": "The cup could not be noted. Try again.",
+    "tastingNotDeleted": "The cup could not be erased. Try again.",
+    "starsNotSaved": "Your rating could not be saved. Try again.",
+    "kitNotSaved": "Your answer could not be saved. Try again."
   },
   "desktop": {
-    "lead": "{app} keeps, for each coffee, the grind setting that suits it and the recipes to brew it. It’s made for one hand, at the counter, next to the grinder.",
+    "lead": "{app} keeps, for each coffee, the grind setting that suits it and the journal of your cups, which tells you what to change for the next one. It’s made for one hand, at the counter, next to the grinder.",
     "dial": {
       "name": "THE DIAL",
       "text": "Every coffee on the grinder’s dial, with its grind setting."

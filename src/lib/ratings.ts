@@ -1,5 +1,5 @@
 /**
- * Ratings and popularity of the partitions, and the orders a coffee's partitions can take.
+ * Ratings and popularity of the partitions, and the orders their list can take.
  * Pure: the numbers come from the database (recipe_stats), the orders are worked out here.
  */
 
@@ -19,7 +19,7 @@ export function isMark(n: unknown): n is (typeof MARKS)[number] {
   return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 5;
 }
 
-/** The orders of a coffee's partitions; "mine" keeps only mine, drafts included. */
+/** The orders of the partitions; "mine" keeps only mine, drafts included. */
 export const ORDERS = ["recent", "popular", "rated", "mine"] as const;
 export type RecipeOrder = (typeof ORDERS)[number];
 
@@ -50,7 +50,7 @@ export interface Listed {
 }
 
 /**
- * A coffee's partitions in the order asked for. Drafts only show among mine. Ties go to the
+ * The partitions in the order asked for. Drafts only show among mine. Ties go to the
  * most recent.
  */
 export function arrange<T extends Listed>(items: T[], order: RecipeOrder): T[] {

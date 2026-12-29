@@ -9,6 +9,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { LOCALE, t } from "@/i18n";
 import { TAGS } from "@/lib/auth";
+import { NO_KIT } from "@/lib/kit";
 import { NO_STATS, type RecipeStats } from "@/lib/ratings";
 import { wordStep, type StoredStep } from "@/lib/steps";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -18,10 +19,12 @@ import type {
   Coffee,
   Equipment,
   GrindScale,
+  Kit,
   Profile,
   Recipe,
   StepKind,
   RecipeStep,
+  Tasting,
 } from "./types";
 
 export interface CollectionItem {
@@ -32,19 +35,17 @@ export interface CollectionItem {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const RECIPE_COLUMNS =
-  "id, num, coffee_id, title, author_name, machine, grinder, grind, dose_g, yield_g, time_s, preinfusion_s, with_milk";
+  "id, num, title, author_name, machine, dose_g, yield_g, time_s, preinfusion_s, with_milk";
 const COFFEE_COLUMNS = "id, name, region, country, roaster, roast, barcode, weight_g";
+const ENTRY_COLUMNS = "coffee_id, num, short_code, grind, stars, roasted_on";
 
 type RecipeRow = Pick<
   Tables<"recipes">,
   | "id"
   | "num"
-  | "coffee_id"
   | "title"
   | "author_name"
   | "machine"
-  | "grinder"
-  | "grind"
   | "dose_g"
   | "yield_g"
   | "time_s"
@@ -73,6 +74,41 @@ function toCoffee(r: CoffeeRow): Coffee {
   };
 }
 
+type EntryRow = Pick<
+  Tables<"user_coffees">,
+  "coffee_id" | "num" | "short_code" | "grind" | "stars" | "roasted_on"
+>;
+
+function toEntry(r: EntryRow): CollectionEntry {
+  return {
+    coffeeId: r.coffee_id,
+    num: r.num,
+    shortCode: r.short_code,
+    grind: toGrind(r.grind),
+    stars: r.stars,
+    roastedOn: r.roasted_on,
+  };
+}
+
+/** The database checks the words (supabase/migrations: tastings). */
+function toTasting(r: Tables<"tastings">): Tasting {
+  return {
+    id: r.id,
+    coffeeId: r.coffee_id,
+    brewedOn: r.brewed_on,
+    verdict: r.verdict as Tasting["verdict"],
+    grind: toGrind(r.grind),
+    doseG: Number(r.dose_g),
+    yieldG: Number(r.yield_g),
+    timeS: r.time_s,
+    taste: r.taste as Tasting["taste"],
+    flow: r.flow as Tasting["flow"],
+    puck: r.puck as Tasting["puck"],
+    moisture: r.moisture as Tasting["moisture"],
+    note: r.note,
+  };
+}
+
 function toStoredStep(r: Tables<"recipe_steps">): StoredStep {
   return {
     id: r.id,
@@ -95,7 +131,6 @@ function toGrind(v: number | null): number | null {
 
 function toRecipe(r: RecipeRow, steps: Tables<"recipe_steps">[] = []): Recipe {
   const numbers = {
-    grind: toGrind(r.grind),
     doseG: Number(r.dose_g),
     yieldG: Number(r.yield_g),
     timeS: r.time_s,
@@ -103,12 +138,9 @@ function toRecipe(r: RecipeRow, steps: Tables<"recipe_steps">[] = []): Recipe {
   return {
     id: r.id,
     num: r.num,
-    coffeeId: r.coffee_id,
     title: r.title ?? undefined,
     author: r.author_name,
     machine: r.machine,
-    grinder: r.grinder,
-    grind: toGrind(r.grind),
     doseG: Number(r.dose_g),
     yieldG: Number(r.yield_g),
     timeS: r.time_s,
@@ -152,20 +184,12 @@ export async function getCollection(): Promise<CollectionItem[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_coffees")
-    .select(`num, short_code, grind, coffee:coffees(${COFFEE_COLUMNS})`);
+    .select(`${ENTRY_COLUMNS}, coffee:coffees(${COFFEE_COLUMNS})`);
   if (error) throw error;
 
   return data
     .filter((d) => d.coffee)
-    .map((d) => ({
-      coffee: toCoffee(d.coffee!),
-      entry: {
-        coffeeId: d.coffee!.id,
-        num: d.num,
-        shortCode: d.short_code,
-        grind: toGrind(d.grind),
-      },
-    }));
+    .map((d) => ({ coffee: toCoffee(d.coffee!), entry: toEntry(d) }));
 }
 
 /** Coffee shown first on the dial: the most recently added for now. */
@@ -203,7 +227,6 @@ async function statsOf(supabase: Client, ids: string[]): Promise<Map<string, Rec
 
 export interface RecipeDetail {
   recipe: Recipe;
-  coffee: Coffee;
   /** Written by me (then nobody rates it from my account). */
   mine: boolean;
   published: boolean;
@@ -213,7 +236,7 @@ export interface RecipeDetail {
   stored: StoredStep[];
 }
 
-/** A recipe with its steps and its coffee, and how I stand to it (mine, my rating). */
+/** A recipe with its steps, and how I stand to it (mine, my rating). */
 export async function getRecipe(id: string): Promise<RecipeDetail | null> {
   "use cache: private";
   cacheTag(TAGS.recipes, `recipe:${id}`);
@@ -225,13 +248,11 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
   const userId = claims?.claims?.sub ?? "";
   const { data, error } = await supabase
     .from("recipes")
-    .select(
-      `${RECIPE_COLUMNS}, author_id, published_at, steps:recipe_steps(*), coffee:coffees(${COFFEE_COLUMNS})`,
-    )
+    .select(`${RECIPE_COLUMNS}, author_id, published_at, steps:recipe_steps(*)`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  if (!data?.coffee) return null;
+  if (!data) return null;
 
   // RLS: only my own rating is readable.
   const rating = await supabase
@@ -244,7 +265,6 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
 
   return {
     recipe: toRecipe(data, data.steps),
-    coffee: toCoffee(data.coffee),
     mine: data.author_id === userId,
     published: Boolean(data.published_at),
     myRating: rating.data?.stars ?? null,
@@ -262,10 +282,12 @@ export async function getProfile(): Promise<Profile> {
   const userId = claims?.claims?.sub ?? "";
   const provider = (claims?.claims?.app_metadata as { provider?: string } | undefined)?.provider;
 
-  const [profile, coffees, recipes] = await Promise.all([
+  const [profile, coffees, recipes, listed] = await Promise.all([
     supabase.from("profiles").select("first_name").eq("id", userId).maybeSingle(),
     supabase.from("user_coffees").select("*", { count: "exact", head: true }),
     supabase.from("recipes").select("*", { count: "exact", head: true }).eq("author_id", userId),
+    // RLS: everyone's published ones, and mine.
+    supabase.from("recipes").select("*", { count: "exact", head: true }),
   ]);
 
   return {
@@ -273,6 +295,7 @@ export async function getProfile(): Promise<Profile> {
     authProvider: provider && provider !== "email" ? t.profile.viaSso : t.profile.viaEmail,
     coffeesCount: coffees.count ?? 0,
     recipesCount: recipes.count ?? 0,
+    listedCount: listed.count ?? 0,
     units: "g",
     lang: LOCALE.toUpperCase(),
   };
@@ -321,37 +344,7 @@ export async function getNextCoffeeNum(): Promise<number> {
   return (data?.num ?? 0) + 1;
 }
 
-export interface MyRecipe {
-  recipe: Recipe;
-  coffee: Coffee;
-  published: boolean;
-}
-
-/** My recipes: the ones you wrote, published or private, newest first. */
-export async function getMyRecipes(): Promise<MyRecipe[]> {
-  "use cache: private";
-  cacheTag(TAGS.recipes);
-  cacheLife({ stale: 300 });
-
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub ?? "";
-  const { data, error } = await supabase
-    .from("recipes")
-    .select(`${RECIPE_COLUMNS}, published_at, coffee:coffees(${COFFEE_COLUMNS})`)
-    .eq("author_id", userId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data
-    .filter((r) => r.coffee)
-    .map((r) => ({
-      recipe: toRecipe(r),
-      coffee: toCoffee(r.coffee!),
-      published: Boolean(r.published_at),
-    }));
-}
-
-/** A recipe as a coffee's page lists it (see lib/ratings.ts for the orders). */
+/** A recipe as the recipes page lists it (see lib/ratings.ts for the orders). */
 export interface ListedRecipe {
   recipe: Recipe;
   stats: RecipeStats;
@@ -362,64 +355,152 @@ export interface ListedRecipe {
   date: string;
 }
 
-export interface CoffeeRecipes {
-  coffee: Coffee;
-  /** The coffee in my collection (N°, my grind), if it is there. */
-  entry: CollectionEntry | null;
-  /** Its published recipes and my drafts, unordered. */
-  recipes: ListedRecipe[];
+/** Everyone's published recipes, and the ones I kept for me, unordered. */
+export async function getRecipes(): Promise<ListedRecipe[]> {
+  "use cache: private";
+  cacheTag(TAGS.recipes);
+  cacheLife({ stale: 300 });
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub ?? "";
+  // RLS: published recipes, and my own drafts.
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(`${RECIPE_COLUMNS}, author_id, published_at, created_at`)
+    .order("num");
+  if (error) throw error;
+
+  const stats = await statsOf(
+    supabase,
+    data.map((r) => r.id),
+  );
+  return data.map((r) => ({
+    recipe: toRecipe(r),
+    stats: stats.get(r.id) ?? NO_STATS,
+    mine: r.author_id === userId,
+    published: Boolean(r.published_at),
+    date: r.published_at ?? r.created_at,
+  }));
 }
 
-/** A coffee's recipes page: everyone's published recipes, and my drafts. */
-export async function getCoffeeRecipes(coffeeId: string): Promise<CoffeeRecipes | null> {
+/** Past cups the advice looks at; a coffee's page lists all of its own. */
+const RECENT = 60;
+
+/** My latest cups, of every coffee, latest first. */
+export async function getRecentTastings(): Promise<Tasting[]> {
   "use cache: private";
-  cacheTag(TAGS.collection, TAGS.recipes, `coffee:${coffeeId}`);
+  cacheTag(TAGS.tastings);
+  cacheLife({ stale: 300 });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tastings")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(RECENT);
+  if (error) throw error;
+  return data.map(toTasting);
+}
+
+export interface Journal {
+  coffee: Coffee;
+  entry: CollectionEntry;
+  /** Its cups, latest first. */
+  tastings: Tasting[];
+}
+
+/** A coffee of mine and the cups I noted; null when it is not on my dial. */
+export async function getJournal(coffeeId: string): Promise<Journal | null> {
+  "use cache: private";
+  cacheTag(TAGS.collection, TAGS.tastings, `coffee:${coffeeId}`);
   cacheLife({ stale: 300 });
 
   if (!UUID.test(coffeeId)) return null;
   const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub ?? "";
-  const [coffee, entry, recipes] = await Promise.all([
-    supabase.from("coffees").select(COFFEE_COLUMNS).eq("id", coffeeId).maybeSingle(),
+  // RLS: my own rows only.
+  const [mine, tastings] = await Promise.all([
     supabase
       .from("user_coffees")
-      .select("num, short_code, grind")
+      .select(`${ENTRY_COLUMNS}, coffee:coffees(${COFFEE_COLUMNS})`)
       .eq("coffee_id", coffeeId)
       .maybeSingle(),
-    // RLS: published recipes, and my own drafts.
     supabase
-      .from("recipes")
-      .select(`${RECIPE_COLUMNS}, author_id, published_at, created_at`)
+      .from("tastings")
+      .select("*")
       .eq("coffee_id", coffeeId)
-      .order("num"),
+      .order("created_at", { ascending: false }),
   ]);
-  if (coffee.error) throw coffee.error;
-  if (recipes.error) throw recipes.error;
-  if (!coffee.data) return null;
-
-  const rows = recipes.data;
-  const stats = await statsOf(
-    supabase,
-    rows.map((r) => r.id),
-  );
+  if (mine.error) throw mine.error;
+  if (tastings.error) throw tastings.error;
+  if (!mine.data?.coffee) return null;
   return {
-    coffee: toCoffee(coffee.data),
-    entry: entry.data
-      ? {
-          coffeeId,
-          num: entry.data.num,
-          shortCode: entry.data.short_code,
-          grind: toGrind(entry.data.grind),
-        }
-      : null,
-    recipes: rows.map((r) => ({
-      recipe: toRecipe(r),
-      stats: stats.get(r.id) ?? NO_STATS,
-      mine: r.author_id === userId,
-      published: Boolean(r.published_at),
-      date: r.published_at ?? r.created_at,
-    })),
+    coffee: toCoffee(mine.data.coffee),
+    entry: toEntry(mine.data),
+    tastings: tastings.data.map(toTasting),
+  };
+}
+
+export interface TastingDetail {
+  tasting: Tasting;
+  /** The cups before it, of every coffee, latest first: what its advice goes by. */
+  earlier: Tasting[];
+  /** The last one noted of its coffee: its advice is the one to try. */
+  latest: boolean;
+}
+
+/** One of my cups, and those before it. */
+export async function getTasting(id: string): Promise<TastingDetail | null> {
+  "use cache: private";
+  cacheTag(TAGS.tastings);
+  cacheLife({ stale: 300 });
+
+  if (!UUID.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tastings").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const [earlier, later] = await Promise.all([
+    supabase
+      .from("tastings")
+      .select("*")
+      .lt("created_at", data.created_at)
+      .order("created_at", { ascending: false })
+      .limit(RECENT),
+    supabase
+      .from("tastings")
+      .select("id", { count: "exact", head: true })
+      .eq("coffee_id", data.coffee_id)
+      .gt("created_at", data.created_at),
+  ]);
+  if (earlier.error) throw earlier.error;
+  if (later.error) throw later.error;
+  return {
+    tasting: toTasting(data),
+    earlier: earlier.data.map(toTasting),
+    latest: !later.count,
+  };
+}
+
+/** My small tools and basket; nothing answered yet: all null. */
+export async function getKit(): Promise<Kit> {
+  "use cache: private";
+  cacheTag(TAGS.kit);
+  cacheLife({ stale: 300 });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("kits").select("*").maybeSingle();
+  if (error) throw error;
+  if (!data) return NO_KIT;
+  return {
+    wdt: data.wdt,
+    leveler: data.leveler,
+    puckScreen: data.puck_screen,
+    basketMm: data.basket_mm,
+    basketSize: data.basket_size as Kit["basketSize"],
+    basketG: data.basket_g === null ? null : Number(data.basket_g),
+    basketWall: data.basket_wall as Kit["basketWall"],
   };
 }
 
