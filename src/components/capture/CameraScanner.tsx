@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { CheckIcon } from "@/components/icons";
 import { fill, t } from "@/i18n";
 import { frameToDataUrl } from "@/lib/capture/photo";
+import { useDesktop } from "@/lib/desktop";
 import { haptic } from "@/lib/lift";
 import styles from "./capture.module.css";
 
@@ -95,7 +96,8 @@ export interface CameraHandle {
  * The picture (a canvas fed by the hidden video) fades in once settled. A read code freezes it under
  * a confirmation (a flash, the brackets closing in, the code) until the lookup has answered; the
  * same code still in view is not read again.
- * The camera stops when the screen is left (Next keeps hidden routes mounted: effects clean up).
+ * The camera stops when the screen is left (Next keeps hidden routes mounted: effects clean up),
+ * and is not asked for while a computer hides the app (DesktopGate).
  */
 export function CameraScanner({
   ref,
@@ -125,6 +127,8 @@ export function CameraScanner({
   const lastRef = useRef<string | null>(null);
   const [state, setState] = useState<CameraState>("starting");
   const [caught, setCaught] = useState<string | null>(null);
+  // Hidden until known: nobody is asked for a camera they would not see.
+  const hidden = useDesktop(true);
 
   const onStateRef = useRef(onState);
   useEffect(() => {
@@ -155,6 +159,7 @@ export function CameraScanner({
   }));
 
   useEffect(() => {
+    if (hidden) return;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopDrawing: (() => void) | undefined;
@@ -232,8 +237,11 @@ export function CameraScanner({
       clearTimeout(timer);
       stopDrawing?.();
       stream?.getTracks().forEach((t) => t.stop());
+      // Shown again, it starts over: the picture hidden until it has settled, no code held.
+      setState("starting");
+      setCaught(null);
     };
-  }, []);
+  }, [hidden]);
 
   if (state === "unavailable") return <>{fallback}</>;
   return (

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { fakeCamera } from "./capture-helpers";
 import { GUJI } from "./routes";
 import { fill, t } from "./text";
 
@@ -73,6 +74,45 @@ test.describe("on a computer", () => {
     const stopped = await clears();
     await page.waitForTimeout(500);
     expect(await clears()).toBe(stopped);
+  });
+
+  test("the add-coffee camera films only while the app shows", async ({ page }) => {
+    await fakeCamera(page);
+    await page.addInitScript(() => {
+      const { streams } = Object.assign(window, { streams: [] as MediaStream[] });
+      const devices = navigator.mediaDevices;
+      const open = devices.getUserMedia;
+      devices.getUserMedia = async (constraints) => {
+        const stream = await open(constraints);
+        streams.push(stream);
+        return stream;
+      };
+    });
+    /** Times the camera was asked for, and how many of those still film. */
+    const camera = () =>
+      page.evaluate(() => {
+        const { streams } = window as unknown as { streams: MediaStream[] };
+        return { asked: streams.length, filming: streams.filter((s) => s.active).length };
+      });
+    const filming = async () => (await camera()).filming;
+    const gate = page.getByRole("heading", { level: 2, name: t.desktop.try });
+    const picture = page.locator("video + canvas");
+
+    await page.goto("/add");
+    await expect(gate).toBeVisible();
+    await page.waitForTimeout(1000); // time enough for the hidden screen to ask
+    expect(await camera()).toEqual({ asked: 0, filming: 0 });
+
+    // The window made as narrow as a phone: the app shows, and films. Wide again, it stops.
+    for (let round = 0; round < 2; round++) {
+      await page.setViewportSize({ width: 430, height: 800 });
+      await expect(picture).toHaveCSS("opacity", "1");
+      expect(await filming()).toBe(1);
+
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(gate).toBeVisible();
+      await expect.poll(filming).toBe(0);
+    }
   });
 
   test("a narrow window keeps the app", async ({ page }) => {
