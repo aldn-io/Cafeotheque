@@ -25,6 +25,10 @@ test.describe("on a computer", () => {
     await expect(grind).not.toHaveText(first!, { timeout: 6000 });
 
     await page.evaluate(() => document.fonts.ready);
+    // The new coffee fades in: mid-fade, axe would measure a paler text.
+    await page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+    );
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => v.id)).toEqual([]);
   });
