@@ -26,7 +26,7 @@ async function owner(browser: Browser, baseURL: string, coffees: string[]) {
 }
 
 const mine = (authorId: string) =>
-  admin().from("recipes").select("title, published_at").eq("author_id", authorId);
+  admin().from("recipes").select("title, published_at").eq("author_id", authorId).order("num");
 
 /** A title only this account uses: every project and retry writes in the same list. */
 const titled = (words: string, account: { id: string }) => `${words} ${account.id.slice(0, 6)}`;
