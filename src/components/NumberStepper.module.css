@@ -10,6 +10,7 @@
 }
 
 .row {
+  container-type: inline-size;
   width: 100%;
   display: flex;
   align-items: center;
@@ -28,18 +29,19 @@
 }
 
 .value {
-  min-width: 0;
+  flex: none;
   min-height: var(--touch);
   display: flex;
   align-items: center;
   gap: 0.2em;
-  font-size: min(24px, 6vw);
+  /* As big as fits; 16 px at least: under that, iOS zooms in on the field. */
+  font-size: max(16px, min(24px, 6vw, (100cqi - 2 * var(--touch) - 6px) / var(--ems)));
   white-space: nowrap;
 }
 
 .value input {
+  flex: none;
   box-sizing: content-box;
-  min-width: 0;
   padding: 0 1px;
   border: 0;
   border-bottom: 1px solid transparent;
@@ -54,4 +56,36 @@
 
 .value input:focus-visible {
   border-bottom-color: var(--ink);
+}
+
+/* In place of − value + when it is not known. */
+.none {
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  font-size: min(24px, 6vw);
+}
+
+.unknown {
+  position: relative;
+  min-height: 30px;
+  margin: 4px 0 6px;
+  padding: 0 10px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* A full-size target around the small pill. */
+.unknown::after {
+  content: "";
+  position: absolute;
+  inset: calc((30px - var(--touch)) / 2) -10px;
+}
+
+.unknown[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper-raised);
 }

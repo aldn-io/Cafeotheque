@@ -8,7 +8,7 @@ import { NumberStepper } from "@/components/NumberStepper";
 import { Screen } from "@/components/Screen";
 import type { Tasting } from "@/data/types";
 import { t, type ErrorKey } from "@/i18n";
-import { isFilter } from "@/lib/advice";
+import { isFilter, USUAL_TIME } from "@/lib/advice";
 import { GRIND_MAX, GRIND_STEP } from "@/lib/dial";
 import { directed } from "@/lib/directed";
 import { localDay } from "@/lib/journal";
@@ -164,8 +164,6 @@ function Fields({
             unit={t.units.g}
             value={s.doseG}
             onChange={set("doseG")}
-            step={0.5}
-            precision={0.1}
             min={1}
             max={100}
           />
@@ -174,6 +172,7 @@ function Fields({
             unit={t.units.g}
             value={s.yieldG}
             onChange={set("yieldG")}
+            start={s.doseG * 2}
             precision={0.1}
             min={1}
             max={2000}
@@ -183,6 +182,7 @@ function Fields({
             unit={t.units.s}
             value={s.timeS}
             onChange={set("timeS")}
+            start={USUAL_TIME}
             min={1}
             max={3600}
           />

@@ -15,7 +15,7 @@ const Answers = z
     puckScreen: z.boolean().nullable(),
     basketMm: z.number().int().min(40).max(70).nullable(),
     basketSize: z.enum(["single", "double"]).nullable(),
-    basketG: z.number().min(BASKET_G.min).max(BASKET_G.max).nullable(),
+    basketG: z.number().int().min(BASKET_G.min).max(BASKET_G.max).nullable(),
     basketWall: z.enum(["single", "dual"]).nullable(),
   })
   .partial();

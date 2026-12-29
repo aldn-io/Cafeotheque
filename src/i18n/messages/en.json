@@ -338,7 +338,7 @@
     "list": "Cups of this coffee",
     "toTry": "TO TRY",
     "settled": "YOUR SETTING",
-    "settings": "{grind} · {dose} → {yield} g · {time}",
+    "weights": "{dose} → {yield} g",
     "remove": "Take off my dial",
     "removeAsk": "Take {coffee} off your dial? Your rating and its journal go with it.",
     "removeConfirm": "Take off"
@@ -388,6 +388,7 @@
       "dryish": "RATHER DRY",
       "dry": "DRY"
     },
+    "unknown": "I DON’T KNOW",
     "moistureHint": "The puck, once the cup is done.",
     "moistureGood": "Optional: the puck of your good cups tells what is normal on your machine.",
     "roastedOn": "Roasted on",
@@ -473,6 +474,10 @@
       "cleanShower": "It’s the mesh the water comes out of, above the coffee: brush it and rinse. Clogged, it sprays unevenly.",
       "buyScreen": "A metal disc with holes that sits on the tamped coffee: it spreads the water. Get it in your basket’s diameter.",
       "singleWall": "Its bottom lets the coffee through freely: the grind then sets everything."
+    },
+    "byEye": {
+      "moreYield": "By eye: a little more coffee in the cup.",
+      "lessYield": "By eye: a little less coffee in the cup."
     },
     "hints": {
       "staleBeans": "This coffee is over two months old: it runs faster and loses flavour.",

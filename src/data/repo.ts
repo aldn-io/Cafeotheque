@@ -99,7 +99,7 @@ function toTasting(r: Tables<"tastings">): Tasting {
     verdict: r.verdict as Tasting["verdict"],
     grind: toGrind(r.grind),
     doseG: Number(r.dose_g),
-    yieldG: Number(r.yield_g),
+    yieldG: r.yield_g === null ? null : Number(r.yield_g),
     timeS: r.time_s,
     taste: r.taste as Tasting["taste"],
     flow: r.flow as Tasting["flow"],

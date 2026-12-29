@@ -53,7 +53,7 @@ user_coffees    user_id, coffee_id, num (N° in the user's collection), short_co
                 grind (my setting for it, since 2026-12-01; null: bought pre-ground, since 2026-12-15), added_at,
                 stars (1–5, mine only), roasted_on   -- since 2026-12-29
 tastings        id, user_id, coffee_id, brewed_on, verdict ('bad'|'fair'|'good'), grind (null: pre-ground),
-                dose_g, yield_g, time_s, taste, flow, puck, moisture, note   -- a cup in my journal, since 2026-12-29
+                dose_g (whole grams), yield_g, time_s (null: not weighed, not timed), taste, flow, puck, moisture, note   -- a cup in my journal, since 2026-12-29
 kits            user_id, wdt, leveler, puck_screen, basket_mm, basket_size, basket_g, basket_wall
                 -- one row per user, since 2026-12-29; null: never answered
 recipes         id, num (one numbering for all), coffee_id (null since 2026-12-29: no longer tied to a coffee), author_id, title, machine,   -- label snapshotted, shared
@@ -324,7 +324,8 @@ Open:
 - **Le conseil** (`/tasting/[id]`): fixed rules in `lib/advice.ts`, no AI. One change at a time, the most telling first; « Mettre le cadran sur 12 » saves the grind. A tool is suggested only for a problem it fixes, seen more than once, and never one I own.
 - **Petit matériel** (`/profile/kit`): WDT, self-levelling tamper, puck screen, basket. An answer left out is asked on the advice screen, at the moment it changes the advice (« Je ne sais pas » skips it).
 - **Dose and portafilter:** the diameter comes from the machine's model (`lib/kit.ts`) or from me; a dose outside the basket's range is corrected before the grind.
-- Migration `20261229120000_tastings.sql`; apply it (`npm run k8s:db`) before rolling out the app.
+- **No scale, no timer:** « Je ne sais pas » under SORTIE and TEMPS; it stays for the next cups. The rules that need them stay quiet, and a yield to change is said without figures. Doses are whole grams everywhere, advice included.
+- Migrations `20261229120000_tastings.sql` and `20261229170000_cup_unknowns.sql`; apply them (`npm run k8s:db`) before rolling out the app.
 
 ### P6 — Deploy
 - **Kubernetes (2026-12-01):** Supabase runs in the cluster too, with Helm: the supabase-community operator once, and one `supabase-project` release per app with its own Postgres (this app's: `cafeotheque`), e-mails sent through an SMTP server (`npm run k8s:smtp`, `npm run k8s:supabase`). Once main is green, GitHub builds the arm64 image and pushes it to GHCR; next to the cluster, `npm run k8s:follow` pulls each new build and rolls it out (`npm run k8s:deploy`, with an account limited to the app's namespace); `npm run k8s:db` applies the migrations (`deploy/README.md`). Supabase settings are read at run time (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, no longer `NEXT_PUBLIC_`), so one image runs against any Supabase.

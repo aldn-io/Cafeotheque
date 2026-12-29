@@ -5,7 +5,7 @@ import { Screen } from "@/components/Screen";
 import { before, getAdviceContext } from "@/data/advice";
 import { getEquipment, getJournal, getKit, getRecentTastings } from "@/data/repo";
 import { t } from "@/i18n";
-import { advise, nextSettings } from "@/lib/advice";
+import { advise, nextSettings, USUAL_TIME } from "@/lib/advice";
 import { requireProfile } from "@/lib/auth";
 import { doseRange, machineDiameter } from "@/lib/kit";
 import { TasteForm } from "./TasteForm";
@@ -39,7 +39,13 @@ async function Taste({ params }: { params: PageProps<"/coffee/[id]/taste">["para
   } else {
     const [kit, equipment] = await Promise.all([getKit(), getEquipment()]);
     const { usual } = doseRange(kit, kit.basketMm ?? machineDiameter(equipment));
-    settings = { doseG: usual, yieldG: usual * 2, timeS: 28 };
+    // Not weighed or timed last time, whatever the coffee: not this time either.
+    const [other] = recent;
+    settings = {
+      doseG: usual,
+      yieldG: other?.yieldG === null ? null : usual * 2,
+      timeS: other?.timeS === null ? null : USUAL_TIME,
+    };
   }
 
   return (
