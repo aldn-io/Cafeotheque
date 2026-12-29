@@ -42,7 +42,7 @@
   color: var(--muted);
 }
 
-/* The way to this coffee's recipes, and the sort switch on the same line. */
+/* The way to this coffee's journal, and the sort switch on the same line. */
 .links {
   margin-top: 20px;
   display: flex;

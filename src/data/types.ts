@@ -28,6 +28,49 @@ export interface CollectionEntry {
   shortCode: string; // 2 letters on the dial marker
   /** The user's setting for it, on their own grinder: what the dial answers. Null: pre-ground. */
   grind: number | null;
+  /** What I think of it, 1 to 5; null: not rated. */
+  stars: number | null;
+  /** When the bag was roasted (YYYY-MM-DD), if I said so. */
+  roastedOn: string | null;
+}
+
+export type Verdict = "bad" | "fair" | "good";
+export type Taste = "sour" | "balanced" | "bitter";
+/** How the coffee ran out of the portafilter. */
+export type Flow = "even" | "one_side" | "spurts";
+/** What the spent puck looked like. */
+export type Puck = "flat" | "tilted" | "holed";
+export type Moisture = "soaked" | "wet" | "dryish" | "dry";
+
+/** A cup noted in a coffee's journal. Null: not answered. */
+export interface Tasting {
+  id: string;
+  coffeeId: string;
+  /** The day, where the user was (YYYY-MM-DD). */
+  brewedOn: string;
+  verdict: Verdict;
+  grind: number | null; // null: pre-ground
+  doseG: number;
+  yieldG: number;
+  timeS: number;
+  taste: Taste | null;
+  flow: Flow | null;
+  puck: Puck | null;
+  moisture: Moisture | null;
+  note: string | null;
+}
+
+/** The user's small tools and basket. Null: never answered, so the app may ask. */
+export interface Kit {
+  wdt: boolean | null;
+  leveler: boolean | null;
+  puckScreen: boolean | null;
+  /** Portafilter diameter; null: go by the machine's model (lib/kit.ts). */
+  basketMm: number | null;
+  basketSize: "single" | "double" | null;
+  /** The dose the basket is made for. */
+  basketG: number | null;
+  basketWall: "single" | "dual" | null;
 }
 
 /** What the 3D cup shows at a step (0–1 except fill, 0–100). */
@@ -63,16 +106,16 @@ export interface RecipeStep {
   cup?: CupState;
 }
 
-/** Shared recipe. Equipment labels are snapshotted at publish time. */
+/**
+ * Shared recipe, for any coffee: no grind, which depends on the coffee and the grinder. The
+ * machine's label is snapshotted at publish time.
+ */
 export interface Recipe {
   id: string;
-  num: number; // per-coffee number
-  coffeeId: string;
+  num: number; // in the order they were written, everyone's
   title?: string;
   author: string;
   machine: string; // "Sage Bambino Plus"
-  grinder: string; // "DF54 V4"
-  grind: number | null; // null: written for pre-ground coffee
   doseG: number;
   yieldG: number;
   timeS: number;
@@ -96,7 +139,8 @@ export interface Profile {
   firstName: string;
   authProvider: string;
   coffeesCount: number;
-  recipesCount: number;
+  recipesCount: number; // written by me
+  listedCount: number; // on the recipes page: everyone's published ones, and mine
   units: "g";
   lang: string; // the app's language code, shown upper-case
 }

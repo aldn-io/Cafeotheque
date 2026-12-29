@@ -2,8 +2,9 @@
  * Local demo data: the mockup's coffees and recipes, two users.
  *   npm run db:seed        (needs `npx supabase start` and .env.local)
  *
- * - Antonin: the mockup's collection (4 coffees), machine + grinder, 4 recipes.
- * - Camille: Guji in her collection, her own grinder, the 3 other recipes of Guji.
+ * - Antonin: the mockup's collection (4 coffees), machine + grinder, 4 recipes, stars and cups in
+ *   the journals of Guji and Huila.
+ * - Camille: Guji in her collection, her own grinder, 3 other recipes.
  * Idempotent: rows have fixed ids and are upserted; only the two seed users are touched.
  */
 import { createClient } from "@supabase/supabase-js";
@@ -11,7 +12,7 @@ import data from "../src/data/fixtures.json" with { type: "json" };
 import type { StoredRecipe } from "../src/data/fixtures.ts";
 import type { CollectionEntry, Coffee, Equipment } from "../src/data/types.ts";
 import type { Database, Json } from "../src/lib/supabase/database.types.ts";
-import { coffeeId, recipeId, SEED_USERS, seedId, type SeedUser } from "./seed-ids.ts";
+import { coffeeId, recipeId, SEED_USERS, seedId, tastingId, type SeedUser } from "./seed-ids.ts";
 
 /** Demo content (src/data/fixtures.json), as stored: generated steps by kind only. */
 const fx = {
@@ -57,7 +58,7 @@ async function ensureUser(key: SeedUser): Promise<string> {
   return id;
 }
 
-/** Fixture recipes and who wrote them. The other recipes of Guji are Camille's. */
+/** Fixture recipes and who wrote them. */
 const AUTHORS: Record<string, SeedUser> = {
   "guji-1": "antonin",
   "cerrado-1": "antonin",
@@ -90,7 +91,6 @@ async function main() {
   );
 
   // Equipment: Antonin's from the mockup; Camille gets her own grinder (private to her).
-  const grinderScale = fx.equipment.find((e) => e.type === "grinder")?.grindScale ?? null;
   const equipment = [
     ...fx.equipment.map((e) => ({
       id: seedId(`equipment:antonin:${e.shelfSlot}`),
@@ -193,20 +193,16 @@ async function main() {
     check(await db.auth.admin.deleteUser(u.id), `delete ${u.email}`);
   }
 
-  // Recipes in fixture order, so the per-coffee N° match the mockup (triggers number and sign them).
+  // Recipes in fixture order, so the first N° match the mockup (triggers number and sign them).
   // Published a minute apart, in that order: "most recent" lists them backwards.
   for (const [i, r] of fx.recipes.entries()) {
     const id = recipeId(r.id);
     check(
       await db.from("recipes").upsert({
         id,
-        coffee_id: coffeeId(r.coffeeId),
         author_id: users[AUTHORS[r.id] ?? "antonin"],
         title: r.title ?? null,
         machine: r.machine,
-        grinder: r.grinder,
-        grinder_scale: grinderScale as Json,
-        grind: r.grind,
         dose_g: r.doseG,
         yield_g: r.yieldG,
         time_s: r.timeS,
@@ -235,7 +231,7 @@ async function main() {
     );
   }
 
-  // Ratings and brews, so a coffee's orders differ. On Guji, Antonin rated Camille's Allongé
+  // Ratings and brews, so the list's orders differ. Antonin rated Camille's Allongé
   // (5) and Ristretto (4), and brewed the Ristretto and the Cortado: most brewed is the
   // Ristretto, best rated the Allongé. Nobody rates guji-1 (the Detail mockup shows none).
   const seedUsers = [users.antonin, users.camille];
@@ -268,6 +264,8 @@ async function main() {
           num: e.num,
           short_code: e.shortCode,
           grind: e.grind,
+          stars: e.stars,
+          roasted_on: e.roastedOn,
           // N° 01 (Guji) most recent, so the dial opens on it as in the mockup.
           added_at: new Date(Date.now() - e.num * 60_000).toISOString(),
         })),
@@ -277,6 +275,8 @@ async function main() {
           num: 1,
           short_code: "GU",
           grind: 15, // her grinder, Guji as she writes it (guji-2)
+          stars: null,
+          roasted_on: null,
           // A bulk upsert sends every column for every row: no default would apply.
           added_at: new Date().toISOString(),
         },
@@ -284,6 +284,35 @@ async function main() {
       { onConflict: "user_id,coffee_id" },
     ),
     "collections",
+  );
+
+  // Antonin's journals: exactly these cups. Nobody has said anything of their small tools yet.
+  check(await db.from("tastings").delete().in("user_id", seeded), "clean tastings");
+  check(await db.from("kits").delete().in("user_id", seeded), "clean kits");
+  check(
+    await db.from("tastings").insert(
+      data.tastings.map((c) => {
+        const at = new Date(Date.now() - c.daysAgo * 86_400_000 - 60_000).toISOString();
+        return {
+          id: tastingId(c.id),
+          user_id: users.antonin,
+          coffee_id: coffeeId(c.coffeeId),
+          brewed_on: at.slice(0, 10),
+          created_at: at,
+          verdict: c.verdict,
+          grind: c.grind,
+          dose_g: c.doseG,
+          yield_g: c.yieldG,
+          time_s: c.timeS,
+          taste: c.taste,
+          flow: c.flow,
+          puck: c.puck,
+          moisture: c.moisture,
+          note: c.note,
+        };
+      }),
+    ),
+    "tastings",
   );
 
   console.log(

@@ -38,7 +38,7 @@
   color: var(--muted);
 }
 
-/* Where the dial's « Les partitions » link sits. */
+/* Where the dial's « Le carnet » link sits. */
 .kicker {
   margin-top: 20px;
   min-height: var(--touch);
@@ -83,63 +83,64 @@
   }
 }
 
+.stars {
+  padding: 0 var(--gutter);
+}
+
+/* The marks' touch targets are wider than the stars: the first star lines up with the text. */
+.stars > fieldset > div {
+  margin-left: -8px;
+}
+
+.error {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--danger-text);
+}
+
 .empty {
-  margin: 4px var(--gutter) 0;
+  margin: 16px var(--gutter) 0;
   max-width: 32ch;
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink-soft);
 }
 
-.remove {
-  margin-top: 28px;
-  padding: 0 var(--gutter);
+/* The latest advice: a ticket, like the ones the add-coffee screen prints. */
+.ticket {
+  position: relative;
+  margin: 16px var(--gutter) 0;
+  padding: 14px 48px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--paper-raised);
+  border-radius: var(--r-ticket);
+}
+
+.ticketTitle {
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.arrow {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  translate: 0 -50%;
 }
 
 .section {
-  margin-top: 0;
   padding: 0 var(--gutter);
-}
-
-/* Like the dial's sort switch (app/DialScreen.module.css). */
-.sort {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-}
-
-.sort svg {
-  flex: none;
-}
-
-.sortOption {
-  height: var(--touch);
-  padding: 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-}
-
-.sortOption[aria-pressed="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
-}
-
-.none {
-  margin-top: 16px;
-  font-size: 14px;
-  color: var(--ink-soft);
 }
 
 .list {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 20px 0 0;
   padding: 0;
 }
 
-/* Each recipe: a row on the staff, rules between them (as in my recipes, app/recipes). */
+/* Each cup: a row on the staff, rules between them (as the recipes, app/recipes). */
 .row {
   display: flex;
   flex-direction: column;
@@ -152,17 +153,34 @@ li:last-child .row {
   border-bottom: 1px solid var(--rule);
 }
 
+.verdict {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-s);
+}
+
 .name {
-  font-size: 30px;
+  font-size: 26px;
   line-height: 1.05;
 }
 
 .meta {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-xs);
   font-family: var(--ff-mono);
   font-size: 12px;
+}
+
+.note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.remove {
+  margin-top: 28px;
+  padding: 0 var(--gutter);
 }
 
 .actions {

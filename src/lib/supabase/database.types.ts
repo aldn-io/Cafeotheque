@@ -174,6 +174,48 @@ export type Database = {
           },
         ];
       };
+      kits: {
+        Row: {
+          basket_g: number | null;
+          basket_mm: number | null;
+          basket_size: string | null;
+          basket_wall: string | null;
+          leveler: boolean | null;
+          puck_screen: boolean | null;
+          user_id: string;
+          wdt: boolean | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          basket_g?: number | null;
+          basket_mm?: number | null;
+          basket_size?: string | null;
+          basket_wall?: string | null;
+          leveler?: boolean | null;
+          puck_screen?: boolean | null;
+          user_id?: string;
+          wdt?: boolean | null;
+        };
+        Update: {
+          basket_g?: number | null;
+          basket_mm?: number | null;
+          basket_size?: string | null;
+          basket_wall?: string | null;
+          leveler?: boolean | null;
+          puck_screen?: boolean | null;
+          user_id?: string;
+          wdt?: boolean | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "kits_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           active_grinder_id: string | null;
@@ -339,7 +381,7 @@ export type Database = {
         Row: {
           author_id: string;
           author_name: string;
-          coffee_id: string;
+          coffee_id: string | null;
           created_at: string;
           dose_g: number;
           grind: number | null;
@@ -359,7 +401,7 @@ export type Database = {
         Insert: {
           author_id?: string;
           author_name?: string;
-          coffee_id: string;
+          coffee_id?: string | null;
           created_at?: string;
           dose_g: number;
           grind?: number | null;
@@ -378,7 +420,7 @@ export type Database = {
         Update: {
           author_id?: string;
           author_name?: string;
-          coffee_id?: string;
+          coffee_id?: string | null;
           created_at?: string;
           dose_g?: number;
           grind?: number | null;
@@ -411,13 +453,78 @@ export type Database = {
           },
         ];
       };
+      tastings: {
+        Row: {
+          brewed_on: string;
+          coffee_id: string;
+          created_at: string;
+          dose_g: number;
+          flow: string | null;
+          grind: number | null;
+          id: string;
+          moisture: string | null;
+          note: string | null;
+          puck: string | null;
+          taste: string | null;
+          time_s: number;
+          user_id: string;
+          verdict: string;
+          yield_g: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          brewed_on?: string;
+          coffee_id: string;
+          created_at?: string;
+          dose_g: number;
+          flow?: string | null;
+          grind?: number | null;
+          id?: string;
+          moisture?: string | null;
+          note?: string | null;
+          puck?: string | null;
+          taste?: string | null;
+          time_s: number;
+          user_id?: string;
+          verdict: string;
+          yield_g: number;
+        };
+        Update: {
+          brewed_on?: string;
+          coffee_id?: string;
+          created_at?: string;
+          dose_g?: number;
+          flow?: string | null;
+          grind?: number | null;
+          id?: string;
+          moisture?: string | null;
+          note?: string | null;
+          puck?: string | null;
+          taste?: string | null;
+          time_s?: number;
+          user_id?: string;
+          verdict?: string;
+          yield_g?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tastings_user_coffee_fkey";
+            columns: ["user_id", "coffee_id"];
+            isOneToOne: false;
+            referencedRelation: "user_coffees";
+            referencedColumns: ["user_id", "coffee_id"];
+          },
+        ];
+      };
       user_coffees: {
         Row: {
           added_at: string;
           coffee_id: string;
           grind: number | null;
           num: number;
+          roasted_on: string | null;
           short_code: string;
+          stars: number | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -426,7 +533,9 @@ export type Database = {
           coffee_id: string;
           grind?: number | null;
           num: number;
+          roasted_on?: string | null;
           short_code: string;
+          stars?: number | null;
           user_id?: string;
         };
         Update: {
@@ -434,7 +543,9 @@ export type Database = {
           coffee_id?: string;
           grind?: number | null;
           num?: number;
+          roasted_on?: string | null;
           short_code?: string;
+          stars?: number | null;
           user_id?: string;
         };
         Relationships: [
@@ -478,11 +589,11 @@ export type Database = {
       capture_invited: { Args: Record<PropertyKey, never>; Returns: boolean };
       publish_recipe: {
         Args: {
-          p_coffee_id: string;
+          p_coffee_id?: string;
           p_dose_g: number;
-          p_grind: number;
-          p_grinder: string;
-          p_grinder_scale: Json;
+          p_grind?: number;
+          p_grinder?: string;
+          p_grinder_scale?: Json;
           p_machine: string;
           p_preinfusion_s: number;
           p_publish?: boolean;

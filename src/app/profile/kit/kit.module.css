@@ -1,0 +1,89 @@
+.top {
+  padding: 22px var(--gutter) 0;
+}
+
+.header {
+  padding: 8px var(--gutter) 0;
+}
+
+.title {
+  margin-top: 2px;
+  font-size: clamp(44px, 15vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -1px;
+}
+
+.lead {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.form {
+  padding: 28px var(--gutter) calc(32px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.notice {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.dose {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.input {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input input {
+  width: 6ch;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--stroke) solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.input input:focus-visible {
+  outline: none;
+  border-bottom-width: 2px;
+}
+
+.error {
+  font-size: 14px;
+  color: var(--danger-text);
+}

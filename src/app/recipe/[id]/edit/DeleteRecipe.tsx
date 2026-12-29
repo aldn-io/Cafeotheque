@@ -7,8 +7,8 @@ import { directed } from "@/lib/directed";
 import { BACK } from "@/lib/transitions";
 import { deleteRecipe, type DeleteState } from "./actions";
 
-/** « Supprimer la partition »: one of mine, asked first; done, its coffee's recipes slide back in. */
-export function DeleteRecipe({ recipeId, coffeeId }: { recipeId: string; coffeeId: string }) {
+/** « Supprimer la partition »: one of mine, asked first; done, the recipes slide back in. */
+export function DeleteRecipe({ recipeId }: { recipeId: string }) {
   const [state, remove, removing] = useActionState(
     (prev: DeleteState, form: FormData) => directed(BACK, () => deleteRecipe(prev, form), prev),
     {},
@@ -23,7 +23,6 @@ export function DeleteRecipe({ recipeId, coffeeId }: { recipeId: string; coffeeI
       error={state.error && t.errors[state.error]}
     >
       <input type="hidden" name="recipe" value={recipeId} />
-      <input type="hidden" name="coffee" value={coffeeId} />
     </Confirm>
   );
 }

@@ -50,9 +50,14 @@ equipment       id, user_id, type ('machine'|'grinder'|'scale'|'kettle'|'other')
 coffees         id, barcode (unique, nullable), name, region and country ("" when not known), roaster, roast ('claire'|'moyenne'|'foncée'),
                 process, weight_g, photo_path, source ('registry'|'photo'|'manual'), created_by   -- shared
 user_coffees    user_id, coffee_id, num (N° in the user's collection), short_code (2 letters),
-                grind (my setting for it, since 2026-12-01; null: bought pre-ground, since 2026-12-15), added_at
-recipes         id, coffee_id, author_id, title, machine_label, grinder_label,   -- labels snapshotted, shared
-                grinder_scale jsonb, grind (null: for pre-ground coffee), dose_g, yield_g, time_s, preinfusion_s,
+                grind (my setting for it, since 2026-12-01; null: bought pre-ground, since 2026-12-15), added_at,
+                stars (1–5, mine only), roasted_on   -- since 2026-12-29
+tastings        id, user_id, coffee_id, brewed_on, verdict ('bad'|'fair'|'good'), grind (null: pre-ground),
+                dose_g, yield_g, time_s, taste, flow, puck, moisture, note   -- a cup in my journal, since 2026-12-29
+kits            user_id, wdt, leveler, puck_screen, basket_mm, basket_size, basket_g, basket_wall
+                -- one row per user, since 2026-12-29; null: never answered
+recipes         id, num (one numbering for all), coffee_id (null since 2026-12-29: no longer tied to a coffee), author_id, title, machine,   -- label snapshotted, shared
+                grinder, grinder_scale, grind (unused since 2026-12-29: a recipe gives no grind), dose_g, yield_g, time_s, preinfusion_s,
                 published_at (null: kept for the author), created_at
 recipe_steps    id, recipe_id, position, kind ('step'|'extra'|'note'),
                 at_s (nullable), time_label, label, note, extra_object ('chocolate'|null),
@@ -61,7 +66,7 @@ recipe_ratings  recipe_id, user_id, stars (1–5), rated_at          -- since 20
 recipe_brews    recipe_id, user_id, brewed_at   -- guided mode finished, one row per person
 ```
 
-RLS: `coffees`, `recipes`, `recipe_steps` readable by every signed-in user, writable by author; `equipment`, `user_coffees`, `profiles` owner-only. `recipe_ratings` and `recipe_brews` owner-only (a rating only on someone else's published recipe); the lists read totals through `recipe_stats()`.
+RLS: `coffees`, `recipes`, `recipe_steps` readable by every signed-in user, writable by author; `equipment`, `user_coffees`, `tastings`, `kits`, `profiles` owner-only. `recipe_ratings` and `recipe_brews` owner-only (a rating only on someone else's published recipe); the lists read totals through `recipe_stats()`.
 
 ## 3. Domain logic (pure TS, unit-tested first)
 
@@ -69,20 +74,24 @@ RLS: `coffees`, `recipes`, `recipe_steps` readable by every signed-in user, writ
 - `lib/cup.ts` — `cupStates(steps)` generalising the handoff table (prep → 0 %, shot start → ~14 %, interpolate to 90 % at the last step; crema follows fill; steam ramps on last steps; `extra_object` adds the chocolate, which melts across extraction). `cup_override` wins when set. Frame-time spring: `stepSpring(state, target, dt)`.
 - `lib/recipe.ts` — ratio `« 1:2,0 »` (fr-FR comma), time labels, a recipe's name and list line (the extraction curve went with the recipe sheet, 2026-12-03).
 - `lib/format.ts` — fr-FR number/units helpers.
+- `lib/advice.ts` — `advise(cup, context)`: what to change after a cup, from fixed rules (no AI). `lib/kit.ts` — portafilter diameter from the machine's model, dose range of a basket. `lib/journal.ts` — a cup and its advice in words.
 
 ## 4. Routes
 
 | Route | Screen |
 | --- | --- |
 | `/` | Le cadran (the dial) |
-| `/coffee/[id]` | A coffee's recipes: mine, then other people's (not in mockup, 2026-12-01) |
-| `/coffee/[id]/write` | Écrire ma partition from scratch, at my grind for that coffee |
+| `/coffee/[id]` | Le carnet: my stars for a coffee, what to try next, my cups (not in mockup, 2026-12-29; its recipes before that) |
+| `/coffee/[id]/taste` | Noter une tasse: verdict, taste, settings, flow, puck |
+| `/tasting/[id]` | Le conseil for a cup, after a question about my gear when the answer matters |
 | `/recipe/[id]` | Jouer la partition (guided mode; no recipe sheet since 2026-12-03, `/recipe/[id]/play` redirects here) |
-| `/recipe/[id]/edit` | Écrire ma partition (new recipe for that coffee, prefilled from `[id]`) |
+| `/recipe/[id]/edit` | Écrire ma partition (my own in place, or a new one prefilled from `[id]`) |
 | `/add` | L'étiquette (add a coffee: code / photo / manual) |
 | `/profile` | Le comptoir (the counter) |
 | `/profile/add` | Le cartel (add equipment) |
-| `/recipes` | Mes partitions (not in mockup) |
+| `/profile/kit` | Petit matériel: WDT, self-levelling tamper, puck screen, portafilter (not in mockup) |
+| `/recipes` | Les partitions: everyone's and mine, whatever the coffee (not in mockup) |
+| `/recipes/write` | Écrire ma partition from scratch |
 | `/sign-in`, `/welcome` | Sign-in, first name (not in mockup) |
 | `api/identify-equipment`, `api/read-bag` | Claude calls (POST image → JSON) |
 
@@ -106,13 +115,14 @@ Same physical language as the screens: objects carry over from one screen to the
 
 | From → To | Shared element(s) | Rest of the screen |
 | --- | --- | --- |
-| Cadran ⇄ Partitions du café | Held in place (2026-12-04, owner's request): the top row (brand and avatar ⇄ « ← CADRAN » and the grind) and the coffee block (country · N°, name, roaster) sit at the same heights on both screens, size tiers included (`e2e/layout.spec.ts`), and do not move | The dial sinks below the fold; « LES PARTITIONS » takes the place of the dial's link, the list slides in |
-| Partitions du café / Mes partitions → Jouer (a row) | — | Directional slide. The 3D cup is built once the transition is over, then fades in (three.js fetched while the list is idle, `WarmCup`) |
-| Jouer → Partitions du café (✕ / Terminer) | — | Slides back; the cup holds still while leaving. « Terminer » leaves at once and the brew (with the rating chosen there) is saved behind it |
+| Cadran ⇄ Le carnet | Held in place (2026-12-04, owner's request): the top row (brand and avatar ⇄ « ← CADRAN » and the grind) and the coffee block (country · N°, name, roaster) sit at the same heights on both screens, size tiers included (`e2e/layout.spec.ts`), and do not move | The dial sinks below the fold; « LE CARNET » takes the place of the dial's link, the journal slides in |
+| Le carnet → Noter une tasse → Le conseil | — | Directional slides. The advice replaces the form in the history, so back returns to the journal |
+| Les partitions → Jouer (a row) | — | Directional slide. The 3D cup is built once the transition is over, then fades in (three.js fetched while the list is idle, `WarmCup`) |
+| Jouer → Les partitions (✕ / Terminer) | — | Slides back; the cup holds still while leaving. « Terminer » leaves at once and the brew (with the rating chosen there) is saved behind it |
 | Jouer → Écrire (pencil) | — | Directional slide |
 | Cadran ⇄ Ajouter (swipe up / swipe down or ✕) | None: one page | Not a page change: the dial and L'étiquette are two views of the home page (`app/Home.tsx`), stacked as one surface. Dragging (up on the dial, down on L'étiquette's top bar or viewfinder) is a detent: 1:1, then heavier and heavier; at 34 % of the screen in finger travel it snaps ~32 px further (haptic tick, « LÂCHE POUR AJOUTER »), and back under it snaps back. Letting go latched, or flicking, sends it; otherwise it springs back. The move runs on the live screens from the finger's position (Web Animations), overshoots 10 px (lift) or bounces 14 px (drop) and settles; it starts on the next frame. The URL follows (`/add` via `history.pushState`), back drops back, `/add` opens on L'étiquette (`lib/lift.ts`) |
 | Ajouter → Cadran (« Ranger ») | Label shrinks into the new marker on the dial; dial rotates to it | Stretch goal |
-| Avatar → Profil (`/profile`) ⇄ ← CADRAN | — | Content slides horizontally (dial left, profile right), each screen in one piece: the dial moves apart from its screen only on the way to a coffee's recipes and back (type `dial-sinks`). No nav pill since 2026-11-30 |
+| Avatar → Profil (`/profile`) ⇄ ← CADRAN | — | Content slides horizontally (dial left, profile right), each screen in one piece: the dial moves apart from its screen only on the way to a coffee's journal and back (type `dial-sinks`). No nav pill since 2026-11-30 |
 | Comptoir → Cartel | Dashed empty slot + « + » expand into the viewfinder | The ink card comes up over the profile, which holds still (type `cover`): paper and ink never cross-fade through grey |
 | Cartel → Comptoir (✕ / « Poser ») | Museum card shrinks onto the shelf, new drawing stands up in the slot (stretch goal) | The card goes back down over the profile |
 
@@ -305,6 +315,16 @@ Open:
 - **Deleting my recipe:** « Supprimer la partition » under the editor, asked first, then back to the coffee's recipes.
 - **Removing a coffee from my dial:** « Retirer de mon cadran » at the bottom of its recipes page, asked first (`remove_coffee()`): it leaves my dial with the recipes I kept for me; my published ones stay for everyone. The coffee itself is shared and stays. Migration `20261204160000_keep_and_remove.sql` (the old app keeps working against it: the new parameters have defaults).
 - **On iPhone:** the coffee's name sits on a line of fixed height, bottom-aligned, so the roaster and « Les partitions » no longer move with the name's length; under Safari 26's floating toolbar the page shows the body's colour, so the body is ink while the dial is the still screen (phone widths only).
+
+### Journal and advice ✅ (2026-12-29, user request; checked on a local stand-in for Supabase)
+- **Recipes stand alone:** a recipe is no longer tied to a coffee. They live at `/recipes` (from the profile), with the sort switch a coffee's page had (recent, popular, rated, mine) and one numbering for all. Older recipes without a title took their coffee's name. ✕, « Terminer », publishing and deleting go back there. `recipes.coffee_id` stays, nullable, so the old app keeps working during a rollout.
+- **No grind in a recipe:** it depends on the coffee and the grinder, so the first step reads « Moudre 18 g », captioned « À TA MOUTURE »; the dial and the journal say which. The editor sets dose, yield and time only, and shows the machine without the grinder. The old columns stay for the old app, unused.
+- **Le carnet** (`/coffee/[id]`): my rating for the coffee (1 to 5 stars, only mine), what to try next, then my cups, newest first. Removing a coffee from my dial deletes its rating and its cups; my recipes stay.
+- **A cup** (`/coffee/[id]/taste`): only the verdict and the four settings are asked for; taste, flow, puck, how wet the puck is (4 answers), note and roast date are optional. The form starts from the last advice for dose and yield, and from the dial for the grind.
+- **Le conseil** (`/tasting/[id]`): fixed rules in `lib/advice.ts`, no AI. One change at a time, the most telling first; « Mettre le cadran sur 12 » saves the grind. A tool is suggested only for a problem it fixes, seen more than once, and never one I own.
+- **Petit matériel** (`/profile/kit`): WDT, self-levelling tamper, puck screen, basket. An answer left out is asked on the advice screen, at the moment it changes the advice (« Je ne sais pas » skips it).
+- **Dose and portafilter:** the diameter comes from the machine's model (`lib/kit.ts`) or from me; a dose outside the basket's range is corrected before the grind.
+- Migration `20261229120000_tastings.sql`; apply it (`npm run k8s:db`) before rolling out the app.
 
 ### P6 — Deploy
 - **Kubernetes (2026-12-01):** Supabase runs in the cluster too, with Helm: the supabase-community operator once, and one `supabase-project` release per app with its own Postgres (this app's: `cafeotheque`), e-mails sent through an SMTP server (`npm run k8s:smtp`, `npm run k8s:supabase`). Once main is green, GitHub builds the arm64 image and pushes it to GHCR; next to the cluster, `npm run k8s:follow` pulls each new build and rolls it out (`npm run k8s:deploy`, with an account limited to the app's namespace); `npm run k8s:db` applies the migrations (`deploy/README.md`). Supabase settings are read at run time (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, no longer `NEXT_PUBLIC_`), so one image runs against any Supabase.

@@ -311,7 +311,7 @@ test.describe("screen transitions", () => {
           tick();
         }),
     );
-    await page.getByRole("link", { name: t.dial.recipes }).click();
+    await page.getByRole("link", { name: t.dial.journal }).click();
     await expect(page).toHaveURL(new RegExp(`${GUJI_COFFEE}$`));
     expect(await seen).toContain(`::view-transition-group(coffee-${coffeeId("guji")})`);
     expect(errors).toEqual([]);
@@ -337,15 +337,15 @@ test.describe("screen transitions", () => {
     );
 
   // Every trip, not just the first: see lib/choreography.ts for what WebKit does with CSS ones.
-  test("the dial sinks and rises again on every trip to a coffee's recipes", async ({ page }) => {
+  test("the dial sinks and rises again on every trip to a coffee's journal", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     for (let trip = 1; trip <= 2; trip++) {
       let seen = moving(page);
-      await page.getByRole("link", { name: t.dial.recipes }).click();
+      await page.getByRole("link", { name: t.dial.journal }).click();
       await expect(page).toHaveURL(new RegExp(`${GUJI_COFFEE}$`));
       expect(await seen, `trip ${trip}, out`).toContain("::view-transition-old(dial)");
       seen = moving(page);
-      await page.getByRole("link", { name: t.coffee.back }).click();
+      await page.getByRole("link", { name: t.journal.back }).click();
       await expect(page).toHaveURL(/\/$/);
       expect(await seen, `trip ${trip}, back`).toContain("::view-transition-new(dial)");
     }

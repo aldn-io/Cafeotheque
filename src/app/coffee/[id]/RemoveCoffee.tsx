@@ -15,9 +15,9 @@ export function RemoveCoffee({ coffeeId, coffeeName }: { coffeeId: string; coffe
   );
   return (
     <Confirm
-      label={t.coffee.remove}
-      question={fill(t.coffee.removeAsk, { coffee: coffeeName })}
-      confirm={t.coffee.removeConfirm}
+      label={t.journal.remove}
+      question={fill(t.journal.removeAsk, { coffee: coffeeName })}
+      confirm={t.journal.removeConfirm}
       action={remove}
       pending={removing}
       error={state.error && t.errors[state.error]}

@@ -14,18 +14,18 @@ export const NAV = {
   back: "nav-back",
   /** Into or out of an ink screen, which covers the page (the page underneath holds still). */
   cover: "cover",
-  /** Between the dial and a coffee's recipes: the top holds still and the dial sinks or rises. On
+  /** Between the dial and a coffee's journal: the top holds still and the dial sinks or rises. On
    * any other trip, the dial moves with its screen, in one piece. */
   sink: "dial-sinks",
 } as const;
 
 export const FORWARD = [NAV.forward];
 export const BACK = [NAV.back];
-/** To an ink screen (the equipment card), and back from it. */
+/** To an ink screen (the equipment card, a cup's advice), and back from it. */
 export const COVER_IN = [NAV.forward, NAV.cover];
 export const COVER_OUT = [NAV.back, NAV.cover];
 
-/** From the dial to a coffee's recipes, and back. */
+/** From the dial to a coffee's journal, and back. */
 export const SINK = [NAV.forward, NAV.sink];
 export const RISE = [NAV.back, NAV.sink];
 
@@ -55,7 +55,7 @@ export const DIAL_NAME = "dial";
 
 /** Shared-element names. A name must be unique on a page, so per-item names carry the id. */
 export const shared = {
-  /** Country, name and roaster: held in place from the dial to the coffee's recipes page. */
+  /** Country, name and roaster: held in place from the dial to the coffee's journal. */
   coffee: (coffeeId: string) => `coffee-${coffeeId}`,
   /** The top row (brand and avatar / back link and grind): held in place on the same trip. */
   masthead: "masthead",

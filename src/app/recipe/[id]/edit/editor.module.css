@@ -54,6 +54,11 @@
   gap: var(--gap-xs);
 }
 
+/* Dose and yield side by side, the time under both. */
+.grid > :last-child {
+  grid-column: 1 / -1;
+}
+
 .stepper {
   background: var(--paper-raised);
   border: var(--stroke) solid var(--ink);
@@ -87,14 +92,6 @@
 }
 
 /* Where the steppers have − value +: nothing to set for a coffee bought ground. */
-.preGround {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  font-size: min(24px, 6vw);
-  white-space: nowrap;
-}
-
 .staff {
   margin-top: 18px;
 }

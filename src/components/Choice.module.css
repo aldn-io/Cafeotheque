@@ -1,0 +1,68 @@
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.options {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+}
+
+.option {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: var(--touch);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.choice[data-size="l"] .option {
+  flex-basis: 0;
+  min-height: var(--button-h);
+}
+
+.choice[data-pairs] .option {
+  flex-basis: 40%;
+}
+
+.option:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The radio itself covers the pill, unseen: taps and focus land on a real input. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}

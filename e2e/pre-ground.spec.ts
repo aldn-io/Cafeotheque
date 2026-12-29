@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { newAccount, sessionFor } from "./accounts";
 import { typeBarcode } from "./capture-helpers";
-import { fakes, fill, t } from "./text";
+import { fakes, t } from "./text";
 
 /** As a new account, so the seed users' data stays as the other tests expect. */
-test("a pre-ground coffee: no grind to set on the dial, nor in its recipe", async ({
+test("a pre-ground coffee: no grind to set on the dial nor in its journal", async ({
   browser,
   baseURL,
 }) => {
@@ -36,25 +36,21 @@ test("a pre-ground coffee: no grind to set on the dial, nor in its recipe", asyn
   await expect(dial.getByText(t.common.preGround, { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: t.dial.coarser })).toHaveCount(0);
 
-  await page.getByRole("link", { name: t.dial.recipes }).click();
+  await page.getByRole("link", { name: t.dial.journal }).click();
   // Within main: the add screen stays mounted behind, hidden, with the same words on a button.
   const coffeePage = page.getByRole("main");
   await expect(coffeePage.getByText(t.common.preGroundLabel, { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: t.coffee.write }).click();
-  await expect(page.getByText(t.edit.rows.preGround)).toBeVisible();
-  const grindField = t.common.grind.toLocaleLowerCase();
-  await expect(page.getByRole("group", { name: grindField })).toHaveCount(0);
+  const grindField = page.getByRole("group", { name: t.common.grind.toLocaleLowerCase() });
 
-  // Kept private: the coffee is shared with the other tests.
-  const title = `Moulu ${account.id.slice(0, 6)}`;
-  await page.getByLabel(t.edit.titleLabel).fill(title);
-  await page.getByRole("button", { name: t.edit.keep }).click();
-  const list = page.getByRole("region", { name: t.coffee.list });
-  await list.getByRole("button", { name: t.coffee.orders.mine }).click();
-  const recipe = list.getByRole("link", { name: title });
-  await expect(recipe).toContainText(t.common.preGroundLabel);
-  await recipe.click();
-  await expect(page.getByText(fill(t.steps.preGround, { dose: 18 })).first()).toBeVisible();
+  // A bad cup of it: the advice never touches the grind.
+  await page.getByRole("link", { name: t.journal.write }).click();
+  await expect(coffeePage.getByText(t.common.preGround, { exact: true })).toBeVisible();
+  await expect(grindField).toHaveCount(0);
+  await page.getByRole("radio", { name: t.tasting.verdicts.bad }).check();
+  await page.getByRole("radio", { name: t.tasting.tastes.sour }).check();
+  await page.getByRole("button", { name: t.tasting.see }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.advice.titles.moreYield);
+  await expect(page.getByText(t.advice.whys.sourPreGround)).toBeVisible();
 
   // The same coffee, bought in beans this time: it has a setting again.
   await typeBarcode(page);

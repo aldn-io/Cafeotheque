@@ -6,7 +6,7 @@
 import { LOCALE } from "@/i18n";
 import { wordStep, type StoredStep } from "@/lib/steps";
 import data from "./fixtures.json";
-import type { CollectionEntry, Coffee, Equipment, Profile, Recipe } from "./types";
+import type { CollectionEntry, Coffee, Equipment, Profile, Recipe, Tasting } from "./types";
 
 export type StoredRecipe = Omit<Recipe, "steps"> & { steps: StoredStep[] };
 
@@ -25,3 +25,9 @@ export const recipes: Recipe[] = storedRecipes.map((r) => ({
   ...r,
   steps: r.steps.map((s) => wordStep(s, r)),
 }));
+
+/** Antonin's journal, latest cup first; the days are set by the seed. */
+export const tastings = data.tastings.map((c) => ({
+  ...c,
+  brewedOn: "2026-12-29",
+})) as unknown as Tasting[];

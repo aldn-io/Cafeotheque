@@ -40,15 +40,16 @@ const screens: {
   {
     route: GUJI,
     ref: "Minuteur",
-    budget: 0.012,
-    why: "a pencil next to the step count opens the editor (2026-12-03)",
+    // Measured 1.4 %, the first step's text and the pencil.
+    budget: 0.03,
+    why: "a pencil next to the step count opens the editor (2026-12-03); « Moudre 18 g » without a setting (2026-12-29)",
   },
   {
     route: GUJI_WRITE,
     ref: "Ecrire",
     // Measured 12.4 %, all of it in the buttons' band.
     budget: 0.15,
-    why: "placeholder uses --muted for contrast; « Garder pour moi » under « Publier pour tout le monde », which moves up a button's height (2026-12-04)",
+    why: "placeholder uses --muted for contrast; « Garder pour moi » under « Publier pour tout le monde », which moves up a button's height (2026-12-04); no « POUR GUJI » chip, recipes are for any coffee, and no MOUTURE stepper (2026-12-29)",
   },
   {
     route: "/add",

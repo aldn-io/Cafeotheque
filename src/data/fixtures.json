@@ -4,7 +4,8 @@
     "authProvider": "SSO",
     "coffeesCount": 12,
     "recipesCount": 7,
-    "units": "g"
+    "units": "g",
+    "listedCount": 7
   },
   "equipment": [
     {
@@ -65,25 +66,33 @@
       "coffeeId": "cerrado",
       "num": 3,
       "shortCode": "CE",
-      "grind": 9
+      "grind": 9,
+      "stars": null,
+      "roastedOn": null
     },
     {
       "coffeeId": "huila",
       "num": 2,
       "shortCode": "HU",
-      "grind": 11
+      "grind": 11,
+      "stars": 5,
+      "roastedOn": null
     },
     {
       "coffeeId": "guji",
       "num": 1,
       "shortCode": "GU",
-      "grind": 14
+      "grind": 14,
+      "stars": 4,
+      "roastedOn": null
     },
     {
       "coffeeId": "nyeri",
       "num": 4,
       "shortCode": "NY",
-      "grind": 18
+      "grind": 18,
+      "stars": null,
+      "roastedOn": null
     }
   ],
   "lastCoffeeId": "guji",
@@ -91,11 +100,9 @@
     {
       "id": "guji-1",
       "num": 1,
-      "coffeeId": "guji",
+      "title": "Guji",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 14,
       "doseG": 18,
       "yieldG": 36,
       "timeS": 28,
@@ -140,12 +147,9 @@
     {
       "id": "guji-2",
       "num": 2,
-      "coffeeId": "guji",
       "title": "Allongé vanille",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 15,
       "doseG": 18,
       "yieldG": 40,
       "timeS": 30,
@@ -178,12 +182,9 @@
     {
       "id": "guji-3",
       "num": 3,
-      "coffeeId": "guji",
       "title": "Ristretto serré",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 12,
       "doseG": 18,
       "yieldG": 27,
       "timeS": 25,
@@ -208,12 +209,9 @@
     {
       "id": "guji-4",
       "num": 4,
-      "coffeeId": "guji",
       "title": "Cortado",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 14,
       "doseG": 18,
       "yieldG": 36,
       "timeS": 28,
@@ -244,12 +242,10 @@
     },
     {
       "id": "cerrado-1",
-      "num": 1,
-      "coffeeId": "cerrado",
+      "num": 5,
+      "title": "Cerrado",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 9,
       "doseG": 18,
       "yieldG": 36,
       "timeS": 26,
@@ -273,12 +269,10 @@
     },
     {
       "id": "huila-1",
-      "num": 1,
-      "coffeeId": "huila",
+      "num": 6,
+      "title": "Huila",
       "author": "[Prénom]",
       "machine": "Sage Bambino Plus",
-      "grinder": "DF54 V4",
-      "grind": 11,
       "doseG": 18,
       "yieldG": 38,
       "timeS": 30,
@@ -302,12 +296,10 @@
     },
     {
       "id": "nyeri-1",
-      "num": 1,
-      "coffeeId": "nyeri",
+      "num": 7,
+      "title": "Nyeri",
       "author": "[Prénom]",
       "machine": "Filtre",
-      "grinder": "DF54 V4",
-      "grind": 18,
       "doseG": 15,
       "yieldG": 250,
       "timeS": 180,
@@ -339,6 +331,68 @@
           "atS": 180
         }
       ]
+    }
+  ],
+  "tastings": [
+    {
+      "id": "guji-c",
+      "coffeeId": "guji",
+      "daysAgo": 0,
+      "verdict": "fair",
+      "grind": 14,
+      "doseG": 18,
+      "yieldG": 36,
+      "timeS": 27,
+      "taste": "sour",
+      "flow": "even",
+      "puck": "flat",
+      "moisture": "dryish",
+      "note": "Bien mieux, encore un peu vif."
+    },
+    {
+      "id": "huila-a",
+      "coffeeId": "huila",
+      "daysAgo": 1,
+      "verdict": "good",
+      "grind": 11,
+      "doseG": 18,
+      "yieldG": 38,
+      "timeS": 29,
+      "taste": "balanced",
+      "flow": null,
+      "puck": null,
+      "moisture": "dry",
+      "note": null
+    },
+    {
+      "id": "guji-b",
+      "coffeeId": "guji",
+      "daysAgo": 2,
+      "verdict": "bad",
+      "grind": 16,
+      "doseG": 18,
+      "yieldG": 36,
+      "timeS": 22,
+      "taste": "sour",
+      "flow": "even",
+      "puck": "flat",
+      "moisture": "dryish",
+      "note": null
+    },
+    {
+      "id": "guji-a",
+      "coffeeId": "guji",
+      "daysAgo": 3,
+      "verdict": "bad",
+      "grind": 18,
+      "doseG": 18,
+      "yieldG": 38,
+      "timeS": 15,
+      "taste": "sour",
+      "flow": "spurts",
+      "puck": "holed",
+      "moisture": "wet",
+      "note": "Ça gicle partout."
     }
   ]
 }

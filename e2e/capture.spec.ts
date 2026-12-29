@@ -48,13 +48,15 @@ test("CODE: bad and unknown barcodes say so, a known one prints and goes on the 
   await expect(page.locator("[data-marker]:visible")).toHaveCount(1);
 });
 
-test("an added coffee comes without a recipe: its page offers to write one", async ({ page }) => {
+test("an added coffee starts with an empty journal: its page offers to note a cup", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.getByRole("link", { name: t.dial.recipes }).click();
+  await page.getByRole("link", { name: t.dial.journal }).click();
   await expect(page).toHaveURL(/\/coffee\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fakes.registry.name);
-  await expect(page.getByText(t.coffee.empty)).toBeVisible();
-  await expect(page.getByRole("link", { name: t.coffee.write })).toBeVisible();
+  await expect(page.getByText(t.journal.empty)).toBeVisible();
+  await expect(page.getByRole("link", { name: t.journal.write })).toBeVisible();
 });
 
 test("scanning a coffee already in the collection does not add it twice", async ({ page }) => {
@@ -126,9 +128,7 @@ test("lifted from the dial, a stored coffee is on the dial when it drops back", 
   await expect(page.locator("[data-marker]:visible")).toHaveCount(4);
 });
 
-test("− and + set my grind for a coffee; its page writes a recipe at that grind", async ({
-  page,
-}) => {
+test("− and + set my grind for a coffee; its page and a new cup go by it", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Yirgacheffe");
   const grind = page.getByRole("status", { name: t.common.grind });
@@ -138,19 +138,15 @@ test("− and + set my grind for a coffee; its page writes a recipe at that grin
   await expect(grind).toHaveText("15");
 
   // Leaving the dial saves it at once.
-  await page.getByRole("link", { name: t.dial.recipes }).click();
-  await expect(page.getByText(fill(t.coffee.grind, { grind: "15" }))).toBeVisible();
+  await page.getByRole("link", { name: t.dial.journal }).click();
+  await expect(page.getByText(fill(t.journal.grind, { grind: "15" }))).toBeVisible();
   await page.reload();
-  await expect(page.getByText(fill(t.coffee.grind, { grind: "15" }))).toBeVisible();
+  await expect(page.getByText(fill(t.journal.grind, { grind: "15" }))).toBeVisible();
 
-  await page.getByRole("link", { name: t.coffee.write }).click();
-  await page.getByLabel(t.edit.titleLabel).fill("Yirga du matin");
-  await page.getByRole("button", { name: t.edit.publish }).click();
-  await expect(page).toHaveURL(/\/coffee\/[0-9a-f-]{36}$/);
-  const list = page.getByRole("region", { name: t.coffee.list });
-  await list.getByRole("button", { name: t.coffee.orders.mine }).click();
-  await expect(list.getByRole("link")).toContainText("Yirga du matin");
-  await expect(list.getByRole("link")).toContainText(`${t.common.grind} 15`);
+  await page.getByRole("link", { name: t.journal.write }).click();
+  await expect(page.getByRole("textbox", { name: t.common.grind.toLocaleLowerCase() })).toHaveValue(
+    "15",
+  );
 });
 
 test("the dial can go by roaster instead of name, and keeps that order", async ({ page }) => {

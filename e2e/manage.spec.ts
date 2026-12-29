@@ -28,15 +28,15 @@ async function owner(browser: Browser, baseURL: string, coffees: string[]) {
 const mine = (authorId: string) =>
   admin().from("recipes").select("title, published_at").eq("author_id", authorId);
 
-/** A title only this account uses: every project and retry writes on the same coffees. */
+/** A title only this account uses: every project and retry writes in the same list. */
 const titled = (words: string, account: { id: string }) => `${words} ${account.id.slice(0, 6)}`;
 
-/** Writes a recipe for a coffee from its recipes page; `share` is the button pressed. */
-async function write(page: Page, coffee: string, title: string, share: string) {
-  await page.goto(`/coffee/${coffee}/write`);
+/** Writes a recipe; `share` is the button pressed. */
+async function write(page: Page, title: string, share: string) {
+  await page.goto("/recipes/write");
   await page.getByLabel(t.edit.titleLabel).fill(title);
   await page.getByRole("button", { name: share }).click();
-  await expect(page).toHaveURL(new RegExp(`/coffee/${coffee}$`));
+  await expect(page).toHaveURL(/\/recipes$/);
 }
 
 test("a recipe kept for me: nobody else sees it; published later, it changes in place", async ({
@@ -47,12 +47,12 @@ test("a recipe kept for me: nobody else sees it; published later, it changes in 
   const { page } = lou;
   const kept = titled("Ma version", lou);
   const published = `${kept} publiée`;
-  await write(page, NYERI, kept, t.edit.keep);
+  await write(page, kept, t.edit.keep);
 
   // Among mine, tagged private; nowhere in the recent ones, which are everyone's.
-  const list = page.getByRole("region", { name: t.coffee.list });
+  const list = page.getByRole("region", { name: t.recipes.list });
   await expect(list.getByText(kept, { exact: true })).toHaveCount(0);
-  await list.getByRole("button", { name: t.coffee.orders.mine }).click();
+  await list.getByRole("button", { name: t.recipes.orders.mine }).click();
   const row = list.getByRole("link", { name: kept });
   await expect(row).toContainText(t.common.private);
   await expect
@@ -61,8 +61,8 @@ test("a recipe kept for me: nobody else sees it; published later, it changes in 
 
   const camille = await browser.newContext(AS_CAMILLE);
   const other = await camille.newPage();
-  await other.goto(`/coffee/${NYERI}`);
-  await expect(other.getByRole("region", { name: t.coffee.list })).toBeVisible();
+  await other.goto("/recipes");
+  await expect(other.getByRole("region", { name: t.recipes.list })).toBeVisible();
   await expect(other.getByText(kept, { exact: true })).toHaveCount(0);
   await camille.close();
 
@@ -73,7 +73,7 @@ test("a recipe kept for me: nobody else sees it; published later, it changes in 
   await expect(page.getByLabel(t.edit.titleLabel)).toHaveValue(kept);
   await page.getByLabel(t.edit.titleLabel).fill(published);
   await page.getByRole("button", { name: t.edit.publish }).click();
-  await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(list.getByRole("link", { name: published })).toBeVisible();
   await expect
     .poll(async () => (await mine(lou.id)).data?.map((r) => [r.title, Boolean(r.published_at)]))
@@ -90,9 +90,9 @@ test("deleting my recipe: asked first, then gone", async ({ browser, baseURL }) 
   const lou = await owner(browser, baseURL!, [NYERI]);
   const { page } = lou;
   const title = titled("À jeter", lou);
-  await write(page, NYERI, title, t.edit.publish);
+  await write(page, title, t.edit.publish);
 
-  const list = page.getByRole("region", { name: t.coffee.list });
+  const list = page.getByRole("region", { name: t.recipes.list });
   await list.getByRole("link", { name: title }).click();
   await page.getByRole("link", { name: t.recipe.edit }).click();
 
@@ -104,23 +104,35 @@ test("deleting my recipe: asked first, then gone", async ({ browser, baseURL }) 
 
   await page.getByRole("button", { name: t.edit.delete }).click();
   await page.getByRole("button", { name: t.edit.deleteConfirm, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(list.getByRole("link", { name: title })).toHaveCount(0);
   await expect.poll(async () => (await mine(lou.id)).data).toEqual([]);
 });
 
-test("removing a coffee from my dial: my published recipes stay, those kept for me go", async ({
+test("removing a coffee from my dial: its journal goes with it, my recipes stay", async ({
   browser,
   baseURL,
 }) => {
   const lou = await owner(browser, baseURL!, [NYERI, CERRADO]);
   const { page } = lou;
-  await write(page, NYERI, "Pour tous", t.edit.publish);
-  await write(page, NYERI, "Pour moi", t.edit.keep);
+  await write(page, "Pour tous", t.edit.publish);
+  await write(page, "Pour moi", t.edit.keep);
+  const db = admin();
+  const { error } = await db.from("tastings").insert({
+    user_id: lou.id,
+    coffee_id: NYERI,
+    verdict: "good",
+    grind: 14,
+    dose_g: 18,
+    yield_g: 36,
+    time_s: 28,
+  });
+  expect(error).toBeNull();
 
-  await page.getByRole("button", { name: t.coffee.remove }).click();
-  await expect(page.getByText(fill(t.coffee.removeAsk, { coffee: "Nyeri" }))).toBeVisible();
-  await page.getByRole("button", { name: t.coffee.removeConfirm, exact: true }).click();
+  await page.goto(`/coffee/${NYERI}`);
+  await page.getByRole("button", { name: t.journal.remove }).click();
+  await expect(page.getByText(fill(t.journal.removeAsk, { coffee: "Nyeri" }))).toBeVisible();
+  await page.getByRole("button", { name: t.journal.removeConfirm, exact: true }).click();
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("h1").first()).toHaveText("Cerrado");
@@ -128,64 +140,61 @@ test("removing a coffee from my dial: my published recipes stay, those kept for 
     page.getByRole("button", { name: fill(t.dial.marker, { code: "LO", name: "Nyeri" }) }),
   ).toHaveCount(0);
 
-  const db = admin();
   const { data: dial } = await db.from("user_coffees").select("coffee_id").eq("user_id", lou.id);
   expect(dial).toEqual([{ coffee_id: CERRADO }]);
   await expect
     .poll(async () => (await mine(lou.id)).data?.map((r) => r.title))
-    .toEqual(["Pour tous"]);
+    .toEqual(["Pour tous", "Pour moi"]);
+  expect((await db.from("tastings").select("id").eq("user_id", lou.id)).data).toEqual([]);
 });
 
-test("a second recipe for the same coffee starts from scratch; one not saved yet stays", async ({
+test("a second recipe starts from scratch; one not saved yet stays", async ({
   browser,
   baseURL,
 }) => {
   const lou = await owner(browser, baseURL!, [NYERI]);
   const { page } = lou;
-  const value = (field: string) =>
-    page.getByRole("group", { name: field.toLocaleLowerCase() }).getByRole("status");
-  const write = async () => {
-    await page.getByRole("link", { name: t.coffee.write }).click();
-    await expect(page).toHaveURL(/\/write$/);
+  const dose = page
+    .getByRole("group", { name: t.common.dose.toLocaleLowerCase() })
+    .getByRole("status");
+  const more = page.getByRole("button", {
+    name: fill(t.edit.increase, { field: t.common.dose.toLocaleLowerCase() }),
+  });
+  const start = async () => {
+    await page.getByRole("link", { name: t.recipes.write }).click();
+    await expect(page).toHaveURL(/\/recipes\/write$/);
   };
-  const increase = (field: string) =>
-    page.getByRole("button", { name: fill(t.edit.increase, { field: field.toLocaleLowerCase() }) });
-  const dose = (n: number) => grams(n);
 
-  await page.goto(`/coffee/${NYERI}`);
-  await write();
-  await increase(t.common.dose).click();
-  await increase(t.common.grind).click();
-  await expect(value(t.common.dose)).toHaveText(dose(19));
+  await page.goto("/recipes");
+  await start();
+  // No grind to set: it goes with the coffee and the grinder, not with the recipe.
+  await expect(page.getByRole("group", { name: t.common.grind.toLocaleLowerCase() })).toHaveCount(
+    0,
+  );
+  await more.click();
+  await expect(dose).toHaveText(grams(19));
 
   // Left without saving: still there on the way back.
   await page.getByRole("link", { name: t.edit.cancel }).click();
-  await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
-  await write();
-  await expect(value(t.common.dose)).toHaveText(dose(19));
+  await expect(page).toHaveURL(/\/recipes$/);
+  await start();
+  await expect(dose).toHaveText(grams(19));
 
-  // Saved: the next one is new, at the grind the dial says by then.
+  // Saved: the next one is new.
   await page.getByRole("textbox", { name: t.edit.titleLabel }).fill(titled("Première", lou));
   await page.getByRole("button", { name: t.edit.keep }).click();
-  await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
-  await page.getByRole("link", { name: t.coffee.back }).click();
-  await page.getByRole("button", { name: t.dial.coarser }).click();
-  await page.getByRole("button", { name: t.dial.coarser }).click();
-  await expect(page.getByRole("status", { name: t.common.grind })).toHaveText("15");
-  await page.getByRole("link", { name: t.dial.recipes }).click();
-  await expect(page.getByText(fill(t.coffee.grind, { grind: 15 }))).toBeVisible();
-  await write();
-  await expect(value(t.common.dose)).toHaveText(dose(18));
-  await expect(value(t.common.grind)).toHaveText("15");
+  await expect(page).toHaveURL(/\/recipes$/);
+  await start();
+  await expect(dose).toHaveText(grams(18));
   await expect(page.getByRole("textbox", { name: t.edit.titleLabel })).toHaveValue("");
 });
 
-test("opening a coffee's recipes right after − or +: its grind is saved first", async ({
+test("opening a coffee's journal right after − or +: its grind is saved first", async ({
   browser,
   baseURL,
 }) => {
   const { page } = await owner(browser, baseURL!, [NYERI]);
-  const recipes = page.getByRole("link", { name: t.dial.recipes });
+  const journal = page.getByRole("link", { name: t.dial.journal });
   const coarser = page.getByRole("button", { name: t.dial.coarser });
   const steps: string[] = [];
   let answer: "slow" | "none" = "none";
@@ -200,7 +209,7 @@ test("opening a coffee's recipes right after − or +: its grind is saved first"
 
   await page.goto("/");
   await coarser.click();
-  await recipes.click();
+  await journal.click();
   await expect(page.getByText(t.errors.grindNotSaved)).toBeVisible();
   await expect(page.getByRole("status", { name: t.common.grind })).toHaveText("14");
   await expect(page).toHaveURL(/\/$/);
@@ -208,13 +217,13 @@ test("opening a coffee's recipes right after − or +: its grind is saved first"
   answer = "slow";
   await coarser.click();
   await coarser.click();
-  await recipes.click();
+  await journal.click();
   await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
   expect(steps).toEqual(["saved from /"]);
-  await expect(page.getByText(fill(t.coffee.grind, { grind: 15 }))).toBeVisible();
+  await expect(page.getByText(fill(t.journal.grind, { grind: 15 }))).toBeVisible();
 
-  await page.getByRole("link", { name: t.coffee.back }).click();
-  await recipes.click();
+  await page.getByRole("link", { name: t.journal.back }).click();
+  await journal.click();
   await expect(page).toHaveURL(new RegExp(`/coffee/${NYERI}$`));
   expect(steps).toHaveLength(1);
 });

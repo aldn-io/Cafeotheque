@@ -74,6 +74,8 @@ The home screen is a giant black grinder dial; turning it selects a coffee.
 
 > **Changed since the mockup (2026-12-01, owner's request).** The dial answers one question: which grind for which coffee. Coffees sit one stop apart from A to Z, the rim prints the index letter where a new one starts, and the readout above the pointer is the answer: « MOUTURE » and the setting (mono 60), with − and + on either side to change it (half steps, within the grinder's scale). DOSE / SORTIE / TEMPS leave the dial; « Lire la partition » becomes « Les partitions », which opens the coffee's recipes page (mine, then other people's, and « Écrire ma partition »). On the same line, right-aligned, a sort switch (sort icon, « NOM », « TORRÉFACTEUR »; mono labels, an accent line under the one in use, like L'étiquette's tabs) lines the coffees up by name or by roaster (unknown roasters last, « ? » on the rim); the coffee under the pointer stays, its neighbours fade in. See PLAN.md, « Grind per coffee ».
 
+> **Changed since the mockup (2026-12-29, owner's request).** « Les partitions » on the dial becomes « Le carnet »: a coffee's page is a journal (my 1-to-5 stars, the next thing to try on a paper card, my cups as ruled rows), no longer its recipes. « Noter une tasse » opens a form of outlined pills (ink when chosen) and steppers; the advice that follows is an ink screen with one instruction in large serif and the setting « 14 → 12 ». See PLAN.md, « Journal and advice ».
+
 ### La partition (recipe sheet)
 
 A recipe reads like a score, with others' recipes as tear-off tickets.
@@ -85,6 +87,8 @@ A recipe reads like a score, with others' recipes as tear-off tickets.
 - **Actions:** « Jouer la partition » (ink, full width) and a pencil button that opens the editor.
 
 > **Changed since the mockup (2026-12-03, owner's request).** There is no recipe sheet: tapping a recipe, on a coffee's recipes or in « Mes partitions », opens « Jouer la partition » straight away, at `/recipe/[id]`. The pencil moves into guided mode's header, next to the step count. Someone else's published recipe is rated only at the end of a brew. The extraction curve and the « Autres partitions » tickets are gone; a coffee's other recipes are on its recipes page. See PLAN.md, « Recipe opens in guided mode ».
+>
+> **2026-12-29:** recipes are no longer tied to a coffee. All of them are on « Les partitions », opened from the counter, and guided mode returns there. The editor loses its « POUR GUJI » chip and its MOUTURE stepper: a recipe gives no grind, which depends on the coffee and the grinder. DOSE and SORTIE sit side by side, TEMPS under both.
 
 ### L'étiquette (add a coffee)
 
@@ -105,6 +109,8 @@ The user's equipment stands on a shelf, captioned like museum pieces.
 - **Captions:** « 01 — MACHINE » (mono 10) over the model name (serif 21).
 - **Empty slot:** a dashed outline with a + button opens Le cartel.
 - **Settings:** rows with dotted leaders: Mes partitions 7 →, Unités g, Langue FR, then Se déconnecter in danger-text.
+
+> **Changed since the mockup (2026-12-29, owner's request).** « Mes partitions » becomes « Partitions » (everyone's and mine), and a « Petit matériel » row opens a page of yes / no pills: WDT, self-levelling tamper, puck screen, then the portafilter's basket.
 
 ## Screens: brew and create
 

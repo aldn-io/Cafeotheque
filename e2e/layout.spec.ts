@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { admin, newAccount, sessionFor } from "./accounts";
-import { GUJI, GUJI_COFFEE, GUJI_WRITE } from "./routes";
+import { GUJI, GUJI_COFFEE, GUJI_CUP, GUJI_TASTE, GUJI_WRITE } from "./routes";
 import { formatGrind } from "../src/lib/format";
 import { t } from "./text";
 
@@ -17,7 +17,19 @@ const sizes = [
   { width: 430, height: 932 },
 ];
 
-const routes = ["/", GUJI_COFFEE, GUJI, GUJI_WRITE, "/add", "/profile", "/profile/add"];
+const routes = [
+  "/",
+  GUJI_COFFEE,
+  GUJI_TASTE,
+  GUJI_CUP,
+  GUJI,
+  GUJI_WRITE,
+  "/recipes",
+  "/add",
+  "/profile",
+  "/profile/add",
+  "/profile/kit",
+];
 
 async function box(page: Page, selector: string) {
   const el = page.locator(selector).first();
@@ -73,7 +85,7 @@ for (const size of sizes) {
       await page.goto("/");
       await page.locator("h1").first().waitFor(); // streamed in behind <Suspense>
       await page.evaluate(() => document.fonts.ready);
-      const link = await box(page, `a:has-text("${t.dial.recipes}")`);
+      const link = await box(page, `a:has-text("${t.dial.journal}")`);
       const zone = await box(page, `[role=group][aria-label="${t.dial.group}"]`);
       const marker = await box(page, "[aria-pressed=true][data-marker]:visible");
       const hint = await box(page, `a[href="/add"]`);
@@ -83,7 +95,7 @@ for (const size of sizes) {
       const next = await box(page, `[aria-label="${t.dial.next}"]`);
       const sort = await box(page, `[role=group][aria-label="${t.dial.sort}"]`);
       expect(link.bottom).toBeLessThanOrEqual(zone.top);
-      // « Les partitions » and the sort switch share a line.
+      // « Le carnet » and the sort switch share a line.
       expect(link.right).toBeLessThanOrEqual(sort.left);
       expect(sort.right).toBeLessThanOrEqual(size.width);
       // − value + sits between the arrows that turn the dial.
@@ -93,7 +105,7 @@ for (const size of sizes) {
       expect(hint.bottom).toBeLessThanOrEqual(size.height);
     });
 
-    test("The dial screen: a long name does not move the roaster or « Les partitions »", async ({
+    test("The dial screen: a long name does not move the roaster or « Le carnet »", async ({
       page,
     }) => {
       await page.goto("/");
@@ -104,7 +116,7 @@ for (const size of sizes) {
         const roaster = await name.evaluate(
           (h1) => h1.nextElementSibling!.getBoundingClientRect().top,
         );
-        const link = await box(page, `a:has-text("${t.dial.recipes}")`);
+        const link = await box(page, `a:has-text("${t.dial.journal}")`);
         return [Math.round(roaster), Math.round(link.top)];
       };
       const short = await below();
@@ -114,7 +126,7 @@ for (const size of sizes) {
       expect(await below()).toEqual(short);
     });
 
-    test("from the dial to a coffee's recipes, the top row and the coffee stay where they are", async ({
+    test("from the dial to a coffee's journal, the top row and the coffee stay where they are", async ({
       page,
     }) => {
       const header = async (route: string, topRow: string) => {
@@ -137,7 +149,7 @@ for (const size of sizes) {
         return { row: Math.round((row.top + row.bottom) / 2), ...block };
       };
       const dial = await header("/", `a[aria-label="${t.dial.openProfile}"]`);
-      const coffee = await header(GUJI_COFFEE, `a:has-text("${t.coffee.back}")`);
+      const coffee = await header(GUJI_COFFEE, `a:has-text("${t.journal.back}")`);
       expect(coffee).toEqual(dial);
     });
 
@@ -156,7 +168,9 @@ for (const size of sizes) {
 
     test("main actions are on screen without scrolling", async ({ page }) => {
       const checks: [string, string][] = [
-        [GUJI_COFFEE, `a:has-text("${t.coffee.write}")`],
+        [GUJI_COFFEE, `a:has-text("${t.journal.write}")`],
+        [GUJI_TASTE, `button:has-text("${t.tasting.see}")`],
+        ["/recipes", `a:has-text("${t.recipes.write}")`],
         ["/add", `button:has-text("${t.addCoffee.store}")`],
         ["/profile/add", `label:has-text("${t.addEquipment.takePhoto}")`],
         ["/", `a[href="/add"]`],
@@ -197,7 +211,7 @@ test("the page past a fixed screen takes the colour of its bottom edge", async (
   // brings it again.
   await page.goto("/");
   await expect.poll(ground).toEqual({ still: "ink", ink: true });
-  await page.getByRole("link", { name: t.dial.recipes }).click();
+  await page.getByRole("link", { name: t.dial.journal }).click();
   await expect(page).not.toHaveURL(/\/$/);
   await expect.poll(ground).toEqual({ still: null, ink: false });
   await page.goBack();
