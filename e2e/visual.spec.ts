@@ -60,8 +60,9 @@ const screens: {
   {
     route: "/profile",
     ref: "Profil",
-    budget: 0.027,
-    why: "no nav pill: a back link on the label's line instead",
+    // Measured 2.8 % in CI.
+    budget: 0.055,
+    why: "no nav pill: a back link on the label's line instead; a « Petit matériel » row, which moves the next ones down (2026-12-29)",
   },
   {
     route: "/profile/add",
