@@ -49,6 +49,16 @@ const pick = (page: Page, answer: string) =>
   page.getByRole("radio", { name: answer, exact: true }).check();
 const field = (page: Page, label: string) =>
   page.getByRole("textbox", { name: label.toLocaleLowerCase(), exact: true });
+const moreCoffee = (page: Page) =>
+  page.getByRole("button", {
+    name: fill(t.edit.increase, { field: t.common.dose.toLocaleLowerCase() }),
+  });
+/** Waits for the form to answer: typed before that, a value is shown but not taken in. */
+const answers = (page: Page) =>
+  expect(async () => {
+    await moreCoffee(page).click();
+    await expect(field(page, t.common.dose)).not.toHaveValue("18", { timeout: 500 });
+  }).toPass();
 const title = (page: Page) => page.getByRole("heading", { level: 1 });
 const kitOf = async (id: string) =>
   (await admin().from("kits").select("wdt, basket_wall, basket_size").eq("user_id", id)).data;
@@ -133,13 +143,13 @@ test("no scale, no timer: said once, kept for the next cup, and doses are whole 
     page
       .getByRole("group", { name: label.toLocaleLowerCase(), exact: true })
       .getByRole("button", { name: t.tasting.unknown });
-  const more = fill(t.edit.increase, { field: t.common.dose.toLocaleLowerCase() });
 
+  await answers(page);
   await expect(unknown(t.common.dose)).toHaveCount(0);
   await field(page, t.common.dose).fill("16,5");
   await field(page, t.common.dose).blur();
   await expect(field(page, t.common.dose)).toHaveValue("17");
-  await page.getByRole("button", { name: more }).click();
+  await moreCoffee(page).click();
   await expect(field(page, t.common.dose)).toHaveValue("18");
 
   // Tapped again, the value is back.
@@ -176,6 +186,7 @@ test("a long value is never cut in its box, on the smallest phone", async ({
   const { page } = await taster(browser, baseURL!);
   await page.setViewportSize({ width: 375, height: 548 });
   await page.goto(`${JOURNAL}/taste`);
+  await answers(page);
   const values = [
     [t.common.dose, "100"],
     [t.common.yield, "36,5"],

@@ -78,7 +78,8 @@ export function NumberStepper({
             autoComplete="off"
             aria-label={lower}
             value={shown}
-            style={{ width: `${chars}ch` }}
+            // And a pixel for the caret, which Safari counts in.
+            style={{ width: `calc(${chars}ch + 1px)` }}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => {
               setTyped(e.target.value);
