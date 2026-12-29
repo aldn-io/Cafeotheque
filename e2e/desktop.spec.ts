@@ -40,6 +40,41 @@ test.describe("on a computer", () => {
     await expect(page).toHaveURL(url);
   });
 
+  test("the recipe's 3D cup runs only while the app shows", async ({ page }) => {
+    // Frames drawn for a hidden canvas pile up in the GPU process and freeze the next pages.
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const clear = gl.clear;
+      const counter = Object.assign(window, { clears: 0 });
+      gl.clear = function (mask) {
+        counter.clears++;
+        clear.call(this, mask);
+      };
+    });
+    const clears = () => page.evaluate(() => (window as unknown as { clears: number }).clears);
+    const gate = page.getByRole("heading", { level: 2, name: t.desktop.try });
+    const cup = page.locator("canvas[data-ready]");
+
+    await page.goto(GUJI);
+    await expect(gate).toBeVisible();
+    await page.waitForTimeout(1500); // time enough to fetch three.js and build the scene
+    await expect(cup).toHaveCount(0);
+    expect(await clears()).toBe(0);
+
+    // The window made as narrow as a phone: the app shows, with its cup.
+    await page.setViewportSize({ width: 430, height: 800 });
+    await expect(cup).toBeVisible();
+    await expect.poll(clears).toBeGreaterThan(0);
+
+    // Wide again: the cup stops.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(gate).toBeVisible();
+    await expect(cup).toBeHidden();
+    const stopped = await clears();
+    await page.waitForTimeout(500);
+    expect(await clears()).toBe(stopped);
+  });
+
   test("a narrow window keeps the app", async ({ page }) => {
     await page.setViewportSize({ width: 430, height: 800 });
     await page.goto("/");
