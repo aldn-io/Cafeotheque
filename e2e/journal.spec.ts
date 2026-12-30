@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { coffeeId } from "../scripts/seed-ids";
 import { formatGrams, formatGrind, millimetres } from "../src/lib/format";
-import { admin, newAccount, sessionFor } from "./accounts";
+import { admin, closeSessions, newAccount, pageAs } from "./accounts";
 import { fill, plural, t } from "./text";
 
 /**
@@ -39,11 +39,10 @@ async function taster(browser: Browser, baseURL: string) {
     ]),
   ]);
   for (const { error } of results) if (error) throw error;
-  const context = await browser.newContext({
-    storageState: await sessionFor(browser, baseURL, account.email),
-  });
-  return { ...account, page: await context.newPage() };
+  return { ...account, page: await pageAs(browser, baseURL, account.email) };
 }
+
+test.afterEach(closeSessions);
 
 const pick = (page: Page, answer: string) =>
   page.getByRole("radio", { name: answer, exact: true }).check();
