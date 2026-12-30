@@ -492,7 +492,8 @@
     "owned": {
       "wdt": "I have one",
       "leveler": "I have one",
-      "puckScreen": "I have one"
+      "puckScreen": "I have one",
+      "basketWall": "My basket is single-wall"
     },
     "delete": "Erase this cup",
     "deleteAsk": "Erase this cup from the journal?",
@@ -523,6 +524,12 @@
       "basketMm": "How wide is your portafilter?",
       "basketSize": "Small or large basket?",
       "basketWall": "Single- or dual-wall basket?"
+    },
+    "asksAgain": {
+      "wdt": "Did you get a WDT since?",
+      "leveler": "Did you get a self-levelling tamper since?",
+      "puckScreen": "Did you get a puck screen since?",
+      "basketWall": "And this cup, single or dual wall?"
     },
     "hints": {
       "wdt": "Fine needles to untangle the grounds in the basket.",

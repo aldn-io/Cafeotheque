@@ -154,9 +154,37 @@ function wetIsNormal(earlier: Judged[]): boolean {
 
 export function advise(ctx: AdviceContext): Advice {
   const asks: KitQuestion[] = [];
-  const before = ctx.earlier.filter((c) => c.coffeeId === ctx.now.coffeeId).slice(0, MEMORY);
+  const before = sameCoffee(ctx);
+  const gear = mayHaveChanged(ctx);
+  if (gear) asks.push(gear);
   const rule = pick(ctx, before, asks);
   return { ...rule, asks, hints: hintsFor(ctx), trend: trendOf(ctx.now, before[0]) };
+}
+
+const sameCoffee = ({ now, earlier }: AdviceContext) =>
+  earlier.filter((c) => c.coffeeId === now.coffeeId).slice(0, MEMORY);
+
+/** The piece of gear an advice is about: one to get, or a basket it blames. */
+export function gearOf({ id, why }: Rule): KitQuestion | null {
+  if (id === "buyWdt") return "wdt";
+  if (id === "buyLeveler") return "leveler";
+  if (id === "buyScreen") return "puckScreen";
+  const wall: Why[] = ["dualWall", "sourDualWall", "bitterDualWall"];
+  return wall.includes(why) ? "basketWall" : null;
+}
+
+/**
+ * What the last cup's advice said of my gear may have been done since: worth asking again before
+ * going by the old answer. Not for ever: three such cups in a row, and it is there to stay.
+ */
+function mayHaveChanged(ctx: AdviceContext): KitQuestion | null {
+  const [last, ...others] = [0, 1, 2].map((i) => {
+    const now = ctx.earlier[i];
+    if (!now) return null;
+    const then = { ...ctx, now, earlier: ctx.earlier.slice(i + 1) };
+    return gearOf(pick(then, sameCoffee(then), []));
+  });
+  return others.every((gear) => gear === last) ? null : last;
 }
 
 function pick(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): Rule {
@@ -332,7 +360,8 @@ function tasteRule(ctx: AdviceContext, before: Judged[], asks: KitQuestion[]): R
   if (now.grind === null) return byYield(`${taste}PreGround`);
   if (espresso && kit.basketWall === null) asks.push("basketWall");
   if (espresso && kit.basketWall === "dual") {
-    return before[0]?.verdict !== "good" && before[0]?.taste === now.taste
+    // Said once, when a longer or shorter cup did not do.
+    return run(before, (c) => c.taste === now.taste) === 1
       ? { id: "singleWall", why: "dualWall" }
       : byYield(`${taste}DualWall`);
   }

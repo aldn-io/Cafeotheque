@@ -133,6 +133,42 @@ test("12 g in a 54 mm basket: which basket first, then more coffee", async ({
   await expect(field(page, t.common.yield)).toHaveValue("36");
 });
 
+test("a dual-wall basket changed after a cup: asked again, the grind takes over", async ({
+  browser,
+  baseURL,
+}) => {
+  const { page, id } = await taster(browser, baseURL!);
+  const sour = async () => {
+    await page.goto(`${JOURNAL}/taste`);
+    await pick(page, t.tasting.verdicts.bad);
+    await pick(page, t.tasting.tastes.sour);
+    await page.getByRole("button", { name: t.tasting.see }).click();
+    await expect(page).toHaveURL(/\/tasting\/[0-9a-f-]{36}$/);
+  };
+  const wall = (name: string) => page.getByRole("button", { name, exact: true });
+
+  await sour();
+  await expect(title(page)).toHaveText(t.kit.asks.basketWall);
+  await wall(t.kit.walls.dual).click();
+  await expect(page.getByText(t.advice.whys.sourDualWall)).toBeVisible();
+
+  // Still dual: told to change it.
+  await sour();
+  await expect(title(page)).toHaveText(t.kit.asksAgain.basketWall);
+  await wall(t.kit.walls.dual).click();
+  await expect(title(page)).toHaveText(t.advice.titles.singleWall);
+  await expect(wall(t.advice.owned.basketWall)).toBeVisible();
+
+  // Changed: said when asked, before any advice.
+  await sour();
+  await expect(title(page)).toHaveText(t.kit.asksAgain.basketWall);
+  await wall(t.kit.walls.single).click();
+  await expect(title(page)).toHaveText(t.advice.titles.finer);
+  await expect.poll(() => kitOf(id)).toMatchObject([{ basket_wall: "single" }]);
+  await sour();
+  await expect(title(page)).toHaveText(t.advice.titles.finer);
+});
+
 test("no scale, no timer: said once, kept for the next cup, and doses are whole grams", async ({
   browser,
   baseURL,
