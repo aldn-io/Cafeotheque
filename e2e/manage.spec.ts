@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { coffeeId } from "../scripts/seed-ids";
-import { admin, newAccount, sessionFor } from "./accounts";
+import { admin, closeSessions, newAccount, pageAs } from "./accounts";
 import { AS_CAMILLE } from "./routes";
 import { grams } from "../src/lib/format";
 import { fill, t } from "./text";
@@ -19,11 +19,10 @@ async function owner(browser: Browser, baseURL: string, coffees: string[]) {
       .insert({ user_id: account.id, coffee_id: id, num: i + 1, short_code: "LO", grind: 14 });
     if (error) throw error;
   }
-  const context = await browser.newContext({
-    storageState: await sessionFor(browser, baseURL, account.email),
-  });
-  return { ...account, page: await context.newPage() };
+  return { ...account, page: await pageAs(browser, baseURL, account.email) };
 }
+
+test.afterEach(closeSessions);
 
 const mine = (authorId: string) =>
   admin().from("recipes").select("title, published_at").eq("author_id", authorId).order("num");
