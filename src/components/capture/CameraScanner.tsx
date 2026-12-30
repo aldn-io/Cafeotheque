@@ -125,6 +125,8 @@ export function CameraScanner({
   const onCodeRef = useRef(onCode);
   const pausedRef = useRef(paused || !scanning);
   const lastRef = useRef<string | null>(null);
+  /** The picture is frozen on a code just read. */
+  const frozenRef = useRef(false);
   const [state, setState] = useState<CameraState>("starting");
   const [caught, setCaught] = useState<string | null>(null);
   // Hidden until known: nobody is asked for a camera they would not see.
@@ -148,7 +150,8 @@ export function CameraScanner({
     const video = videoRef.current;
     if (!video || state !== "live") return;
     if (held) video.pause();
-    else if (video.paused) video.play().catch(() => undefined);
+    // A code in view from the start can be read before this first runs: it keeps its frozen picture.
+    else if (video.paused && !frozenRef.current) video.play().catch(() => undefined);
   }, [held, state]);
 
   useImperativeHandle(ref, () => ({
@@ -167,12 +170,14 @@ export function CameraScanner({
 
     /** Freezes the picture under the confirmation until the lookup answers, then goes on. */
     async function confirm(video: HTMLVideoElement, code: string) {
+      frozenRef.current = true;
       video.pause();
       setCaught(code);
       haptic(30);
       const since = Date.now();
       await Promise.resolve(onCodeRef.current(code)).catch(() => undefined);
       await new Promise((r) => setTimeout(r, Math.max(0, HOLD_MS - (Date.now() - since))));
+      frozenRef.current = false;
       if (stopped) return;
       setCaught(null);
       await video.play().catch(() => undefined);

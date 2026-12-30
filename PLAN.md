@@ -323,6 +323,7 @@ Open:
 - **A cup** (`/coffee/[id]/taste`): only the verdict and the four settings are asked for; taste, flow, puck, how wet the puck is (4 answers), note and roast date are optional. The form starts from the last advice for dose and yield, and from the dial for the grind.
 - **Le conseil** (`/tasting/[id]`): fixed rules in `lib/advice.ts`, no AI. One change at a time, the most telling first; « Mettre le cadran sur 12 » saves the grind. A tool is suggested only for a problem it fixes, seen more than once, and never one I own.
 - **Petit matériel** (`/profile/kit`): WDT, self-levelling tamper, puck screen, basket. An answer left out is asked on the advice screen, at the moment it changes the advice (« Je ne sais pas » skips it).
+- **Gear that changed:** after an advice about my gear (a WDT to buy, a dual-wall basket), the next cup asks whether it changed before going by the old answer, for up to two cups; the advice itself also has a button to say so.
 - **Dose and portafilter:** the diameter comes from the machine's model (`lib/kit.ts`) or from me; a dose outside the basket's range is corrected before the grind.
 - **No scale, no timer:** « Je ne sais pas » under SORTIE and TEMPS; it stays for the next cups. The rules that need them stay quiet, and a yield to change is said without figures. Doses are whole grams everywhere, advice included.
 - Migrations `20261229120000_tastings.sql` and `20261229170000_cup_unknowns.sql`; apply them (`npm run k8s:db`) before rolling out the app.

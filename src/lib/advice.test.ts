@@ -275,6 +275,43 @@ describe("beside the advice", () => {
   });
 });
 
+describe("gear that may have changed since", () => {
+  const dual = { basketWall: "dual" } as const;
+
+  it("asks for the wall again once a cup's advice was about it, whatever came next", () => {
+    expect(on({}, dual).asks).toEqual([]);
+    for (const next of [
+      {},
+      { taste: "bitter" },
+      { verdict: "good" },
+      { coffeeId: "huila" },
+    ] as const)
+      expect(after(next, { kit: dual, earlier: [cup()] }).asks).toEqual(["basketWall"]);
+    // Single since then: the grind sets everything again, and there is nothing left to ask.
+    const changed = after({}, { kit: { basketWall: "single" }, earlier: [cup()] });
+    expect(changed).toMatchObject({ id: "finer", asks: [] });
+  });
+
+  it("still dual: told once to change, then the yield, and no longer asked", () => {
+    const cups = (n: number) => after({}, { kit: dual, earlier: Array<Judged>(n).fill(cup()) });
+    expect([0, 1, 2, 3].map((n) => cups(n).id)).toEqual([
+      "moreYield",
+      "singleWall",
+      "moreYield",
+      "moreYield",
+    ]);
+    expect([0, 1, 2, 3].map((n) => cups(n).asks.length)).toEqual([0, 1, 1, 0]);
+  });
+
+  it("asks whether I got the tool the last cup's advice was to buy", () => {
+    const spurts = cup({ flow: "spurts" });
+    expect(after({}, { earlier: [spurts] }).asks).toEqual([]);
+    expect(after({}, { earlier: [spurts, spurts] }).asks).toEqual(["wdt"]);
+    const tilted = cup({ puck: "tilted" });
+    expect(after({}, { earlier: [tilted, tilted] }).asks).toEqual(["leveler"]);
+  });
+});
+
 describe("a cup not weighed or not timed", () => {
   it("not timed: the taste alone decides, by an ordinary step", () => {
     expect(on({ timeS: null })).toMatchObject({ id: "finer", why: "sour", change: { to: 12 } });

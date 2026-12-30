@@ -18,7 +18,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import type { Kit } from "@/data/types";
 import { fill, t, type ErrorKey } from "@/i18n";
-import { advise, type AdviceContext, type AdviceId, type KitQuestion } from "@/lib/advice";
+import { advise, gearOf, type AdviceContext, type KitQuestion } from "@/lib/advice";
 import { settle } from "@/lib/capture/settle";
 import { formatGrind } from "@/lib/format";
 import { adviceWords } from "@/lib/journal";
@@ -26,16 +26,18 @@ import { KIT_ANSWERS } from "@/lib/kit-answers";
 import { COVER_OUT } from "@/lib/transitions";
 import styles from "./tasting.module.css";
 
-/** The tool an advice says to buy: « J'en ai un » answers for it. */
-const TO_BUY: Partial<Record<AdviceId, "wdt" | "leveler" | "puckScreen">> = {
-  buyWdt: "wdt",
-  buyLeveler: "leveler",
-  buyScreen: "puckScreen",
-};
+/** The answer that puts an advice about my gear right: « J'en ai un », « Mon panier est… ». */
+const SETTLES = {
+  wdt: { wdt: true },
+  leveler: { leveler: true },
+  puckScreen: { puckScreen: true },
+  basketWall: { basketWall: "single" },
+} satisfies Partial<Record<KitQuestion, Partial<Kit>>>;
 
 /**
  * What to change for the next cup. When the answer hangs on something the app does not know of my
- * gear (a WDT, the basket), it asks that first, once; the advice follows at once. Only for the
+ * gear (a WDT, the basket), or that may have changed since it was told to, it asks that first; the
+ * advice follows at once. Only for the
  * coffee's last cup: an older one just shows what it said.
  */
 export function Advice({
@@ -65,7 +67,8 @@ export function Advice({
   const advice = advise({ ...context, kit });
   const question = latest ? advice.asks.find((q) => !skipped.includes(q)) : undefined;
   const says = adviceWords(advice, cup);
-  const tool = TO_BUY[advice.id];
+  const gear = gearOf(advice);
+  const tool = gear && gear in SETTLES ? (gear as keyof typeof SETTLES) : null;
 
   // The dial's next setting: the one advised, or a good cup's own when it was made off the dial.
   const grind = advice.change?.field === "grind" ? advice.change.to : null;
@@ -83,6 +86,7 @@ export function Advice({
     title.current?.focus();
   }, [shown]);
 
+  const skip = (asked: KitQuestion) => setSkipped((s) => [...s, asked]);
   const give = (given: Partial<Kit>) =>
     startTransition(async () => {
       answer(given);
@@ -110,7 +114,11 @@ export function Advice({
         <div className={styles.body}>
           <p className={`${styles.kicker} t-label`}>{t.advice.question}</p>
           <h1 ref={title} tabIndex={-1} className={`${styles.title} t-display`}>
-            {t.kit.asks[question]}
+            {
+              (kit[question] === null ? t.kit.asks : { ...t.kit.asks, ...t.kit.asksAgain })[
+                question
+              ]
+            }
           </h1>
           <p className={styles.why}>{t.kit.hints[question]}</p>
           <div className={styles.answers}>
@@ -120,17 +128,16 @@ export function Advice({
                 variant="outline"
                 size="m"
                 block={false}
-                onClick={() => give({ [question]: value })}
+                onClick={() => {
+                  skip(question); // the same answer as before is one too
+                  give({ [question]: value });
+                }}
               >
                 {label}
               </PillButton>
             ))}
           </div>
-          <button
-            type="button"
-            className={styles.quiet}
-            onClick={() => setSkipped((s) => [...s, question])}
-          >
+          <button type="button" className={styles.quiet} onClick={() => skip(question)}>
             {t.advice.dontKnow}
           </button>
         </div>
@@ -165,7 +172,7 @@ export function Advice({
             <p className={styles.why}>{t.advice.again}</p>
           )}
           {latest && tool && (
-            <button type="button" className={styles.quiet} onClick={() => give({ [tool]: true })}>
+            <button type="button" className={styles.quiet} onClick={() => give(SETTLES[tool])}>
               {t.advice.owned[tool]}
             </button>
           )}

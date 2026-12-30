@@ -492,7 +492,8 @@
     "owned": {
       "wdt": "J’en ai un",
       "leveler": "J’en ai une",
-      "puckScreen": "J’en ai un"
+      "puckScreen": "J’en ai un",
+      "basketWall": "Mon panier est en simple paroi"
     },
     "delete": "Effacer cette tasse",
     "deleteAsk": "Effacer cette tasse du carnet ?",
@@ -523,6 +524,12 @@
       "basketMm": "Quel diamètre, ton porte-filtre ?",
       "basketSize": "Petit ou grand panier ?",
       "basketWall": "Panier simple ou double paroi ?"
+    },
+    "asksAgain": {
+      "wdt": "Tu as pris un WDT depuis ?",
+      "leveler": "Tu as pris une presse auto-nivelante depuis ?",
+      "puckScreen": "Tu as pris un puck screen depuis ?",
+      "basketWall": "Et cette tasse, simple ou double paroi ?"
     },
     "hints": {
       "wdt": "Des aiguilles fines pour démêler la mouture dans le panier.",
